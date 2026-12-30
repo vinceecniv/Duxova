@@ -80,7 +80,7 @@ for language, t in windows.items():
         if value.count("%1") != english[key].count("%1"): sys.exit(f"{language}: %1 in {key}")
 write("Words.js", ".pragma library\nvar all = " + json.dumps(windows, ensure_ascii=False)
       + ';\nfunction forLocale(name) { return all[name.split("_")[0]] || all.en; }\n')
-for name, title, comment, icon, keywords in (("welcome", "welcome_title", "welcome_comment", "duxova-logo", "welcome;tour;setup;nvidia;steam;"),
+for name, title, comment, icon, keywords in (("welcome", "window_name", "welcome_comment", "duxova-logo", "welcome;tour;setup;settings;channel;stable;git;niri;hyprland;nvidia;steam;"),
                                              ("snapshots", "snapshots_title", "snapshots_text", "duxova-snapshots", "snapshot;restore;rollback;btrfs;")):
     lines = ["[Desktop Entry]", "Type=Application", f"Exec=dms ipc call duxova {name}", f"Icon={icon}", "Terminal=false", "Categories=System;", f"Keywords={keywords}"]
     for field, key in (("Name", title), ("Comment", comment)):

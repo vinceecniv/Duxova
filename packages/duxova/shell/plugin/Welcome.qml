@@ -18,7 +18,7 @@ Page {
     property var languages: []
     signal snapshotsRequested
 
-    title: words.welcome_title
+    title: words.window_name
     steps: 5
     property int jobs: 0
     busy: jobs > 0
@@ -507,6 +507,17 @@ Page {
                         isExternal: true
                         onClicked: Qt.openUrlExternally("https://duxlabs.dev/plugins?tab=themes")
                     }
+                }
+            }
+
+            SettingsRow {
+                iconName: "star"
+                title: root.words.star_title
+                subtitle: root.words.star_text
+                DButton {
+                    variant: "tonal"
+                    text: root.words.star_button
+                    onClicked: Qt.openUrlExternally("https://github.com/vinceecniv/duxova")
                 }
             }
         }

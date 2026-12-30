@@ -1,6 +1,6 @@
 {
  "welcome_title": "Chào mừng đến với Duxova",
- "welcome_text": "Vài điều để bắt đầu. Bạn luôn có thể tìm lại cửa sổ này trong trình khởi chạy.",
+ "welcome_text": "Vài điều để bắt đầu. Bạn có thể tìm lại cửa sổ này với tên Duxova trong trình khởi chạy.",
  "keys_title": "Phím hữu ích",
  "key_apps": "Ứng dụng, hoặc chỉ Super",
  "key_terminal": "Terminal",
@@ -66,10 +66,19 @@
  "look_night_text": "Màu ấm hơn từ 18:00 đến 6:00",
  "look_wallpaper": "Hình nền",
  "ready": "Đã xong.",
- "welcome_comment": "Phím tắt, giao diện và tiện ích bổ sung",
+ "welcome_comment": "Giao diện, bản ổn định hoặc git, trình quản lý cửa sổ và tiện ích",
  "channels_title": "Ổn định hoặc git",
  "channels_about": "Thử những gì sắp có",
  "channels_text": "Git có những thứ mới nhất trước tiên, thẳng từ quá trình phát triển, và nhiều lỗi hơn. Bạn luôn có thể quay lại.",
  "make_default": "Đặt làm mặc định",
- "wm_note": "Đã xong. Hãy đăng xuất và chọn nó ở màn hình đăng nhập."
+ "wm_note": "Đã xong. Hãy đăng xuất và chọn nó ở màn hình đăng nhập.",
+ "space_title": "Dung lượng",
+ "space_text": "Các bản chụp chiếm %1. Còn trống %2.",
+ "space_busy": "Đang đo…",
+ "space_frees": "Việc này giải phóng khoảng %1.",
+ "own_title": "Chỉ hệ thống, không gồm tệp của bạn",
+ "star_title": "Bạn thích Duxova?",
+ "star_text": "Hãy tặng dự án một ngôi sao trên GitHub. Nhờ đó người khác cũng tìm thấy nó.",
+ "star_button": "Tặng sao",
+ "window_name": "Duxova"
 }

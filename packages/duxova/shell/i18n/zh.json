@@ -1,6 +1,6 @@
 {
  "welcome_title": "欢迎使用 Duxova",
- "welcome_text": "几项入门设置。你随时可以在启动器中找到此窗口。",
+ "welcome_text": "几项入门设置。你可以在启动器中以 Duxova 找到此窗口。",
  "keys_title": "常用按键",
  "key_apps": "应用，或仅按 Super",
  "key_terminal": "终端",
@@ -66,10 +66,19 @@
  "look_night_text": "18:00 至 6:00 使用更暖的颜色",
  "look_wallpaper": "壁纸",
  "ready": "已完成。",
- "welcome_comment": "快捷键、外观和附加功能",
+ "welcome_comment": "外观、稳定版或 git、窗口管理器和附加功能",
  "channels_title": "稳定版或 git",
  "channels_about": "抢先体验新功能",
  "channels_text": "git 直接来自开发，最先获得新功能，但错误也更多。随时可以切换回来。",
  "make_default": "设为默认",
- "wm_note": "已完成。请注销后在登录界面选择它。"
+ "wm_note": "已完成。请注销后在登录界面选择它。",
+ "space_title": "空间",
+ "space_text": "快照占用 %1，剩余 %2。",
+ "space_busy": "正在测量…",
+ "space_frees": "这将释放约 %1。",
+ "own_title": "仅限系统，不包括你的文件",
+ "star_title": "喜欢 Duxova 吗？",
+ "star_text": "在 GitHub 上给项目点个星，让更多人发现它。",
+ "star_button": "点星",
+ "window_name": "Duxova"
 }

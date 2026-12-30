@@ -162,3 +162,7 @@ Mozilla's privacy notice comes as a bar instead of a tab.
 - Dux Files lists every mounted disk unless udisks ignores it, so the installer writes a udev rule (`61-duxova-boot.rules`) with `UDISKS_IGNORE` for `/boot`. `x-gvfs-hide` does not help there.
 - The launcher on Mod and Mod+Space is the Spotlight style (`launcherStyle`); the button in the bar has its own menu.
 - The LUKS mapper is named `duxova`, so the passphrase question shows no long disk id.
+- `build/stage-root.sh` empties the files of `/var/log` but keeps the folders. A service that has to make its own folder again gives it the wrong SELinux label; `tuned-ppd` (power profiles) then fails, only with SELinux enforcing. Test installs with SELinux on.
+- Snapshots window: room is `compsize` of the system with the snapshots minus without, since they share most data. `snapshot-space` has its own polkit action, so looking needs no password.
+- Terminal: `desktop/shell.sh` (in `/etc/profile.d`) has the prompt, fzf, zoxide and the `ll`, `la`, `lt` aliases. No starship: Fedora lacks it and its Copr was a year behind in December 2026.
+- The welcome window is called "Duxova" in the launcher, as it is useful later too.

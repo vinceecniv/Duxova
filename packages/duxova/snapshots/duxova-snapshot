@@ -95,6 +95,28 @@ def overview():
     }
 
 
+def measure(compsize, du):
+    """Bytes on disk of a compsize run, or what each snapshot has for itself in a run of btrfs filesystem du."""
+    total = re.search(r"(?m)^TOTAL\s+\S+\s+(\d+)", compsize) if compsize else None
+    own = {int(n): int(size) for size, n in re.findall(r"(?m)^\s*\d+\s+(\d+)\s+\S+\s+\S*/(\d+)/snapshot$", du)}
+    return int(total[1]) if total else 0, own
+
+
+def space():
+    """What the snapshots take. They share most data with the system, so only the difference counts."""
+    paths = [str(s["path"]) for s in snapshots()]
+    disk = shutil.disk_usage("/")
+    result = {"used": 0, "free": disk.free, "own": {}}
+    if paths:
+        idle = ["nice", "ionice", "-c", "idle"]
+        def start(*cmd): return subprocess.Popen([*idle, *cmd], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        jobs = [start("compsize", "-bx", "/"), start("compsize", "-bx", "/", *paths), start("btrfs", "filesystem", "du", "-s", "--raw", *paths)]
+        system, everything, du = (job.communicate()[0] for job in jobs)
+        result["used"] = max(0, measure(everything, "")[0] - measure(system, "")[0])
+        result["own"] = measure("", du)[1]
+    return result
+
+
 def utc(date):
     with contextlib.suppress(ValueError):
         return int(datetime.datetime.strptime(date, "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc).timestamp())
@@ -336,6 +358,7 @@ def main():
     back.add_argument("-y", "--yes", action="store_true")
     gone = sub.add_parser("delete", help="delete a snapshot")
     gone.add_argument("number", type=int)
+    sub.add_parser("space", help="show how much room the snapshots take, as JSON")
     sub.add_parser("sync", help="update the snapshots in the boot menu")
     sub.add_parser("dnf-pre")
     sub.add_parser("dnf-post")
@@ -353,6 +376,8 @@ def main():
     elif args.command == "list":
         for snap in snapshots():
             print(f"{snap['number']:>5}  {menu_title(snap)}")
+    elif args.command == "space":
+        print(json.dumps(space()))
     elif args.command == "create":
         run("snapper", "-c", "root", "create", "-c", "number", "-d", args.description)
         sync()

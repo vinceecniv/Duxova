@@ -42,7 +42,7 @@ Requires:       dms greetd dux-icons dux-search dux-gop dux-music
 Requires:       (dux-qt-runtime or dux-qt-runtime-git)
 Requires:       (dux-greeter or dux-greeter-git) (dux-files or dux-files-git)
 Requires:       (dux-calendar or dux-calendar-git) (dux-edit or dux-edit-git)
-Requires:       bibata-cursor-themes kitty fastfetch matugen cava python3-libdnf5 wtype wl-clipboard libnotify
+Requires:       bibata-cursor-themes kitty fastfetch btop fzf zoxide eza fd-find tldr git-core bash-completion matugen cava python3-libdnf5 wtype wl-clipboard libnotify
 Requires:       xdg-desktop-portal-gtk xdg-user-dirs oo7-daemon oo7-portal pam_oo7 adw-gtk3-theme
 Requires:       qt6-qtmultimedia i2c-tools fprintd-pam cups-pk-helper acl accountsservice
 # The Software Depot reads Flatpak through its typelib.
@@ -59,7 +59,7 @@ Switch window managers and release channels, install drivers.
 
 %package snapshots
 Summary:        Automatic btrfs snapshots that boot from the GRUB menu
-Requires:       snapper btrfs-assistant btrfs-progs libdnf5-plugin-actions grub2-tools dracut python3 libnotify
+Requires:       snapper btrfs-assistant btrfs-progs compsize libdnf5-plugin-actions grub2-tools dracut python3 libnotify
 %description snapshots
 %{summary}.
 
@@ -167,6 +167,7 @@ install -Dm644 branding/dracut.conf %{buildroot}%{_prefix}/lib/dracut/dracut.con
 python3 branding/wallpapers.py > desktop/skel/.local/state/dms/session.json
 cp -r desktop/skel $share/skel
 install -m644 rendered/logo.txt $share/logo.txt
+install -Dm644 desktop/shell.sh %{buildroot}%{_sysconfdir}/profile.d/zz-duxova.sh
 install -Dm644 desktop/fastfetch.jsonc %{buildroot}%{_sysconfdir}/xdg/fastfetch/config.jsonc
 install -d %{buildroot}%{_sysconfdir}/skel && cp -r desktop/skel/. %{buildroot}%{_sysconfdir}/skel/
 install -m755 desktop/session-start $libexec/session-start
@@ -223,6 +224,7 @@ install -m755 snapshots/duxova-snapshot-notify $libexec/snapshot-notify
 install -Dm644 snapshots/duxova-snapshot-notify.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/duxova-snapshot-notify.desktop
 install -Dm644 snapshots/duxova.actions %{buildroot}%{_sysconfdir}/dnf/libdnf5-plugins/actions.d/duxova.actions
 install -m644 snapshots/snapper-root $share/snapper-root
+install -Dm755 snapshots/snapshot-space %{buildroot}%{_libexecdir}/duxova/snapshot-space
 install -Dm755 snapshots/42_duxova_snapshots %{buildroot}%{_sysconfdir}/grub.d/42_duxova_snapshots
 install -Dm755 snapshots/99-duxova-snapshots.install %{buildroot}%{_prefix}/lib/kernel/install.d/99-duxova-snapshots.install
 install -d %{buildroot}%{_unitdir} && install -m644 snapshots/*.service snapshots/*.path %{buildroot}%{_unitdir}/
@@ -334,6 +336,7 @@ done
 %{_datadir}/glib-2.0/schemas/90_duxova.gschema.override
 %config(noreplace) %{_sysconfdir}/xdg/mimeapps.list
 %config(noreplace) %{_sysconfdir}/xdg/fastfetch
+%config(noreplace) %{_sysconfdir}/profile.d/zz-duxova.sh
 %{_datadir}/duxova/logo.txt
 %{_presetdir}/80-duxova.preset
 %{_userpresetdir}/80-duxova.preset
@@ -361,6 +364,7 @@ done
 %{_bindir}/duxova-snapshot
 %{_libexecdir}/duxova/snapshot-notify
 %{_datadir}/duxova/snapper-root
+%{_libexecdir}/duxova/snapshot-space
 %{_sysconfdir}/xdg/autostart/duxova-snapshot-notify.desktop
 %config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/actions.d/duxova.actions
 %{_sysconfdir}/grub.d/42_duxova_snapshots

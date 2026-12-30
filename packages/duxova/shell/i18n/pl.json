@@ -1,6 +1,6 @@
 {
  "welcome_title": "Witamy w Duxova",
- "welcome_text": "Kilka rzeczy na początek. To okno zawsze znajdziesz w programie uruchamiającym.",
+ "welcome_text": "Kilka rzeczy na początek. To okno znajdziesz jako Duxova w programie uruchamiającym.",
  "keys_title": "Przydatne klawisze",
  "key_apps": "Aplikacje, lub samo Super",
  "key_terminal": "Terminal",
@@ -66,10 +66,19 @@
  "look_night_text": "Cieplejsze kolory między 18:00 a 6:00",
  "look_wallpaper": "Tapeta",
  "ready": "Gotowe.",
- "welcome_comment": "Skróty, wygląd i dodatki",
+ "welcome_comment": "Wygląd, wersja stabilna lub git, menedżery okien i dodatki",
  "channels_title": "Stabilna lub git",
  "channels_about": "Wypróbuj nowości",
  "channels_text": "Git ma nowości najszybciej, prosto z prac programistów, i więcej błędów. Zawsze możesz wrócić.",
  "make_default": "Ustaw jako domyślny",
- "wm_note": "Gotowe. Wyloguj się i wybierz go na ekranie logowania."
+ "wm_note": "Gotowe. Wyloguj się i wybierz go na ekranie logowania.",
+ "space_title": "Miejsce",
+ "space_text": "Migawki zajmują %1. Wolne: %2.",
+ "space_busy": "Mierzenie…",
+ "space_frees": "To zwolni około %1.",
+ "own_title": "Tylko system, nie twoje pliki",
+ "star_title": "Podoba ci się Duxova?",
+ "star_text": "Daj projektowi gwiazdkę na GitHubie. Pomoże to innym go znaleźć.",
+ "star_button": "Daj gwiazdkę",
+ "window_name": "Duxova"
 }

@@ -1,6 +1,6 @@
 {
  "welcome_title": "Boas-vindas ao Duxova",
- "welcome_text": "Algumas coisas para começar. Você sempre encontra esta janela no lançador.",
+ "welcome_text": "Algumas coisas para começar. Você encontra esta janela como Duxova no lançador.",
  "keys_title": "Teclas úteis",
  "key_apps": "Aplicativos, ou só Super",
  "key_terminal": "Terminal",
@@ -66,10 +66,19 @@
  "look_night_text": "Cores mais quentes entre 18:00 e 6:00",
  "look_wallpaper": "Papel de parede",
  "ready": "Pronto.",
- "welcome_comment": "Atalhos, aparência e extras",
+ "welcome_comment": "Aparência, estável ou git, gerenciadores de janelas e extras",
  "channels_title": "Estável ou git",
- "channels_about": "Experimente o que aí vem",
- "channels_text": "O git tem primeiro as novidades, diretamente do desenvolvimento, com mais erros. Pode sempre voltar atrás.",
- "make_default": "Predefinir",
- "wm_note": "Pronto. Termine a sessão e escolha-o no ecrã de início de sessão."
+ "channels_about": "Experimente o que vem por aí",
+ "channels_text": "O git recebe as novidades primeiro, direto do desenvolvimento, com mais erros. Você sempre pode voltar.",
+ "make_default": "Tornar padrão",
+ "wm_note": "Pronto. Saia da sessão e escolha-o na tela de login.",
+ "space_title": "Espaço",
+ "space_text": "Os instantâneos usam %1. Há %2 livres.",
+ "space_busy": "Medindo…",
+ "space_frees": "Isso libera cerca de %1.",
+ "own_title": "Só o sistema, não os seus arquivos",
+ "star_title": "Gostou do Duxova?",
+ "star_text": "Dê uma estrela ao projeto no GitHub. Isso ajuda outras pessoas a encontrá-lo.",
+ "star_button": "Dar uma estrela",
+ "window_name": "Duxova"
 }

@@ -21,7 +21,7 @@ PluginComponent {
     // is, or the launcher would show them twice.
     function nameWindows() {
         const words = Words.forLocale(Qt.locale().name);
-        const ours = [["welcome", words.welcome_title, "duxova-logo"], ["snapshots", words.snapshots_title, "duxova-snapshots"]].map(([id, name, icon]) => ({
+        const ours = [["welcome", words.window_name, "duxova-logo"], ["snapshots", words.snapshots_title, "duxova-snapshots"]].map(([id, name, icon]) => ({
                     name: name,
                     icon: icon,
                     comment: "", action: "", categories: [],

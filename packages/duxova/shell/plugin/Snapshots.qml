@@ -21,7 +21,10 @@ Page {
     property string problem: ""
 
     title: words.snapshots_title
-    busy: runner.running
+    property int jobs: 0
+    property var space: null  // {used, free, own: {number: bytes}}
+    property var info: null
+    busy: runner.running || jobs > 0
 
     function describe(snapshot) {
         if (snapshot.type === "pre")
@@ -43,6 +46,11 @@ Page {
         return date.toDateString() === today.toDateString() ? words.today.arg(clock) : date.toLocaleDateString(Qt.locale(), Locale.LongFormat) + ", " + clock;
     }
 
+    function size(bytes) {
+        const unit = bytes >= 1e9 ? [1e9, "GB"] : [1e6, "MB"];
+        return Number(bytes / unit[0]).toLocaleString(Qt.locale(), "f", bytes >= 1e9 && bytes < 1e11 ? 1 : 0) + " " + unit[1];
+    }
+
     function act(args) {
         problem = "";
         runner.start(["pkexec", "/usr/bin/duxova-snapshot", ...args]);
@@ -51,6 +59,31 @@ Page {
     function refresh() {
         if (!list.running)
             list.running = true;
+        if (!measure.running)
+            measure.running = true;
+    }
+
+    Process {
+        id: measure
+        running: true
+        command: ["pkexec", "/usr/libexec/duxova/snapshot-space"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.space = JSON.parse(text);
+                } catch (error) {
+                    console.warn("snapshot-space:", error);
+                }
+            }
+        }
+    }
+
+    Process {
+        running: true
+        command: ["duxova", "info"]
+        stdout: StdioCollector {
+            onStreamFinished: root.info = JSON.parse(text)
+        }
     }
 
     Process {
@@ -117,6 +150,28 @@ Page {
                 onClicked: SessionService.reboot()
             }
         }
+
+        SettingsRow {
+            visible: root.space !== null || measure.running
+            iconName: "hard_drive"
+            title: root.words.space_title
+            subtitle: root.space ? root.words.space_text.arg(root.size(root.space.used)).arg(root.size(root.space.free)) : root.words.space_busy
+        }
+    }
+
+    SettingsCard {
+        title: root.words.own_title
+        visible: root.info !== null
+
+        Extra {
+            page: root
+            iconName: "backup"
+            title: root.words.backup_title
+            subtitle: root.words.backup_text
+            done: root.info?.backup_done === true
+            command: ["flatpak", "install", "--noninteractive", "-y", "flathub", "org.gnome.World.PikaBackup"]
+            openCommand: ["flatpak", "run", "org.gnome.World.PikaBackup"]
+        }
     }
 
     StyledText {
@@ -177,7 +232,12 @@ Page {
 
                     StyledText {
                         width: parent.width
-                        text: root.question === "delete" ? root.words.ask_delete : root.words.ask_restore
+                        text: {
+                            if (root.question !== "delete")
+                                return root.words.ask_restore;
+                            const own = root.space?.own[row.modelData.number];
+                            return root.words.ask_delete + (own >= 1e6 ? " " + root.words.space_frees.arg(root.size(own)) : "");
+                        }
                         color: Theme.surfaceText
                         font.pixelSize: Theme.fontSizeMedium
                         wrapMode: Text.WordWrap

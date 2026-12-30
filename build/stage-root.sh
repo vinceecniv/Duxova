@@ -53,6 +53,8 @@ touch "$root/etc/skel/.config/dms/"{.firstlaunch,".changelog-$dms_version"}
 echo duxova > "$root/etc/hostname"; echo 'LANG=en_US.UTF-8' > "$root/etc/locale.conf"
 ln -sf ../run/systemd/resolve/stub-resolv.conf "$root/etc/resolv.conf"
 : > "$root/etc/machine-id"; in_root passwd -l root > /dev/null
-rm -rf "$root"/var/log/* "$root"/var/lib/systemd/random-seed "$root"/tmp/* "$root"/var/tmp/*
+# Keep the folders of /var/log: a service that makes its own again gets the wrong SELinux label.
+find "$root/var/log" ! -type d -delete
+rm -rf "$root"/var/lib/systemd/random-seed "$root"/tmp/* "$root"/var/tmp/*
 in_root rpm -qa --qf '%{NAME} %{EVR} %{VENDOR}\n' | sort > /out/packages.list
 echo "root ready: $(wc -l < /out/packages.list) packages, $(du -shx "$root" | cut -f1)"

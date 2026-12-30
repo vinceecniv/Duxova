@@ -1,6 +1,6 @@
 {
  "welcome_title": "Welkom bij Duxova",
- "welcome_text": "Een paar dingen om mee te beginnen. Je vindt dit venster altijd terug in de launcher.",
+ "welcome_text": "Een paar dingen om mee te beginnen. Je vindt dit venster terug als Duxova in de launcher.",
  "keys_title": "Handige toetsen",
  "key_apps": "Apps, of alleen Super",
  "key_terminal": "Terminal",
@@ -66,10 +66,19 @@
  "look_night_text": "Warmere kleuren tussen 18:00 en 6:00",
  "look_wallpaper": "Achtergrond",
  "ready": "Klaar.",
- "welcome_comment": "Sneltoetsen, uiterlijk en extra's",
+ "welcome_comment": "Uiterlijk, stabiel of git, window managers en extra's",
  "channels_title": "Stabiel of git",
  "channels_about": "Probeer wat eraan komt",
  "channels_text": "Git heeft het nieuwste als eerste, rechtstreeks uit de ontwikkeling, met meer fouten. Je kunt altijd terug.",
  "make_default": "Standaard maken",
- "wm_note": "Klaar. Log uit en kies hem op het inlogscherm."
+ "wm_note": "Klaar. Log uit en kies hem op het inlogscherm.",
+ "space_title": "Ruimte",
+ "space_text": "Snapshots gebruiken %1. Er is nog %2 vrij.",
+ "space_busy": "Wordt gemeten…",
+ "space_frees": "Dit maakt ongeveer %1 vrij.",
+ "own_title": "Alleen het systeem, niet je bestanden",
+ "star_title": "Bevalt Duxova?",
+ "star_text": "Geef het project een ster op GitHub. Zo vinden anderen het ook.",
+ "star_button": "Ster geven",
+ "window_name": "Duxova"
 }

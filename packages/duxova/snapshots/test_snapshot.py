@@ -44,6 +44,11 @@ class Menu(Base):
         for n in range(1, 6): self.snapshot(n, "7.3.11-300")
         self.assertEqual(snap.render_menu(snap.snapshots(), snap.boot_entries(snap.BOOT / "loader/entries"), 3).count("menuentry"), 3)
 
+class Space(unittest.TestCase):
+    def test_reads_both_tools(self):
+        self.assertEqual(snap.measure("Type Perc\nTOTAL       57%     3029458406   5306944950\nnone 100% 17", "")[0], 3029458406)
+        self.assertEqual(snap.measure("", "     Total   Exclusive  Set shared  Filename\n5253677056    17207296  3005239296  /.snapshots/12/snapshot\n")[1], {12: 17207296})
+
 class Reconcile(Base):
     def test_parks_and_restores(self):
         self.kernel("7.3.9-300"); self.kernel("7.3.11-300"); self.modules(self.root, "7.3.9-300")

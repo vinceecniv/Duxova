@@ -1,6 +1,6 @@
 {
  "welcome_title": "Duxova へようこそ",
- "welcome_text": "はじめに役立つ項目です。このウィンドウはいつでもランチャーから開けます。",
+ "welcome_text": "はじめに役立つ項目です。このウィンドウはランチャーの「Duxova」から開けます。",
  "keys_title": "便利なキー",
  "key_apps": "アプリ（Super だけでも可）",
  "key_terminal": "ターミナル",
@@ -66,10 +66,19 @@
  "look_night_text": "18:00 から 6:00 まで暖かい色にします",
  "look_wallpaper": "壁紙",
  "ready": "完了しました。",
- "welcome_comment": "ショートカット、外観、追加機能",
+ "welcome_comment": "外観、安定版と git、ウィンドウマネージャー、追加機能",
  "channels_title": "安定版または git",
  "channels_about": "開発中の機能を試す",
  "channels_text": "git には開発中の最新機能が最初に入りますが、不具合も多くなります。いつでも戻せます。",
  "make_default": "既定にする",
- "wm_note": "完了しました。ログアウトして、ログイン画面で選んでください。"
+ "wm_note": "完了しました。ログアウトして、ログイン画面で選んでください。",
+ "space_title": "容量",
+ "space_text": "スナップショットの使用量は %1、空きは %2 です。",
+ "space_busy": "測定中…",
+ "space_frees": "約 %1 空きます。",
+ "own_title": "対象はシステムだけで、個人のファイルは含まれません",
+ "star_title": "Duxova は気に入りましたか?",
+ "star_text": "GitHub でプロジェクトにスターを付けてください。ほかの人が見つけやすくなります。",
+ "star_button": "スターを付ける",
+ "window_name": "Duxova"
 }

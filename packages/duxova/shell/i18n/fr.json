@@ -1,6 +1,6 @@
 {
  "welcome_title": "Bienvenue dans Duxova",
- "welcome_text": "Quelques points pour bien commencer. Vous retrouverez toujours cette fenêtre dans le lanceur.",
+ "welcome_text": "Quelques points pour bien commencer. Vous retrouverez cette fenêtre sous le nom Duxova dans le lanceur.",
  "keys_title": "Touches utiles",
  "key_apps": "Applications, ou Super seul",
  "key_terminal": "Terminal",
@@ -66,10 +66,19 @@
  "look_night_text": "Couleurs plus chaudes entre 18 h et 6 h",
  "look_wallpaper": "Fond d'écran",
  "ready": "Terminé.",
- "welcome_comment": "Raccourcis, apparence et extras",
+ "welcome_comment": "Apparence, stable ou git, gestionnaires de fenêtres et extras",
  "channels_title": "Stable ou git",
  "channels_about": "Essayer ce qui arrive",
  "channels_text": "Git a les nouveautés en premier, directement du développement, avec plus de bugs. Vous pouvez toujours revenir en arrière.",
  "make_default": "Par défaut",
- "wm_note": "Prêt. Déconnectez-vous et choisissez-le sur l'écran de connexion."
+ "wm_note": "Prêt. Déconnectez-vous et choisissez-le sur l'écran de connexion.",
+ "space_title": "Espace",
+ "space_text": "Les instantanés occupent %1. %2 sont libres.",
+ "space_busy": "Mesure en cours…",
+ "space_frees": "Cela libère environ %1.",
+ "own_title": "Seulement le système, pas vos fichiers",
+ "star_title": "Duxova vous plaît ?",
+ "star_text": "Donnez une étoile au projet sur GitHub. Cela aide les autres à le trouver.",
+ "star_button": "Donner une étoile",
+ "window_name": "Duxova"
 }

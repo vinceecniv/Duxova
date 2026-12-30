@@ -1,6 +1,6 @@
 {
  "welcome_title": "Welcome to Duxova",
- "welcome_text": "A few things to get you started. You can always find this window in the launcher.",
+ "welcome_text": "A few things to get you started. You find this window again as Duxova in the launcher.",
  "keys_title": "Handy keys",
  "key_apps": "Apps, or just Super",
  "key_terminal": "Terminal",
@@ -66,10 +66,19 @@
  "look_night_text": "Warmer colors between 18:00 and 6:00",
  "look_wallpaper": "Background",
  "ready": "Ready.",
- "welcome_comment": "Shortcuts, appearance and extras",
+ "welcome_comment": "Appearance, stable or git, window managers and extras",
  "channels_title": "Stable or git",
  "channels_about": "Try what is coming",
  "channels_text": "Git has the newest things first, straight from development, and more bugs. You can always go back.",
  "make_default": "Make default",
- "wm_note": "Ready. Choose it on the login screen after logging out."
+ "wm_note": "Ready. Choose it on the login screen after logging out.",
+ "space_title": "Room",
+ "space_text": "Snapshots take %1. %2 is free.",
+ "space_busy": "Measuring…",
+ "space_frees": "This frees about %1.",
+ "own_title": "Only the system, not your files",
+ "star_title": "Do you like Duxova?",
+ "star_text": "Give the project a star on GitHub. It helps others find it.",
+ "star_button": "Give a star",
+ "window_name": "Duxova"
 }

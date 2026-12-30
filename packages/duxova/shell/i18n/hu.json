@@ -1,6 +1,6 @@
 {
  "welcome_title": "Üdvözöl a Duxova",
- "welcome_text": "Néhány dolog kezdésnek. Ezt az ablakot mindig megtalálod az indítóban.",
+ "welcome_text": "Néhány dolog kezdésnek. Ezt az ablakot Duxova néven találod az indítóban.",
  "keys_title": "Hasznos billentyűk",
  "key_apps": "Alkalmazások, vagy csak Super",
  "key_terminal": "Terminál",
@@ -66,10 +66,19 @@
  "look_night_text": "Melegebb színek 18:00 és 6:00 között",
  "look_wallpaper": "Háttérkép",
  "ready": "Kész.",
- "welcome_comment": "Gyorsbillentyűk, megjelenés és extrák",
+ "welcome_comment": "Megjelenés, stabil vagy git, ablakkezelők és extrák",
  "channels_title": "Stabil vagy git",
  "channels_about": "Próbáld ki, ami jön",
  "channels_text": "A gitben jelennek meg először az újdonságok, egyenesen a fejlesztésből, több hibával. Bármikor visszatérhetsz.",
  "make_default": "Legyen alapértelmezett",
- "wm_note": "Kész. Jelentkezz ki, és válaszd a bejelentkező képernyőn."
+ "wm_note": "Kész. Jelentkezz ki, és válaszd a bejelentkező képernyőn.",
+ "space_title": "Hely",
+ "space_text": "A pillanatképek %1 helyet foglalnak. Szabad: %2.",
+ "space_busy": "Mérés…",
+ "space_frees": "Ez körülbelül %1 helyet szabadít fel.",
+ "own_title": "Csak a rendszer, nem a fájljaid",
+ "star_title": "Tetszik a Duxova?",
+ "star_text": "Adj egy csillagot a projektnek a GitHubon. Így mások is rátalálnak.",
+ "star_button": "Csillag adása",
+ "window_name": "Duxova"
 }
