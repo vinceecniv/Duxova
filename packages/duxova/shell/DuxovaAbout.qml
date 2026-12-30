@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell.Io
 import qs.Common
 import qs.Services
@@ -41,7 +42,12 @@ SettingsCard {
                 width: 64
                 height: 64
                 sourceSize: Qt.size(128, 128)
-                source: "file:///usr/share/duxova/logo/" + (Theme.isLightMode ? "duxova-logo-light.svg" : "duxova-logo.svg")
+                source: "file:///usr/share/duxova/logo/duxova-logo-white.svg"
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    colorization: 1
+                    colorizationColor: Theme.primary
+                }
             }
 
             Column {

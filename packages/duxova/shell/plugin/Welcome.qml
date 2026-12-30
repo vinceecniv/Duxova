@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs.Common
@@ -73,7 +74,12 @@ Page {
                     width: 88
                     height: 88
                     sourceSize: Qt.size(176, 176)
-                    source: "file:///usr/share/duxova/logo/" + (Theme.isLightMode ? "duxova-logo-light.svg" : "duxova-logo.svg")
+                    source: "file:///usr/share/duxova/logo/duxova-logo-white.svg"
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        colorization: 1
+                        colorizationColor: Theme.primary
+                    }
                 }
 
                 StyledText {
