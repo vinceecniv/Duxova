@@ -85,6 +85,8 @@ for package in shim grub2; do
   cp -r --no-preserve=mode,ownership "$dir/EFI" /boot/efi/
 done
 boot_uuid=$(findmnt -no UUID /boot)
+# Dux Files lists every mounted disk except those that udisks ignores, as it does the ESP.
+echo "ENV{ID_FS_UUID}==\"$boot_uuid\", ENV{UDISKS_IGNORE}=\"1\"" > /etc/udev/rules.d/61-duxova-boot.rules
 cat > /boot/efi/EFI/fedora/grub.cfg <<CFG
 search --no-floppy --root-dev-only --fs-uuid --set=dev $boot_uuid
 set prefix=(\$dev)/grub2
