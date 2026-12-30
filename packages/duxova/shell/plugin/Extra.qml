@@ -28,8 +28,6 @@ SettingsRow {
 
     onBusyChanged: page.jobs += busy ? 1 : -1
 
-    subtitleColor: problem ? Theme.error : supportingContentColor
-
     function run() {
         problem = false;
         message = "";

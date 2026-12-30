@@ -89,5 +89,6 @@
  "snap_unkeep": "Không giữ nữa",
  "snap_kept": "Được giữ lại",
  "snap_rename": "Đặt tên",
- "snap_save": "Lưu"
+ "snap_save": "Lưu",
+ "per_app": "Chọn theo từng ứng dụng"
 }

@@ -89,5 +89,6 @@
  "snap_unkeep": "보관 해제",
  "snap_kept": "보관됨",
  "snap_rename": "이름 지정",
- "snap_save": "저장"
+ "snap_save": "저장",
+ "per_app": "앱별로 선택"
 }

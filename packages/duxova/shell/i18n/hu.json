@@ -89,5 +89,6 @@
  "snap_unkeep": "Megőrzés vége",
  "snap_kept": "Megőrizve",
  "snap_rename": "Elnevezés",
- "snap_save": "Mentés"
+ "snap_save": "Mentés",
+ "per_app": "Választás alkalmazásonként"
 }

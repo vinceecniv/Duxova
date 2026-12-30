@@ -21,6 +21,15 @@ class Repos(unittest.TestCase):
         self.assertFalse(cli.repo_enabled("duxova-niri-git")); cli.set_repo("duxova-niri-git", True)
         self.assertTrue(cli.repo_enabled("duxova-niri-git")); self.assertTrue(cli.repo_enabled("duxova-niri"))
         cli.set_repo("duxova-niri-git", False); self.assertFalse(cli.repo_enabled("duxova-niri-git")); self.assertTrue(cli.repo_enabled("duxova-hyprland"))
+    def test_apps_share_one_runtime(self):
+        have = {"dux-qt-runtime", "dux-files", "dux-edit", "dux-calendar", "dux-greeter"}
+        old, cli.installed = cli.installed, lambda p: p in have; self.addCleanup(setattr, cli, "installed", old)
+        def go(component, git):
+            remove, add = cli.swaps(cli.COMPONENTS[component], git); have.difference_update(remove); have.update(add); return add
+        self.assertEqual(go("files", True), ["dux-files-git", "dux-qt-runtime-git"]); self.assertEqual(cli.current_channel("apps"), "mixed")
+        self.assertEqual(go("edit", True), ["dux-edit-git"]); self.assertEqual(go("files", False), ["dux-files"]); self.assertIn("dux-qt-runtime-git", have)
+        self.assertEqual(go("edit", False), ["dux-edit", "dux-qt-runtime"]); self.assertEqual(cli.current_channel("apps"), "stable")
+        go("calendar", True); go("apps", True); self.assertEqual(cli.current_channel("apps"), "git"); go("apps", False); self.assertFalse([p for p in have if p.endswith("-git")])
     def test_channel_detection(self):
         self.assertEqual(cli.current_channel("niri"), "stable"); cli.set_repo("duxova-niri-git", True); self.assertEqual(cli.current_channel("niri"), "git")
         self.assertEqual(cli.current_channel("shell"), "stable"); cli.set_repo("duxova-dms-git", True); self.assertEqual(cli.current_channel("shell"), "git")

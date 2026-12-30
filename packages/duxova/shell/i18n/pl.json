@@ -89,5 +89,6 @@
  "snap_unkeep": "Nie zachowuj",
  "snap_kept": "Zachowana",
  "snap_rename": "Nazwij",
- "snap_save": "Zapisz"
+ "snap_save": "Zapisz",
+ "per_app": "Wybierz dla każdej aplikacji"
 }

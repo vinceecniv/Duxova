@@ -12,5 +12,5 @@ page=$from/Modules/Greetd/GreeterSessionWidget.qml line='    readonly property b
 [ "$(grep -cxF "$line" "$page")" = 1 ]
 chmod -R u+w "$from"
 sed -i "s/^$line\$/&\n    visible: GreeterState.sessionList.length !== 1/" "$page"
-stat -Lc '%s %Y' "$program" > "$from/.program"
+sha256sum < "$program" > "$from/.program"
 cp -r --no-preserve=ownership "$from" "$to"; chmod -R a+rX "$to"

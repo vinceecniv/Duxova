@@ -15,6 +15,7 @@ Page {
     readonly property var words: Words.forLocale(Qt.locale().name)
     property var info: ({})
     readonly property bool known: info.tpm !== undefined
+    property bool appsOpen: false
     property var languages: []
     signal snapshotsRequested
 
@@ -368,14 +369,16 @@ Page {
             }
 
             Repeater {
-                model: ["shell", "apps", "niri", "hyprland", "umbriel"]
+                model: ["shell", "apps", "files", "calendar", "edit", "greeter", "niri", "hyprland", "umbriel"]
 
                 Extra {
                     id: component
                     required property string modelData
                     readonly property var channel: root.info.channels?.[modelData]
                     page: root
-                    visible: channel !== undefined
+                    readonly property bool part: (channel?.part_of ?? "") !== ""
+                    visible: channel !== undefined && (!part || root.appsOpen)
+                    iconName: part ? "subdirectory_arrow_right" : ""
                     once: false
                     button: false
                     title: channel?.title ?? ""
@@ -386,7 +389,7 @@ Page {
                         enabled: root.jobs === 0
                         opacity: enabled || component.busy ? 1 : 0.5
                         model: component.channel?.git ? [I18n.tr("Stable"), "Git"] : [I18n.tr("Stable")]
-                        currentIndex: component.channel?.channel === "git" ? 1 : 0
+                        currentIndex: ["stable", "git"].indexOf(component.channel?.channel ?? "stable")  // -1: not all apps the same
                         onSelectionChanged: (index, selected) => {
                             const wanted = index === 1 ? "git" : "stable";
                             if (!selected || wanted === component.channel.channel)
@@ -394,6 +397,12 @@ Page {
                             component.command = ["pkexec", "/usr/bin/duxova", "--yes", "channel", component.modelData, wanted];
                             component.run();
                         }
+                    }
+                    DActionButton {
+                        visible: component.modelData === "apps"
+                        iconName: root.appsOpen ? "expand_less" : "expand_more"
+                        tooltipText: root.words.per_app
+                        onClicked: root.appsOpen = !root.appsOpen
                     }
                 }
             }

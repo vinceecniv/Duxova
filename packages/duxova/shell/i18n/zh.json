@@ -89,5 +89,6 @@
  "snap_unkeep": "不再保留",
  "snap_kept": "已保留",
  "snap_rename": "命名",
- "snap_save": "保存"
+ "snap_save": "保存",
+ "per_app": "按应用选择"
 }

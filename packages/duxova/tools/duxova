@@ -32,6 +32,7 @@ WMS = {
 
 # channel: repositories to turn on, packages the channel installs. The other
 # repositories of the component are turned off. "swap" lists (stable, git) names.
+# "runtime" is shared and there can be only one: git as soon as one of the apps is.
 COMPONENTS = {
     "shell": {
         "title": "Dux Shell",
@@ -41,8 +42,16 @@ COMPONENTS = {
     "apps": {
         "title": "Dux apps (greeter, files, calendar, edit, Qt runtime)",
         "channels": {"stable": ["duxova-dux"], "git": ["duxova-dux"]},
-        "swap": [(n, f"{n}-git") for n in ("dux-qt-runtime", "dux-greeter", "dux-files", "dux-calendar", "dux-edit")],
+        "swap": [(n, f"{n}-git") for n in ("dux-greeter", "dux-files", "dux-calendar", "dux-edit")],
+        "runtime": ("dux-qt-runtime", "dux-qt-runtime-git"),
     },
+    **{key: {
+        "title": f"Dux {key.capitalize()}",
+        "part_of": "apps",
+        "channels": {"stable": ["duxova-dux"], "git": ["duxova-dux"]},
+        "swap": [(f"dux-{key}", f"dux-{key}-git")],
+        "runtime": ("dux-qt-runtime", "dux-qt-runtime-git"),
+    } for key in ("files", "calendar", "edit", "greeter")},
     "niri": {
         "title": "Niri",
         "channels": {"stable": ["duxova-niri"], "git": ["duxova-niri", "duxova-niri-git"]},
@@ -81,7 +90,7 @@ def dnf(*args, yes=False):
     command = ["dnf", *(["-y"] if yes else []), "--setopt=allow_vendor_change=True", *args]
     print("+", " ".join(command))
     if subprocess.run(command, check=False).returncode != 0:
-        die("dnf did not finish; nothing else was changed")
+        die("dnf did not finish; nothing else was changed. See /var/log/dnf5.log")
 
 
 def repo_enabled(repo):
@@ -161,7 +170,8 @@ def cmd_wm(args):
 def current_channel(component):
     spec = COMPONENTS[component]
     if "swap" in spec:
-        return "git" if any(installed(git) for _, git in spec["swap"]) else "stable"
+        found = {installed(git) for stable, git in spec["swap"] if installed(git) or installed(stable)}
+        return "mixed" if len(found) == 2 else "git" if found == {True} else "stable"
     base = set(spec["channels"]["stable"])
     for channel, repos in reversed(spec["channels"].items()):
         extra = set(repos) - base
@@ -173,6 +183,20 @@ def current_channel(component):
 def cpu_v3(cpuinfo="/proc/cpuinfo"):
     flags = re.search(r"(?m)^flags\s*:(.*)$", Path(cpuinfo).read_text())
     return bool(flags) and {"avx2", "bmi1", "bmi2", "fma", "movbe", "f16c"} <= set(flags[1].split())
+
+
+def swaps(spec, to_git):
+    """The packages to remove and to install for a channel with other package names."""
+    pairs = [(stable, git) if to_git else (git, stable) for stable, git in spec["swap"]]
+    pairs = [(old, new) for old, new in pairs if installed(old)]
+    if "runtime" in spec:
+        leaving = {old for old, _ in pairs}
+        others = any(installed(git) and git not in leaving for _, git in COMPONENTS["apps"]["swap"])
+        stable, git = spec["runtime"]
+        old, new = (stable, git) if to_git or others else (git, stable)
+        if installed(old):
+            pairs.append((old, new))
+    return [old for old, _ in pairs], [new for _, new in pairs]
 
 
 def cmd_channel(args):
@@ -197,12 +221,7 @@ def cmd_channel(args):
     try:
         if "swap" in spec:
             to_git = args.channel == "git"
-            remove, add = [], []
-            for stable, git in spec["swap"]:
-                old, new = (stable, git) if to_git else (git, stable)
-                if installed(old):
-                    remove.append(old)
-                    add.append(new)
+            remove, add = swaps(spec, to_git)
             if add:
                 dnf("do", "--action=remove", *remove, "--action=install", *add, yes=args.yes)
         else:
@@ -394,9 +413,10 @@ def cmd_info(_args):
     root = subprocess.run(["lsblk", "-nso", "TYPE", subprocess.run(["findmnt", "-nvo", "SOURCE", "/"], capture_output=True, text=True, check=False)
                            .stdout.split("[")[0].strip()], capture_output=True, text=True, check=False).stdout
     print(json.dumps({
-        "channels": {key: {"title": spec["title"].split(" (")[0], "channel": current_channel(key),
+        "channels": {key: {"title": spec["title"].split(" (")[0], "channel": current_channel(key), "part_of": spec.get("part_of", ""),
                            "git": "git" not in spec.get("needs_v3", ()) or cpu_v3()}
-                     for key, spec in COMPONENTS.items() if key not in WMS or installed(WMS[key][1])},
+                     for key, spec in COMPONENTS.items() if (key not in WMS or installed(WMS[key][1]))
+                     and ("part_of" not in spec or any(installed(p) for p in spec["swap"][0]))},
         "wms": {key: {"title": title, "installed": installed(package), "default": key == default_wm()}
                 for key, (title, package, *_) in WMS.items()},
         "nvidia": has_nvidia(), "nvidia_done": installed("akmod-nvidia"),

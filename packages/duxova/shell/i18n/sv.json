@@ -89,5 +89,6 @@
  "snap_unkeep": "Behåll inte längre",
  "snap_kept": "Behålls",
  "snap_rename": "Namnge",
- "snap_save": "Spara"
+ "snap_save": "Spara",
+ "per_app": "Välj per app"
 }

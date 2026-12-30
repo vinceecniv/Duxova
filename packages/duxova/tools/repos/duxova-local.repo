@@ -1,0 +1,10 @@
+# The small packages behind "Install" in the Duxova app that are on the image. Newer ones from elsewhere go first.
+[duxova-local]
+name=Duxova on this computer
+baseurl=file:///usr/share/duxova/packages
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=0
+repo_gpgcheck=0
+enabled=1
+includepkgs=duxova-wm-*

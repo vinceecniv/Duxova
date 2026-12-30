@@ -89,5 +89,6 @@
  "snap_unkeep": "Stop keeping",
  "snap_kept": "Is kept",
  "snap_rename": "Name",
- "snap_save": "Save"
+ "snap_save": "Save",
+ "per_app": "Choose per app"
 }

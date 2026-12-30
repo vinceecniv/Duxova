@@ -11,8 +11,8 @@ trap 'for d in run dev sys proc; do umount -Rl "$root/$d" 2>/dev/null || :; done
 repos=/tmp/repos; mkdir -p $repos; cp /etc/yum.repos.d/fedora{,-updates,-cisco-openh264}.repo $repos/ 2>/dev/null \
   || cp /usr/share/dnf5/repos.d/fedora{,-updates,-cisco-openh264}.repo $repos/
 sed -i '/^\[fedora-cisco-openh264\]/,/^\[/ s/^enabled=.*/enabled=1/' $repos/fedora-cisco-openh264.repo
-cp /src/packages/duxova/tools/repos/*.repo $repos/
-printf '[duxova-local]\nname=Duxova\nbaseurl=file:///out/repo\ngpgcheck=0\npriority=10\nmetadata_expire=0\n' > $repos/local.repo
+cp /src/packages/duxova/tools/repos/*.repo $repos/; rm $repos/duxova-local.repo
+printf '[duxova-build]\nname=Duxova\nbaseurl=file:///out/repo\ngpgcheck=0\npriority=10\nmetadata_expire=0\n' > $repos/local.repo
 lists=(/src/image/packages.txt)
 if [ "$CODECS" = 1 ]; then
   lists+=(/src/image/codecs.txt)
@@ -38,6 +38,8 @@ install_() {
 install_ True duxova-release filesystem setup bash coreutils glibc-langpack-en systemd rpm dnf5 sed grep gawk findutils util-linux
 install_ True "${want[@]}"
 umount "$root/var/cache/libdnf5"
+# The window managers that are not installed can be added later; see duxova-local.repo.
+mkdir -p "$root/usr/share/duxova/packages"; cp /out/repo/duxova-wm-*.rpm "$root/usr/share/duxova/packages/"; createrepo_c -q "$root/usr/share/duxova/packages"
 rm -rf "$root/etc/kernel/install.d"/{50-dracut,20-grub,51-dracut-rescue,90-loaderentry}.install
 
 in_root() { chroot "$root" /usr/bin/env -i PATH=/usr/bin:/usr/sbin HOME=/root LANG=C.UTF-8 "$@"; }

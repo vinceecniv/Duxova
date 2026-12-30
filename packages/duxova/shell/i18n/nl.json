@@ -89,5 +89,6 @@
  "snap_unkeep": "Niet meer bewaren",
  "snap_kept": "Blijft bewaard",
  "snap_rename": "Naam geven",
- "snap_save": "Opslaan"
+ "snap_save": "Opslaan",
+ "per_app": "Per app kiezen"
 }
