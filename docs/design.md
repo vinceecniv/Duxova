@@ -158,7 +158,7 @@ Mozilla's privacy notice comes as a bar instead of a tab.
 
 - The welcome window has a System step: `duxova channel` and `duxova wm` with buttons. `duxova info` tells it the state, and one job runs at a time. The texts about the window managers come from the installer (`translate.py`).
 - While an install runs, closing the window only hides it; a notification tells how it ended. The `duxova` command holds off shutdown and sleep meanwhile.
-- `branding/wallpapers/*.jpg` are captures (3840x2160, scale 2, seed #d0bcff) of the designs in `wallpapers.py`, for the places in Dux Shell that show only files. Make them again when a design changes.
+- Our wallpapers exist only as designs that Dux Shell draws, not also as pictures: two places with the same wallpapers, of which one does not follow the theme, was confusing.
 - Dux Files lists every mounted disk unless udisks ignores it, so the installer writes a udev rule (`61-duxova-boot.rules`) with `UDISKS_IGNORE` for `/boot`. `x-gvfs-hide` does not help there.
 - The launcher on Mod and Mod+Space is the Spotlight style (`launcherStyle`); the button in the bar has its own menu.
 - The LUKS mapper is named `duxova`, so the passphrase question shows no long disk id.
