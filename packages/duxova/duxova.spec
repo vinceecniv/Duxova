@@ -276,8 +276,11 @@ if [ -f "$ini" ]; then
   sed -i '/^# Duxova/,$d' "$ini" && cat %{_datadir}/duxova/firefox-bookmarks.ini >> "$ini" || :
 fi
 
-# Also runs when this package itself comes in, as the program is there already.
-%transfiletriggerin desktop -- %{_bindir}/dms-greeter %{_libexecdir}/duxova/greeter-ui
+# Once ourselves, and again with every version of the greeter. A file trigger does not work here: RPM wants a directory.
+%posttrans desktop
+%{_libexecdir}/duxova/greeter-ui || :
+
+%triggerin desktop -- dux-greeter, dux-greeter-git
 %{_libexecdir}/duxova/greeter-ui || :
 
 %preun desktop
