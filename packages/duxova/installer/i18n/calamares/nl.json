@@ -34,7 +34,8 @@
  "Config": {
   "Keyboard model has been set to %1.": "Het toetsenbordmodel is ingesteld op %1.",
   "Keyboard layout has been set to %1/%2.": "De toetsenbordindeling is ingesteld op %1/%2.",
-  "Set timezone to %1.": "De tijdzone wordt %1."
+  "Set timezone to %1.": "De tijdzone wordt %1.",
+  "This computer does not satisfy the minimum requirements for installing %1.<br/>Installation cannot continue.": "Deze computer voldoet niet aan de minimale eisen voor %1.<br/>Installeren kan daarom niet."
  },
  "CreatePartitionJob": {
   "Create new %1MiB partition on %3 (%2) with entries %4": "Nieuwe partitie van %1 MiB maken op %3 (%2) met %4",

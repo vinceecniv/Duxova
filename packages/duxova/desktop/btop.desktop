@@ -1,0 +1,7 @@
+[Desktop Entry]
+# For the terminal; Dux Shell has its own process list.
+Type=Application
+Name=btop++
+Exec=btop
+Terminal=true
+NoDisplay=true

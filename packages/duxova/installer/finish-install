@@ -129,7 +129,7 @@ for fs in / /home /boot /var/log /var/cache /var/tmp /var/lib/flatpak /var/lib/c
   setfiles -F -e /proc -e /sys -e /dev -e /run -e /boot/efi "$context" "$fs" > /dev/null || :
 done
 if mountpoint -q /.snapshots; then
-  snapper --no-dbus -c root create -c important -d "Fresh installation"
+  snapper --no-dbus -c root create -d "Fresh installation"  # no cleanup: it stays
   duxova-snapshot sync
 fi
 echo "== Done"

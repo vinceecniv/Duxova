@@ -16,8 +16,10 @@ Page {
     property int booted: 0
     property bool loaded: false
     property int asking: 0       // the snapshot whose question is open
-    property string question: "" // "restore" or "delete"
+    property string question: "" // "details", "rename", "restore" or "delete"
     property bool restored: false
+    property int changesOf: 0
+    property var changes: null  // {updated: [[name, old, new]], added: [], removed: []}
     property string problem: ""
 
     title: words.snapshots_title
@@ -27,6 +29,8 @@ Page {
     busy: runner.running || jobs > 0
 
     function describe(snapshot) {
+        if (snapshot.named)
+            return snapshot.description;
         if (snapshot.type === "pre")
             return words.snap_before.arg(snapshot.description || "dnf");
         if (snapshot.cleanup === "timeline")
@@ -51,6 +55,25 @@ Page {
         return Number(bytes / unit[0]).toLocaleString(Qt.locale(), "f", bytes >= 1e9 && bytes < 1e11 ? 1 : 0) + " " + unit[1];
     }
 
+    // The first names; a big update has hundreds.
+    function listed(names) {
+        return names.slice(0, 15).join(", ") + (names.length > 15 ? " " + words.snap_more.arg(names.length - 15) : "");
+    }
+
+    function ask(number, about) {
+        const closing = asking === number && question === about;
+        asking = closing ? 0 : number;
+        question = closing ? "" : about;
+        problem = "";
+        if (asking && about === "details" && changesOf !== number) {
+            changes = null;
+            changesOf = number;
+            compare.running = false;
+            compare.command = ["duxova-snapshot", "changes", String(number)];
+            compare.running = true;
+        }
+    }
+
     function act(args) {
         problem = "";
         runner.start(["pkexec", "/usr/bin/duxova-snapshot", ...args]);
@@ -61,6 +84,16 @@ Page {
             list.running = true;
         if (!measure.running)
             measure.running = true;
+    }
+
+    Process {
+        id: compare
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text !== "")
+                    root.changes = JSON.parse(text);
+            }
+        }
     }
 
     Process {
@@ -109,8 +142,12 @@ Page {
         onSucceeded: {
             if (root.question === "restore")
                 root.restored = true;
-            root.asking = 0;
-            root.question = "";
+            if (root.question === "rename") {
+                root.question = "details";
+            } else if (root.question !== "details") {
+                root.asking = 0;
+                root.question = "";
+            }
             root.refresh();
         }
         onFailed: text => root.problem = text === "" ? "" : root.words.failed.arg(text.replace(/^duxova-snapshot: /, ""))
@@ -199,29 +236,22 @@ Page {
                 required property var modelData
                 readonly property bool open: root.asking === modelData.number
 
-                iconName: modelData.type === "pre" ? "deployed_code_update" : modelData.cleanup === "timeline" ? "schedule" : "bookmark"
+                iconName: modelData.type === "pre" ? "deployed_code_update" : modelData.cleanup === "timeline" ? "schedule" : modelData.kept ? "keep" : "bookmark"
                 title: root.describe(modelData)
-                subtitle: root.when(modelData.time) + "  ·  #" + modelData.number
+                subtitle: root.when(modelData.time) + "  ·  #" + modelData.number + (modelData.kept ? "  ·  " + root.words.snap_kept : "")
 
                 DActionButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: row.modelData.number !== root.booted
                     enabled: !runner.running
-                    iconName: "delete"
-                    tooltipText: root.words.delete
-                    onClicked: {
-                        root.question = "delete";
-                        root.asking = row.modelData.number;
-                    }
+                    iconName: row.open ? "expand_less" : "expand_more"
+                    tooltipText: root.words.snap_changes
+                    onClicked: root.ask(row.modelData.number, row.open ? root.question : "details")
                 }
                 DButton {
                     enabled: !runner.running && !root.restored
                     variant: "tonal"
                     text: root.words.restore
-                    onClicked: {
-                        root.question = "restore";
-                        root.asking = row.modelData.number;
-                    }
+                    onClicked: root.ask(row.modelData.number, "restore")
                 }
 
                 body: Column {
@@ -230,8 +260,99 @@ Page {
                     visible: row.open
                     height: visible ? implicitHeight : 0
 
+                    Column {
+                        width: parent.width
+                        spacing: Theme.spacingXS
+                        visible: root.question === "details"
+
+                        StyledText {
+                            width: parent.width
+                            text: {
+                                const c = root.changes;
+                                if (!c)
+                                    return root.words.space_busy;
+                                if (c.updated.length + c.added.length + c.removed.length === 0)
+                                    return root.words.snap_unchanged;
+                                return root.words.snap_since.arg(c.updated.length).arg(c.added.length).arg(c.removed.length);
+                            }
+                            color: Theme.surfaceText
+                            font.pixelSize: Theme.fontSizeMedium
+                            wrapMode: Text.WordWrap
+                        }
+                        Repeater {
+                            model: root.changes ? [
+                                ["upgrade", root.changes.updated.map(([name, before, after]) => name + " " + after)],
+                                ["add_circle", root.changes.added],
+                                ["do_not_disturb_on", root.changes.removed]
+                            ].filter(([icon, names]) => names.length > 0) : []
+
+                            Row {
+                                required property var modelData
+                                width: parent.width
+                                spacing: Theme.spacingS
+                                DIcon {
+                                    id: kind
+                                    name: parent.modelData[0]
+                                    size: Theme.iconSizeSmall
+                                    color: Theme.primary
+                                }
+                                StyledText {
+                                    width: parent.width - kind.width - parent.spacing
+                                    text: root.listed(parent.modelData[1])
+                                    color: Theme.surfaceVariantText
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                        }
+                    }
+                    Flow {
+                        width: parent.width
+                        spacing: Theme.spacingS
+                        visible: root.question === "details"
+
+                        DButton {
+                            enabled: !runner.running
+                            variant: "tonal"
+                            iconName: row.modelData.kept ? "keep_off" : "keep"
+                            text: row.modelData.kept ? root.words.snap_unkeep : root.words.snap_keep
+                            onClicked: root.act(["keep", String(row.modelData.number), row.modelData.kept ? "off" : "on"])
+                        }
+                        DButton {
+                            enabled: !runner.running
+                            variant: "tonal"
+                            iconName: "edit"
+                            text: root.words.snap_rename
+                            onClicked: {
+                                nameField.text = root.describe(row.modelData);
+                                root.question = "rename";
+                                nameField.forceActiveFocus();
+                            }
+                        }
+                        DButton {
+                            visible: row.modelData.number !== root.booted
+                            enabled: !runner.running
+                            variant: "text"
+                            iconName: "delete"
+                            text: root.words.delete
+                            onClicked: root.question = "delete"
+                        }
+                    }
+                    DTextField {
+                        id: nameField
+                        function save() {
+                            if (text.trim() !== "" && !runner.running)
+                                root.act(["rename", String(row.modelData.number), "--", text.trim()]);
+                        }
+                        width: parent.width
+                        visible: root.question === "rename"
+                        maximumLength: 60
+                        onAccepted: save()
+                    }
+
                     StyledText {
                         width: parent.width
+                        visible: root.question === "restore" || root.question === "delete"
                         text: {
                             if (root.question !== "delete")
                                 return root.words.ask_restore;
@@ -244,18 +365,19 @@ Page {
                     }
                     Row {
                         spacing: Theme.spacingS
+                        visible: root.question !== "details"
                         DButton {
                             enabled: !runner.running
                             busy: runner.running
                             danger: root.question === "delete"
-                            text: root.question === "delete" ? root.words.delete : root.words.restore
-                            onClicked: root.act(root.question === "delete" ? ["delete", String(row.modelData.number)] : ["rollback", "--yes", String(row.modelData.number)])
+                            text: root.question === "delete" ? root.words.delete : root.question === "rename" ? root.words.snap_save : root.words.restore
+                            onClicked: root.question === "rename" ? nameField.save() : root.act(root.question === "delete" ? ["delete", String(row.modelData.number)] : ["rollback", "--yes", String(row.modelData.number)])
                         }
                         DButton {
                             enabled: !runner.running
                             variant: "text"
                             text: root.words.cancel
-                            onClicked: root.asking = 0
+                            onClicked: root.ask(row.modelData.number, root.question === "restore" ? "restore" : "details")
                         }
                     }
                 }

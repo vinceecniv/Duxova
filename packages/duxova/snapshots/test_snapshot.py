@@ -49,6 +49,17 @@ class Space(unittest.TestCase):
         self.assertEqual(snap.measure("Type Perc\nTOTAL       57%     3029458406   5306944950\nnone 100% 17", "")[0], 3029458406)
         self.assertEqual(snap.measure("", "     Total   Exclusive  Set shared  Filename\n5253677056    17207296  3005239296  /.snapshots/12/snapshot\n")[1], {12: 17207296})
 
+class Changes(unittest.TestCase):
+    def test_compare(self):
+        old = {"a": {("1", "1")}, "b": {("1", "1")}, "gone": {("1", "1")}, "kernel": {("7.3.9", "3"), ("7.3.10", "3")}, "same": {("1", "1")}}
+        new = {"a": {("2", "1")}, "b": {("1", "2")}, "new": {("1", "1")}, "kernel": {("7.3.10", "3"), ("7.3.11", "3")}, "same": {("1", "1")}}
+        self.assertEqual(snap.compare(old, new), {"updated": [["a", "1", "2"], ["b", "1-1", "1-2"], ["kernel", "7.3.9, 7.3.10", "7.3.10, 7.3.11"]], "added": ["new"], "removed": ["gone"]})
+    def test_keep_goes_back_to_the_old_cleanup(self):
+        calls = []; old, snap.modify = snap.modify, lambda *a: calls.append(a); self.addCleanup(setattr, snap, "modify", old)
+        snap.keep({"number": 3, "cleanup": "timeline", "userdata": {}}, True); snap.keep({"number": 3, "cleanup": "", "userdata": {"duxova-cleanup": "timeline"}}, False)
+        snap.keep({"number": 1, "cleanup": "", "userdata": {}}, True); snap.keep({"number": 1, "cleanup": "", "userdata": {}}, False)
+        self.assertEqual(calls, [(3, "-c", "", "-u", "duxova-cleanup=timeline"), (3, "-c", "timeline"), (1, "-c", "number")])
+
 class Reconcile(Base):
     def test_parks_and_restores(self):
         self.kernel("7.3.9-300"); self.kernel("7.3.11-300"); self.modules(self.root, "7.3.9-300")

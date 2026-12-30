@@ -80,5 +80,14 @@
  "star_title": "Duxova가 마음에 드시나요?",
  "star_text": "GitHub에서 프로젝트에 별을 주세요. 다른 사람들이 찾는 데 도움이 됩니다.",
  "star_button": "별 주기",
- "window_name": "Duxova"
+ "window_name": "Duxova",
+ "snap_changes": "무엇이 바뀌었나요?",
+ "snap_since": "그 이후: 업데이트 %1개, 추가 %2개, 제거 %3개.",
+ "snap_unchanged": "그 이후 바뀐 프로그램이 없습니다.",
+ "snap_more": "외 %1개",
+ "snap_keep": "보관",
+ "snap_unkeep": "보관 해제",
+ "snap_kept": "보관됨",
+ "snap_rename": "이름 지정",
+ "snap_save": "저장"
 }

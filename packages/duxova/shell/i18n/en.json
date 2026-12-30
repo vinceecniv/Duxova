@@ -80,5 +80,14 @@
  "star_title": "Do you like Duxova?",
  "star_text": "Give the project a star on GitHub. It helps others find it.",
  "star_button": "Give a star",
- "window_name": "Duxova"
+ "window_name": "Duxova",
+ "snap_changes": "What changed?",
+ "snap_since": "Since then: %1 updated, %2 added, %3 removed.",
+ "snap_unchanged": "No programs changed since then.",
+ "snap_more": "and %1 more",
+ "snap_keep": "Keep",
+ "snap_unkeep": "Stop keeping",
+ "snap_kept": "Is kept",
+ "snap_rename": "Name",
+ "snap_save": "Save"
 }

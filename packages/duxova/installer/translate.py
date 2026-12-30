@@ -52,7 +52,7 @@ fill("packagechooser_wm.conf", "# @LABELS@\n", translated("step", lambda t: t["s
 source = (out / "modules/packagechooser_wm.conf").read_text(); write("modules/packagechooser_wm.conf", source.replace("# @ITEMS@\n", items))
 fill("shellprocess_finish.conf", "# @NAME@\n", translated("name", lambda t: t["finishing"], 2))
 fill("welcome.conf", "# @INTRODUCTION@\n", translated("introduction", introduction, 0))
-slides = {language: [[t[f"slide{i}_title"], t[f"slide{i}_text"]] for i in range(1, 6)] for language, t in {"en": en, **texts}.items()}
+slides = {language: [[t[f"slide{i}_title"], t[f"slide{i}_text"]] for i in range(1, 8)] for language, t in {"en": en, **texts}.items()}
 write("strings.js", ".pragma library\nvar slides = " + json.dumps(slides, ensure_ascii=False) + ";\n")
 desktop = (here.parent / "live/calamares.desktop").read_text()
 for field, key in (("Name", "app_name"), ("Comment", "app_comment")):

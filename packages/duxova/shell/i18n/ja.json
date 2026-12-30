@@ -80,5 +80,14 @@
  "star_title": "Duxova は気に入りましたか?",
  "star_text": "GitHub でプロジェクトにスターを付けてください。ほかの人が見つけやすくなります。",
  "star_button": "スターを付ける",
- "window_name": "Duxova"
+ "window_name": "Duxova",
+ "snap_changes": "変更点",
+ "snap_since": "その後: 更新 %1、追加 %2、削除 %3",
+ "snap_unchanged": "その後、変更されたプログラムはありません。",
+ "snap_more": "ほか %1 件",
+ "snap_keep": "保持する",
+ "snap_unkeep": "保持をやめる",
+ "snap_kept": "保持中",
+ "snap_rename": "名前を付ける",
+ "snap_save": "保存"
 }

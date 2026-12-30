@@ -1,0 +1,108 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 22:30:00 +0100
+Subject: [PATCH] No dialog that flashes by after the last character of the passphrase
+
+---
+--- a/src/modules/partition/gui/ScanningDialog.cpp
++++ b/src/modules/partition/gui/ScanningDialog.cpp
+@@ -13,8 +13,10 @@
+ #include "widgets/waitingspinnerwidget.h"
+ 
+ #include <QBoxLayout>
++#include <QElapsedTimer>
+ #include <QFutureWatcher>
+ #include <QLabel>
++#include <QThread>
+ #include <QtConcurrent/QtConcurrent>
+ 
+ 
+@@ -41,8 +43,22 @@
+                      const QString& text,
+                      const QString& windowTitle,
+                      const std::function< void() >& callback,
+-                     QWidget* parent )
++                     QWidget* parent,
++                     bool quick )
+ {
++    // Most of the time this takes only a moment; a dialog that comes and goes at once looks like a glitch.
++    QElapsedTimer waited;
++    waited.start();
++    while ( quick && !future.isFinished() && waited.elapsed() < 400 )
++    {
++        QThread::msleep( 2 );
++    }
++    if ( quick && future.isFinished() )
++    {
++        callback();
++        return;
++    }
++
+     ScanningDialog* theDialog = new ScanningDialog( text, windowTitle, parent );
+     theDialog->show();
+ 
+@@ -63,10 +79,13 @@
+ 
+ 
+ void
+-ScanningDialog::run( const QFuture< void >& future, const std::function< void() >& callback, QWidget* parent )
++ScanningDialog::run( const QFuture< void >& future,
++                     const std::function< void() >& callback,
++                     QWidget* parent,
++                     bool quick )
+ {
+     ScanningDialog::run(
+-        future, tr( "Scanning storage devices…", "@status" ), tr( "Partitioning…", "@status" ), callback, parent );
++        future, tr( "Scanning storage devices…", "@status" ), tr( "Partitioning…", "@status" ), callback, parent, quick );
+ }
+ 
+ void
+--- a/src/modules/partition/gui/ScanningDialog.h
++++ b/src/modules/partition/gui/ScanningDialog.h
+@@ -26,12 +26,14 @@
+         const QString& text,
+         const QString& windowTitle,
+         const std::function< void() >& callback = [] {},
+-        QWidget* parent = nullptr );
++        QWidget* parent = nullptr,
++        bool quick = false );
+ 
+     static void run(
+         const QFuture< void >& future,
+         const std::function< void() >& callback = [] {},
+-        QWidget* parent = nullptr );
++        QWidget* parent = nullptr,
++        bool quick = false );
+ 
+ public slots:
+     void setVisible( bool visible ) override;
+--- a/src/modules/partition/gui/ChoicePage.cpp
++++ b/src/modules/partition/gui/ChoicePage.cpp
+@@ -527,7 +527,8 @@
+                     PartitionActions::doAutopartition( m_core, selectedDevice(), options );
+                     Q_EMIT deviceChosen();
+                 },
+-                this );
++                this,
++                true );
+         }
+         else
+         {
+@@ -1026,6 +1027,7 @@
+     QMutexLocker locker( &m_previewsMutex );
+ 
+     cDebug() << "Updating partitioning preview widgets.";
++    m_previewAfterFrame->setUpdatesEnabled( false );  // until the new widgets have their place
+     qDeleteAll( m_previewAfterFrame->children() );
+ 
+     auto oldlayout = m_previewAfterFrame->layout();
+@@ -1211,6 +1213,9 @@
+     m_beforePartitionBarsView->setSelectionMode( previewSelectionMode );
+     m_beforePartitionLabelsView->setSelectionMode( previewSelectionMode );
+ 
++    layout->activate();
++    m_previewAfterFrame->setUpdatesEnabled( true );
++
+     updateNextEnabled();
+ }
+ 

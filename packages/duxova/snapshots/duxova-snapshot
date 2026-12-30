@@ -29,6 +29,7 @@ STATE = Path("/run/duxova")
 MENU_LIMIT = 15
 ROOT_SUBVOL = "root"
 SNAP_SUBVOL = "snapshots"
+CLEANUPS = ("number", "timeline", "empty-pre-post")  # snapper removes only these by itself
 NESTED = ("var/lib/machines", "var/lib/portables")
 
 
@@ -77,6 +78,7 @@ def snapshots():
             "cleanup": node.findtext("cleanup", "") or "",
             "pre": int(node.findtext("pre_num", "") or 0),
             "description": node.findtext("description", "") or "",
+            "userdata": {u.findtext("key", ""): u.findtext("value", "") for u in node.findall("userdata")},
             "path": entry / "snapshot",
         })
     return sorted(found, key=lambda s: s["number"], reverse=True)
@@ -89,7 +91,8 @@ def overview():
     return {
         "booted": booted_snapshot(),
         "snapshots": [
-            {"number": s["number"], "time": utc(s["date"]), "type": s["type"], "cleanup": s["cleanup"], "description": s["description"]}
+            {"number": s["number"], "time": utc(s["date"]), "type": s["type"], "cleanup": s["cleanup"], "description": s["description"],
+             "kept": s["cleanup"] not in CLEANUPS, "named": "duxova-named" in s["userdata"]}
             for s in found if s["type"] != "post" or s["pre"] not in known
         ],
     }
@@ -115,6 +118,44 @@ def space():
         result["used"] = max(0, measure(everything, "")[0] - measure(system, "")[0])
         result["own"] = measure("", du)[1]
     return result
+
+
+def packages(root):
+    """Names and versions of the installed packages. A copy, since a database in a snapshot cannot be opened."""
+    with tempfile.TemporaryDirectory(prefix="duxova-rpm.") as copy:
+        for path in (Path(root) / "usr/lib/sysimage/rpm").glob("rpmdb.sqlite*"):
+            if not path.name.endswith("-shm"):
+                shutil.copy(path, copy)
+        lines = output("rpm", "--dbpath", copy, "-qa", "--qf", "%{NAME} %{VERSION} %{RELEASE}\n").splitlines()
+    found = {}
+    for name, version, release in (line.split() for line in lines):
+        if name != "gpg-pubkey":
+            found.setdefault(name, set()).add((version, release))
+    return found
+
+
+def compare(old, new):
+    """What came, went and changed between two sets of packages."""
+    def show(versions, full):
+        return ", ".join("-".join(v) if full else v[0] for v in sorted(versions, key=lambda v: version_key("-".join(v))))
+    updated = []
+    for name in sorted(old.keys() & new.keys()):
+        if old[name] != new[name]:
+            full = {v[0] for v in old[name]} == {v[0] for v in new[name]}
+            updated.append([name, show(old[name], full), show(new[name], full)])
+    return {"updated": updated, "added": sorted(new.keys() - old.keys()), "removed": sorted(old.keys() - new.keys())}
+
+
+def modify(number, *args):
+    run("snapper", "-c", "root", "modify", *args, str(number))
+
+
+def keep(snap, on):
+    if on and snap["cleanup"] in CLEANUPS:
+        modify(snap["number"], "-c", "", "-u", f"duxova-cleanup={snap['cleanup']}")
+    elif not on and snap["cleanup"] not in CLEANUPS:
+        before = snap["userdata"].get("duxova-cleanup", "")
+        modify(snap["number"], "-c", before if before in CLEANUPS else "number")
 
 
 def utc(date):
@@ -358,6 +399,14 @@ def main():
     back.add_argument("-y", "--yes", action="store_true")
     gone = sub.add_parser("delete", help="delete a snapshot")
     gone.add_argument("number", type=int)
+    since = sub.add_parser("changes", help="show which packages changed since a snapshot, as JSON")
+    since.add_argument("number", type=int)
+    hold = sub.add_parser("keep", help="never remove a snapshot by itself, or do so again")
+    hold.add_argument("number", type=int)
+    hold.add_argument("state", nargs="?", choices=["on", "off"], default="on")
+    name = sub.add_parser("rename", help="give a snapshot a name")
+    name.add_argument("number", type=int)
+    name.add_argument("name")
     sub.add_parser("space", help="show how much room the snapshots take, as JSON")
     sub.add_parser("sync", help="update the snapshots in the boot menu")
     sub.add_parser("dnf-pre")
@@ -369,9 +418,24 @@ def main():
         print(number if number else "none")
         raise SystemExit(0 if number else 1)
     # Members of wheel may look without a password.
-    if os.geteuid() != 0 and not (args.command == "list" and os.access(SNAPSHOTS, os.R_OK | os.X_OK)):
+    if os.geteuid() != 0 and not (args.command in ("list", "changes") and os.access(SNAPSHOTS, os.R_OK | os.X_OK)):
         os.execvp("sudo", ["sudo", sys.argv[0], *sys.argv[1:]])
-    if args.command == "list" and args.json:
+    snap = None
+    if args.command in ("changes", "keep", "rename", "delete"):
+        snap = next((s for s in snapshots() if s["number"] == args.number), None)
+        if not snap:
+            die(f"snapshot {args.number} does not exist")
+    if args.command == "changes":
+        print(json.dumps(compare(packages(snap["path"]), packages("/"))))
+    elif args.command == "keep":
+        keep(snap, args.state == "on")
+    elif args.command == "rename":
+        text = " ".join("".join(c if c.isprintable() else " " for c in args.name).split())[:60]
+        if not text:
+            die("the name is empty")
+        modify(args.number, "-d", text, "-u", "duxova-named=yes")
+        sync()
+    elif args.command == "list" and args.json:
         print(json.dumps(overview()))
     elif args.command == "list":
         for snap in snapshots():
@@ -384,8 +448,6 @@ def main():
     elif args.command == "delete":
         if args.number == booted_snapshot():
             die("this snapshot is running now")
-        if not any(s["number"] == args.number for s in snapshots()):
-            die(f"snapshot {args.number} does not exist")
         run("snapper", "-c", "root", "delete", "--sync", str(args.number))
         sync()
     elif args.command == "rollback":

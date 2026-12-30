@@ -80,5 +80,14 @@
  "star_title": "Tetszik a Duxova?",
  "star_text": "Adj egy csillagot a projektnek a GitHubon. Így mások is rátalálnak.",
  "star_button": "Csillag adása",
- "window_name": "Duxova"
+ "window_name": "Duxova",
+ "snap_changes": "Mi változott?",
+ "snap_since": "Azóta: %1 frissítve, %2 hozzáadva, %3 eltávolítva.",
+ "snap_unchanged": "Azóta egyetlen program sem változott.",
+ "snap_more": "és még %1",
+ "snap_keep": "Megőrzés",
+ "snap_unkeep": "Megőrzés vége",
+ "snap_kept": "Megőrizve",
+ "snap_rename": "Elnevezés",
+ "snap_save": "Mentés"
 }

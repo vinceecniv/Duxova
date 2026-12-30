@@ -209,6 +209,7 @@ install -d $share/matugen && install -m644 desktop/matugen/* $share/matugen/
 install -d $share/qss && install -m644 desktop/qss/* $share/qss/
 install -m755 desktop/btrfs-assistant $libexec/btrfs-assistant
 # /usr/local goes before the entry of the package itself.
+install -Dm644 desktop/btop.desktop %{buildroot}%{_prefix}/local/share/applications/btop.desktop
 install -Dm644 desktop/btrfs-assistant.desktop %{buildroot}%{_prefix}/local/share/applications/btrfs-assistant.desktop
 install -Dm644 branding/logo/duxova-snapshots.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg
 install -Dm644 desktop/org.duxova.policy %{buildroot}%{_datadir}/polkit-1/actions/org.duxova.policy
@@ -227,6 +228,8 @@ install -m644 snapshots/snapper-root $share/snapper-root
 install -Dm755 snapshots/snapshot-space %{buildroot}%{_libexecdir}/duxova/snapshot-space
 install -Dm755 snapshots/42_duxova_snapshots %{buildroot}%{_sysconfdir}/grub.d/42_duxova_snapshots
 install -Dm755 snapshots/99-duxova-snapshots.install %{buildroot}%{_prefix}/lib/kernel/install.d/99-duxova-snapshots.install
+install -Dm755 tools/greeter tools/greeter-ui -t %{buildroot}%{_libexecdir}/duxova
+install -d $share/greeter-ui
 install -d %{buildroot}%{_unitdir} && install -m644 snapshots/*.service snapshots/*.path %{buildroot}%{_unitdir}/
 
 # --- the Duxova card on the About page of Dux Shell
@@ -273,6 +276,13 @@ if [ -f "$ini" ]; then
   sed -i '/^# Duxova/,$d' "$ini" && cat %{_datadir}/duxova/firefox-bookmarks.ini >> "$ini" || :
 fi
 
+# Also runs when this package itself comes in, as the program is there already.
+%transfiletriggerin desktop -- %{_bindir}/dms-greeter %{_libexecdir}/duxova/greeter-ui
+%{_libexecdir}/duxova/greeter-ui || :
+
+%preun desktop
+if [ $1 = 0 ]; then rm -rf %{_datadir}/duxova/greeter-ui; fi
+
 # Fedora's start script links the language pack in the home folder, where Firefox 162 ignores it. From here Firefox
 # installs the one of the system's language itself.
 %transfiletriggerin desktop -- %{_prefix}/lib64/firefox/langpacks
@@ -318,6 +328,9 @@ done
 %files desktop
 %dir %{_libexecdir}/duxova
 %{_libexecdir}/duxova/session-start
+%{_libexecdir}/duxova/greeter
+%{_libexecdir}/duxova/greeter-ui
+%ghost %{_datadir}/duxova/greeter-ui
 %{_libexecdir}/duxova/duxova-shell-dir
 %{_datadir}/duxova/shell
 %{_datadir}/duxova/skel
@@ -337,6 +350,7 @@ done
 %config(noreplace) %{_sysconfdir}/xdg/mimeapps.list
 %config(noreplace) %{_sysconfdir}/xdg/fastfetch
 %config(noreplace) %{_sysconfdir}/profile.d/zz-duxova.sh
+%{_prefix}/local/share/applications/btop.desktop
 %{_datadir}/duxova/logo.txt
 %{_presetdir}/80-duxova.preset
 %{_userpresetdir}/80-duxova.preset
