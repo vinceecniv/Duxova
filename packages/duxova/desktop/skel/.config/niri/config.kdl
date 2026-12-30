@@ -216,6 +216,7 @@ include optional=true "dms/binds.kdl"
 include optional=true "dms/outputs.kdl"
 include optional=true "dms/cursor.kdl"
 include optional=true "dms/input.kdl"
+include optional=true "dms/windowrules.kdl"
 
 window-rule {
     match app-id=r#"^dev\.duxlabs\.files\.chooser$"#

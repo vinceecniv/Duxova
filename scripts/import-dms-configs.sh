@@ -12,11 +12,14 @@ put() { # put <template> <target>
 put niri.kdl niri/config.kdl
 for f in alttab animations binds colors input layout; do put niri-$f.kdl niri/dms/$f.kdl; done
 put hyprland.lua hypr/hyprland.lua
-for f in animations binds binds-user colors cursor input layout outputs windowrules; do put hypr-$f.lua hypr/dms/$f.lua; done
+for f in animations binds binds-user colors cursor input layout outputs; do put hypr-$f.lua hypr/dms/$f.lua; done
 put mango.conf mango/config.conf
 for f in animations binds colors layout; do put mango-$f.conf mango/dms/$f.conf; done
-for f in outputs windowrules; do : > "$skel/niri/dms/$f.kdl"; done
-for f in input outputs windowrules; do : > "$skel/mango/dms/$f.conf"; done
+# Upstream does not include the window rules for niri, so its settings page would ask for a setup. The files
+# dms/windowrules.* are kept: made with `dms config windowrules add`, they let the windows of Dux Shell float.
+sed -i 's|^include optional=true "dms/input.kdl"$|&\ninclude optional=true "dms/windowrules.kdl"|' "$skel/niri/config.kdl"
+: > "$skel/niri/dms/outputs.kdl"
+for f in input outputs; do : > "$skel/mango/dms/$f.conf"; done
 put kitty.conf kitty/kitty.conf
 sed -i '1a font_family FiraCode Nerd Font Mono' "$skel/kitty/kitty.conf"
 # Start colours; Dux Shell replaces both with those of the wallpaper.

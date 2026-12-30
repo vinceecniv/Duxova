@@ -22,7 +22,7 @@ extent_presets = [0.333, 0.5, 0.667]
 default_extent_fraction = 0.5
 
 [[window_rule]]
-match.app_id = '^dev\.duxlabs\.(shell|files\.chooser)$'
+match.app_id = '^dev\.duxlabs\.files\.chooser$'
 default_floating = true
 
 [keybinds]
