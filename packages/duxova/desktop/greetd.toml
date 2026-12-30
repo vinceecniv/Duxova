@@ -3,6 +3,4 @@ vt = 1
 
 [default_session]
 user = "greeter"
-# "bash" in front: the health check of Dux Shell takes a script here for its own old one.
-# The name matters too: the package of the greeter resets a command without "dms-greeter".
-command = "bash /usr/libexec/duxova/dms-greeter --command @COMPOSITOR@"
+command = "dms-greeter --command @COMPOSITOR@"

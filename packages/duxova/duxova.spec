@@ -191,6 +191,7 @@ install -Dm644 desktop/firefox-policies.json %{buildroot}%{_sysconfdir}/firefox/
 install -Dm644 desktop/firefox-bookmarks.ini -t "$share"
 install -Dm644 desktop/60-duxova-ddc.rules -t %{buildroot}%{_prefix}/lib/udev/rules.d
 install -Dm644 desktop/duxova-greeter.conf -t %{buildroot}%{_prefix}/lib/tmpfiles.d
+install -Dm644 desktop/greeter-settings.json -t "$share"
 install -Dm644 desktop/icons/*.svg -t %{buildroot}%{_prefix}/local/share/icons/hicolor/scalable/apps
 install -Dm644 desktop/flathub.flatpakrepo %{buildroot}%{_sysconfdir}/flatpak/remotes.d/flathub.flatpakrepo
 install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins
@@ -233,8 +234,6 @@ install -m644 snapshots/snapper-root $share/snapper-root
 install -Dm755 snapshots/snapshot-space %{buildroot}%{_libexecdir}/duxova/snapshot-space
 install -Dm755 snapshots/42_duxova_snapshots %{buildroot}%{_sysconfdir}/grub.d/42_duxova_snapshots
 install -Dm755 snapshots/99-duxova-snapshots.install %{buildroot}%{_prefix}/lib/kernel/install.d/99-duxova-snapshots.install
-install -Dm755 tools/dms-greeter tools/greeter-ui -t %{buildroot}%{_libexecdir}/duxova
-install -d $share/greeter-ui
 install -d %{buildroot}%{_unitdir} && install -m644 snapshots/*.service snapshots/*.path %{buildroot}%{_unitdir}/
 
 # --- the Duxova card on the About page of Dux Shell
@@ -281,16 +280,6 @@ if [ -f "$ini" ]; then
   sed -i '/^# Duxova/,$d' "$ini" && cat %{_datadir}/duxova/firefox-bookmarks.ini >> "$ini" || :
 fi
 
-# Once ourselves, and again with every version of the greeter. A file trigger does not work here: RPM wants a directory.
-%posttrans desktop
-%{_libexecdir}/duxova/greeter-ui || :
-
-%triggerin desktop -- dux-greeter, dux-greeter-git
-%{_libexecdir}/duxova/greeter-ui || :
-
-%preun desktop
-if [ $1 = 0 ]; then rm -rf %{_datadir}/duxova/greeter-ui; fi
-
 # Fedora's start script links the language pack in the home folder, where Firefox 162 ignores it. From here Firefox
 # installs the one of the system's language itself.
 %transfiletriggerin desktop -- %{_prefix}/lib64/firefox/langpacks
@@ -336,9 +325,7 @@ done
 %files desktop
 %dir %{_libexecdir}/duxova
 %{_libexecdir}/duxova/session-start
-%{_libexecdir}/duxova/dms-greeter
-%{_libexecdir}/duxova/greeter-ui
-%ghost %{_datadir}/duxova/greeter-ui
+%{_datadir}/duxova/greeter-settings.json
 %{_libexecdir}/duxova/duxova-shell-dir
 %{_datadir}/duxova/shell
 %{_datadir}/duxova/skel

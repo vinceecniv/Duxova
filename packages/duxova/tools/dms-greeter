@@ -1,7 +1,0 @@
-#!/usr/bin/bash
-# Started by greetd. See greeter-ui. By content, since the image does not keep the dates of files.
-ui=/usr/share/duxova/greeter-ui
-if [ -z "${DMS_GREETER_SHELL_DIR-}" ] && [ -f "$ui/shell.qml" ] && [ "$(cat "$ui/.program" 2> /dev/null)" = "$(sha256sum < /usr/bin/dms-greeter)" ]; then
-  export DMS_GREETER_SHELL_DIR=$ui
-fi
-exec /usr/bin/dms-greeter "$@"

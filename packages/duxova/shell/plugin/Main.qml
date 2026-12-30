@@ -1,6 +1,8 @@
 import QtQuick
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
+import qs.Common
 import qs.Modules.Plugins
 import qs.Services
 import "Words.js" as Words
@@ -41,6 +43,36 @@ PluginComponent {
         ignoreUnknownSignals: true
         function onCoreAppsChanged() {
             root.nameWindows();
+        }
+    }
+
+    // The login screen asks which window manager only when there is a choice. This turns the switch in Settings >
+    // Greeter > Session, and only when a second one comes or the last but one goes, so a choice of the user stays.
+    FolderListModel {
+        id: sessions
+        folder: "file:///usr/share/wayland-sessions"
+        nameFilters: ["*.desktop"]
+        showDirs: false
+        onCountChanged: sessionTimer.restart()
+        onStatusChanged: sessionTimer.restart()
+    }
+
+    Timer {
+        id: sessionTimer
+        interval: 3000  // an update of a package takes its file away for a moment
+        onTriggered: {
+            if (sessions.status !== FolderListModel.Ready || sessions.count === 0)
+                return;
+            const choice = sessions.count > 1;
+            if (PluginService.loadPluginState("duxova", "sessionChoice", null) === choice)
+                return;
+            const widgets = SettingsData.greeterWidgetInstances || [];
+            if (!widgets.some(widget => widget.widgetType === "greeterSession"))
+                return;
+            SettingsData.set("greeterWidgetInstances", widgets.map(widget => widget.widgetType === "greeterSession" ? Object.assign({}, widget, {
+                    enabled: choice
+                }) : widget));
+            PluginService.savePluginState("duxova", "sessionChoice", choice);
         }
     }
 

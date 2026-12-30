@@ -167,7 +167,7 @@ Mozilla's privacy notice comes as a bar instead of a tab.
 - Snapshots window: room is `compsize` of the system with the snapshots minus without, since they share most data. `snapshot-space` has its own polkit action, so looking needs no password.
 - Terminal: `desktop/shell.sh` (in `/etc/profile.d`) has the prompt, fzf, zoxide and the `ll`, `la`, `lt` aliases. No starship: Fedora lacks it and its Copr was a year behind in December 2026.
 - The welcome window is called "Duxova" in the launcher, as it is useful later too.
-- Login screen: `greeter-ui` (run by the package, and by a trigger on `dux-greeter`) makes a copy of the interface of Dux Greeter in which the session list hides when there is one session; `libexec/duxova/dms-greeter` uses it only if it belongs to the installed program, and otherwise starts Dux Greeter as it is.
+- Login screen: the list of sessions is a widget of Dux Greeter with a switch in the settings. Our plugin turns it on when a second session file appears in `/usr/share/wayland-sessions` and off when one is left; `greeter-settings.json` has it off until the first login.
 - Snapshots without one of snapper's own cleanups stay forever; "Keep" clears the cleanup and stores the old one in the userdata. A named snapshot has `duxova-named` there.
 - Patch 0012 of Calamares: the scan dialog shows only when the scan takes longer than 0.4 s.
 - Patch 0014: a tip about unlocking with the TPM under the passphrase, only when the computer has one; and the
