@@ -169,3 +169,17 @@ Mozilla's privacy notice comes as a bar instead of a tab.
 - Login screen: `greeter-ui` (run by the package, and by a trigger on `dux-greeter`) makes a copy of the interface of Dux Greeter in which the session list hides when there is one session; `libexec/duxova/dms-greeter` uses it only if it belongs to the installed program, and otherwise starts Dux Greeter as it is.
 - Snapshots without one of snapper's own cleanups stay forever; "Keep" clears the cleanup and stores the old one in the userdata. A named snapshot has `duxova-named` there.
 - Patch 0012 of Calamares: the scan dialog shows only when the scan takes longer than 0.4 s.
+- Patch 0014: a tip about unlocking with the TPM under the passphrase, only when the computer has one; and the
+  translations of the branding win from those of Calamares, so that we can correct them.
+- Patch 0015: after a success the last page counts down 15 seconds and restarts. Clearing the checkbox stops it; after
+  a failure it never runs.
+- Window managers that were not installed come from `/usr/share/duxova/packages` on the disk (`duxova-local.repo`),
+  because our metapackages are not online yet.
+- Stable or git can be chosen per Dux app. Each app accepts either Qt runtime, but only one of the two can be
+  installed; `swaps()` in `tools/duxova` changes the runtime along.
+- Our icons follow the theme: `desktop/icon-colors.sed` makes matugen templates of them at build time, and Dux Shell
+  writes the result to `~/.local/share/icons` before Dux Icons draws its tiles. Dux Icons itself recolors only
+  `dev.duxlabs.*`.
+- Firefox has a globe as its icon, not a fox: Mozilla does not allow changed versions of its logo.
+- In virtual machines wlroots sessions get `WLR_NO_HARDWARE_CURSORS=1` (`desktop/vm-cursor`): QEMU with 3D shows the
+  hardware cursor upside down.

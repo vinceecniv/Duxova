@@ -37,7 +37,8 @@ build() {
 }
 pids=(); for n in "${names[@]}"; do { if [ "$n" = calamares ]; then calamares; else build "$n"; fi; } & pids+=($!); done
 status=0; for p in "${pids[@]}"; do wait "$p" || status=1; done
-[ $status = 0 ] || exit 1
+# Also when one failed: the others have changed.
 podman run --rm -v "$root/out/repo:/repo" duxova-builder createrepo_c -q /repo
+[ $status = 0 ] || exit 1
 ls out/repo/*.rpm
 exit; }

@@ -8,3 +8,40 @@ output_path = "~/.config/mpv/dux-colors.conf"
 [templates.duxova-btrfs-assistant]
 input_path = "/usr/share/duxova/matugen/btrfs-assistant.qss"
 output_path = "~/.cache/duxova/btrfs-assistant.qss"
+
+# Our icons in the colors of the theme; delete a block to keep that icon as it was drawn.
+[templates."icon-duxova-logo"]
+input_path = "/usr/share/duxova/matugen/icons/duxova-logo.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/duxova-logo.svg"
+
+[templates."icon-duxova-snapshots"]
+input_path = "/usr/share/duxova/matugen/icons/duxova-snapshots.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/duxova-snapshots.svg"
+
+[templates."icon-dux-software-depot"]
+input_path = "/usr/share/duxova/matugen/icons/dux-software-depot.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/dux-software-depot.svg"
+
+[templates."icon-firefox"]
+input_path = "/usr/share/duxova/matugen/icons/firefox.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/firefox.svg"
+
+[templates."icon-kitty"]
+input_path = "/usr/share/duxova/matugen/icons/kitty.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/kitty.svg"
+
+[templates."icon-mpv"]
+input_path = "/usr/share/duxova/matugen/icons/mpv.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/mpv.svg"
+
+[templates."icon-org.gnome.DiskUtility"]
+input_path = "/usr/share/duxova/matugen/icons/org.gnome.DiskUtility.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/org.gnome.DiskUtility.svg"
+
+[templates."icon-org.gnome.Loupe"]
+input_path = "/usr/share/duxova/matugen/icons/org.gnome.Loupe.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/org.gnome.Loupe.svg"
+
+[templates."icon-org.gnome.seahorse.Application"]
+input_path = "/usr/share/duxova/matugen/icons/org.gnome.seahorse.Application.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/org.gnome.seahorse.Application.svg"
