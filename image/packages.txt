@@ -80,12 +80,19 @@ gvfs-gphoto2
 webp-pixbuf-loader
 libheif
 qt6-qtwayland
-# Duxova
+# Duxova. The stable Dux packages by name: the desktop package also accepts -git.
+dms
+dux-qt-runtime
+dux-greeter
+dux-files
+dux-calendar
+dux-edit
 duxova-release
 duxova-branding
 duxova-desktop
 duxova-snapshots
 duxova-live
+egl-utils
 duxova-wm-niri
 duxova-wm-hyprland
 duxova-wm-mango
@@ -94,6 +101,9 @@ duxova-wm-labwc
 duxova-wm-scroll
 duxova-wm-miracle
 # Never
+-dux-*-git
+-kitty
+-alacritty
 -fedora-release
 -fedora-release-common
 -fedora-release-workstation
@@ -106,5 +116,6 @@ duxova-wm-miracle
 -dunst
 -mako
 -swaylock
--sway-wallpapers
 -virtualbox-guest-additions
+-qemu-user-static
+-qemu-user-static-*

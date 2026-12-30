@@ -34,14 +34,16 @@ def press(name, combo):
 
 
 p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--disk")
-p.add_argument("--mem", default="4096"); p.add_argument("args", nargs="*"); a = p.parse_args()
+p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("args", nargs="*"); a = p.parse_args()
 if a.action == "start":
     vars_ = RUN / f"{a.name}.vars"
     if not vars_.exists(): shutil.copy("/usr/share/edk2/ovmf/OVMF_VARS.fd", vars_)
     cmd = ["qemu-system-x86_64", "-enable-kvm", "-machine", "q35", "-cpu", "host", "-smp", "4", "-m", a.mem,
            "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/edk2/ovmf/OVMF_CODE.fd", "-drive", f"if=pflash,format=raw,file={vars_}",
-           "-device", "virtio-vga,xres=1280,yres=800", "-display", "none", "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
-           "-netdev", "user,id=n,hostfwd=tcp::2222-:22", "-device", "virtio-net-pci,netdev=n", "-device", "virtio-rng-pci",
+           *(["-device", "virtio-vga-gl,xres=1280,yres=800", "-display", "gtk,gl=on,show-menubar=off,window-close=on"] if a.window else
+             ["-device", "virtio-vga,xres=1280,yres=800", "-display", "none"] if a.no_gl or not Path("/dev/dri/renderD128").exists() else
+             ["-device", "virtio-vga-gl,xres=1280,yres=800", "-display", "egl-headless,rendernode=/dev/dri/renderD128"]), "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
+           "-netdev", "user,id=n", "-device", "virtio-net-pci,netdev=n", "-device", "virtio-rng-pci",
            "-serial", f"file:{RUN}/{a.name}.serial", "-qmp", f"unix:{RUN}/{a.name}.qmp,server,nowait",
            "-device", "virtio-serial-pci", "-chardev", f"socket,path={RUN}/{a.name}.ga,server=on,wait=off,id=ga", "-device", "virtserialport,chardev=ga,name=org.qemu.guest_agent.0"]
     if a.disk: cmd += ["-drive", f"file={a.disk},if=virtio,format=qcow2,discard=unmap"]

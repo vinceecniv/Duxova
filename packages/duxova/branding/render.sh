@@ -33,19 +33,36 @@ echo '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="20"><rect x="1"
 # GRUB: flat background with the logo, rounded selection as a 9-slice.
 magick -size 1920x1080 xc:"$BG" \( "$out/icons/duxova-logo.png" -resize x190 \) -gravity north -geometry +0+150 -composite -depth 8 "PNG24:$out/grub/background.png"
 slice() { # slice <name> <fill>
-  magick -size 48x48 xc:none -fill "$2" -draw 'roundrectangle 0,0 47,47 16,16' "$out/grub/$1.png"
-  local x y; declare -A X=([w]=0 [c]=16 [e]=32) Y=([n]=0 [c]=16 [s]=32)
+  magick -size 30x30 xc:none -fill "$2" -draw 'roundrectangle 0,0 29,29 10,10' "$out/grub/$1.png"
+  local x y; declare -A X=([w]=0 [c]=10 [e]=20) Y=([n]=0 [c]=10 [s]=20)
   for y in n c s; do for x in w c e; do
     k=$y$x; case $k in cc) k=c;; nc) k=n;; sc) k=s;; cw) k=w;; ce) k=e;; esac
-    magick "$out/grub/$1.png" -crop "16x16+${X[$x]}+${Y[$y]}" +repage "PNG32:$out/grub/$1_$k.png"
+    magick "$out/grub/$1.png" -crop "10x10+${X[$x]}+${Y[$y]}" +repage "PNG32:$out/grub/$1_$k.png"
   done; done; rm "$out/grub/$1.png"
 }
 slice select '#4F378B'
+slice item none  # the same size as select, so that all texts line up
 slice bar '#2B2930'
 slice fill "$ACCENT"
 font=$(fc-match -f '%{file}' 'Inter:style=Regular')
 mkfont=$(command -v grub2-mkfont || command -v grub-mkfont)
 for s in 18 24; do "$mkfont" -s $s -n "Duxova $s" -o "$out/grub/duxova-$s.pf2" "$font"; done
+
+# Installer icon: the logo on a dark tile with an install badge.
+python3 - "$logo" "$out/installer/calamares.svg" <<'P'
+import re, sys
+svg = open(sys.argv[1]).read()
+x, y, w, h = map(float, re.search(r'viewBox="([^"]+)"', svg)[1].replace(",", " ").split())
+body = svg[re.search(r"<svg[^>]*>", svg).end():svg.rindex("</svg>")]
+open(sys.argv[2], "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256">
+<defs><linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F378B"/><stop offset="1" stop-color="#141218"/></linearGradient></defs>
+<rect x="8" y="8" width="240" height="240" rx="60" fill="url(#tile)"/>
+<svg x="36" y="32" width="176" height="176" viewBox="{x} {y} {w} {h}" fill="#D0BCFF">{body}</svg>
+<circle cx="194" cy="194" r="46" fill="#141218"/><circle cx="194" cy="194" r="38" fill="#D0BCFF"/>
+<path d="M194 173v32m-14-13 14 14 14-14m-29 23h30" fill="none" stroke="#381E72" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+''')
+P
 
 # Installer.
 cp "$out/icons/duxova-logo-256.png" "$out/installer/logo.png"

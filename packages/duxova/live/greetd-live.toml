@@ -3,8 +3,8 @@ vt = 1
 
 [initial_session]
 user = "liveuser"
-command = "niri-session"
+command = "/usr/libexec/duxova/live-session"
 
 [default_session]
 user = "greeter"
-command = "dms-greeter --command niri"
+command = "dms-greeter --command labwc"

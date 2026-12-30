@@ -11,7 +11,7 @@ chroot "$root" dracut --force --no-hostonly --no-hostonly-cmdline --kver "$kver"
 mv "$root/tmp/live.img" "$iso/boot/initrd.img"; cp "$root/usr/lib/modules/$kver/vmlinuz" "$iso/boot/vmlinuz"
 clean
 # SELinux labels go straight into the image; a rootless build cannot set them on files.
-mkfs.erofs -zzstd,level=9 -C131072 -Efragments,dedupe --all-time -T"$(date +%s)" \
+mkfs.erofs -zzstd,level=9 -C131072 -Efragments --workers="$(nproc)" --all-time -T"$(date +%s)" \
   --file-contexts="$root/etc/selinux/targeted/contexts/files/file_contexts" "$iso/LiveOS/squashfs.img" "$root" | tail -2
 
 cp -r "$root/usr/share/duxova/grub-theme" "$iso/boot/grub2/theme"

@@ -1,0 +1,11 @@
+# The dark Material colours of Dux Shell for the title bars.
+border.width: 1
+window.active.border.color: #49454F
+window.inactive.border.color: #36343B
+window.active.title.bg.color: #1D1B20
+window.inactive.title.bg.color: #141218
+window.active.label.text.color: #E6E0E9
+window.inactive.label.text.color: #938F99
+window.active.button.unpressed.image.color: #CAC4D0
+window.inactive.button.unpressed.image.color: #79747E
+window.titlebar.padding.height: 6

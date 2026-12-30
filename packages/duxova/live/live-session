@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+# The live session always runs on labwc: it also starts without a 3D driver
+# (a plain VM, or "Safe graphics"), where Niri shows nothing.
+if ! /usr/libexec/duxova/has-3d; then
+  export WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1 LIBGL_ALWAYS_SOFTWARE=1
+  systemctl --user import-environment LIBGL_ALWAYS_SOFTWARE
+fi
+export XDG_CURRENT_DESKTOP='labwc:wlroots' XDG_SESSION_TYPE=wayland
+systemctl --user import-environment XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+exec labwc

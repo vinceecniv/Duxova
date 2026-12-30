@@ -22,7 +22,7 @@ Provides:       system-release = %{fedora_release}
 Provides:       system-release(%{fedora_release})
 Provides:       generic-release-variant = %{fedora_release}
 Conflicts:      fedora-release fedora-release-common fedora-release-identity generic-release generic-release-common
-Requires:       fedora-repos(%{fedora_release}) distribution-systemd-presets duxova-branding
+Requires:       fedora-repos(%{fedora_release}) distribution-systemd-presets
 %description release
 Identifies the system as Duxova and sets the package manager defaults.
 
@@ -77,7 +77,7 @@ Requires:       duxova-desktop niri xwayland-satellite xdg-desktop-portal-gnome
 %{summary}.
 %package wm-hyprland
 Summary:        Hyprland for Duxova
-Requires:       duxova-desktop (hyprland or hyprland-git) xdg-desktop-portal-hyprland
+Requires:       duxova-desktop (hyprland or hyprland-git) hyprland-guiutils xdg-desktop-portal-hyprland
 %description wm-hyprland
 %{summary}.
 %package wm-mango
@@ -87,7 +87,7 @@ Requires:       duxova-desktop mango xdg-desktop-portal-wlr
 %{summary}.
 %package wm-sway
 Summary:        Sway for Duxova
-Requires:       duxova-desktop sway sway-config xdg-desktop-portal-wlr
+Requires:       duxova-desktop sway sway-config-upstream xdg-desktop-portal-wlr
 %description wm-sway
 %{summary}.
 %package wm-labwc
@@ -140,7 +140,7 @@ install -d $share/grub-theme && install -m644 rendered/grub/*.* branding/grub/th
 install -Dm644 rendered/backgrounds/duxova.jpg %{buildroot}%{_datadir}/backgrounds/duxova/duxova.jpg
 install -Dm644 branding/icons/duxova-logo.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/duxova-logo.svg
 install -Dm644 rendered/icons/duxova-logo-256.png %{buildroot}%{_datadir}/pixmaps/duxova-logo.png
-install -Dm644 branding/plymouthd.defaults %{buildroot}%{_sysconfdir}/plymouth/plymouthd.conf
+install -m644 branding/plymouthd.conf $share/plymouthd.conf
 install -Dm644 branding/dracut.conf %{buildroot}%{_prefix}/lib/dracut/dracut.conf.d/50-duxova.conf
 
 # --- desktop
@@ -154,10 +154,9 @@ for unit in niri.service hyprland-session.target mango-session.target miracle-wm
 done
 install -m644 desktop/greetd.toml desktop/kernel-args desktop/default-grub $share/
 install -Dm644 desktop/labwc.desktop %{buildroot}%{_datadir}/wayland-sessions/labwc.desktop
-install -Dm644 desktop/cursor-index.theme %{buildroot}%{_datadir}/icons/default/index.theme
 install -Dm644 desktop/90-duxova.conf %{buildroot}%{_prefix}/lib/environment.d/90-duxova.conf
 install -Dm644 desktop/90_duxova.gschema.override %{buildroot}%{_datadir}/glib-2.0/schemas/90_duxova.gschema.override
-install -Dm644 desktop/mimeapps.list %{buildroot}%{_datadir}/applications/mimeapps.list
+install -Dm644 desktop/mimeapps.list %{buildroot}%{_sysconfdir}/xdg/mimeapps.list
 install -Dm644 desktop/80-duxova.preset %{buildroot}%{_presetdir}/80-duxova.preset
 install -Dm644 desktop/80-duxova-user.preset %{buildroot}%{_userpresetdir}/80-duxova.preset
 install -d %{buildroot}%{_sysconfdir}/xdg/xdg-desktop-portal && install -m644 desktop/portals/* %{buildroot}%{_sysconfdir}/xdg/xdg-desktop-portal/
@@ -185,14 +184,16 @@ install -d %{buildroot}%{_sysconfdir}/calamares/modules %{buildroot}%{_datadir}/
 install -m644 installer/settings.conf %{buildroot}%{_sysconfdir}/calamares/settings.conf
 install -m644 installer/modules/*.conf %{buildroot}%{_sysconfdir}/calamares/modules/
 install -m644 installer/branding/* rendered/installer/*.png %{buildroot}%{_datadir}/calamares/branding/duxova/
-install -m755 installer/finish-install live/live-setup live/start-installer $libexec/
+install -m755 installer/finish-install live/live-setup live/live-session live/has-3d live/start-installer $libexec/
 install -Dm644 live/duxova-live.service %{buildroot}%{_unitdir}/duxova-live.service
 install -m644 live/greetd-live.toml $share/greetd-live.toml
 install -Dm440 live/sudoers %{buildroot}%{_sysconfdir}/sudoers.d/duxova-live
-install -Dm644 live/duxova-installer.desktop %{buildroot}%{_datadir}/applications/duxova-installer.desktop
+# Calamares owns its launcher and icon in /usr/share; on the live image ours go before them.
+install -Dm644 live/calamares.desktop %{buildroot}/usr/local/share/applications/calamares.desktop
+install -Dm644 rendered/installer/calamares.svg %{buildroot}/usr/local/share/icons/hicolor/scalable/apps/calamares.svg
 
 %check
-desktop-file-validate %{buildroot}%{_datadir}/applications/duxova-installer.desktop
+desktop-file-validate %{buildroot}/usr/local/share/applications/calamares.desktop
 python3 snapshots/test_snapshot.py
 python3 tools/test_duxova.py
 
@@ -201,7 +202,7 @@ python3 tools/test_duxova.py
 %preun snapshots
 %systemd_preun duxova-snapshot-sync.path duxova-boot-sync.service
 
-%post branding
+%posttrans branding
 # Refresh the theme on /boot when it is in use there.
 if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. /boot/grub2/themes/duxova/ || :; fi
 
@@ -231,7 +232,7 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 %{_datadir}/backgrounds/duxova
 %{_datadir}/icons/hicolor/scalable/apps/duxova-logo.svg
 %{_datadir}/pixmaps/duxova-logo.png
-%config(noreplace) %{_sysconfdir}/plymouth/plymouthd.conf
+%{_datadir}/duxova/plymouthd.conf
 %{_prefix}/lib/dracut/dracut.conf.d/50-duxova.conf
 
 %files desktop
@@ -244,10 +245,9 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 %{_sysconfdir}/skel/.config
 %{_sysconfdir}/skel/.local
 %{_userunitdir}/*
-%{_datadir}/icons/default/index.theme
 %{_prefix}/lib/environment.d/90-duxova.conf
 %{_datadir}/glib-2.0/schemas/90_duxova.gschema.override
-%{_datadir}/applications/mimeapps.list
+%config(noreplace) %{_sysconfdir}/xdg/mimeapps.list
 %{_presetdir}/80-duxova.preset
 %{_userpresetdir}/80-duxova.preset
 %config(noreplace) %{_sysconfdir}/xdg/xdg-desktop-portal/*.conf
@@ -277,11 +277,14 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 
 %files live
 %{_libexecdir}/duxova/live-setup
+%{_libexecdir}/duxova/live-session
+%{_libexecdir}/duxova/has-3d
 %{_libexecdir}/duxova/start-installer
 %{_unitdir}/duxova-live.service
 %{_datadir}/duxova/greetd-live.toml
 %{_sysconfdir}/sudoers.d/duxova-live
-%{_datadir}/applications/duxova-installer.desktop
+/usr/local/share/applications/calamares.desktop
+/usr/local/share/icons/hicolor/scalable/apps/calamares.svg
 
 %files wm-niri
 %files wm-hyprland

@@ -1,6 +1,10 @@
 [Unit]
 Description=Show this user's theme and wallpaper on the login screen
 After=dms.service
+# Otherwise graphical-session.target waits for this unit, which waits for the target.
+DefaultDependencies=no
+Conflicts=shutdown.target
+Before=shutdown.target
 ConditionGroup=greeter
 ConditionPathExists=!%S/duxova/greeter-synced
 

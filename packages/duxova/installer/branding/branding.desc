@@ -1,12 +1,12 @@
 ---
 componentName: duxova
-welcomeStyleCalamares: true
+welcomeStyleCalamares: false
 welcomeExpandingLogo: false
 windowExpanding: normal
 windowSize: 1080px,720px
 windowPlacement: center
-sidebar: widget
-navigation: widget
+sidebar: qml
+navigation: qml
 strings:
   productName: "Duxova"
   shortProductName: "Duxova"
@@ -21,7 +21,7 @@ images: { productIcon: "logo.png", productLogo: "logo.png", productWelcome: "wel
 style:
   SidebarBackground: "#1D1B20"
   SidebarText: "#CAC4D0"
-  SidebarTextCurrent: "#381E72"
-  SidebarBackgroundCurrent: "#D0BCFF"
+  SidebarTextCurrent: "#EADDFF"
+  SidebarBackgroundCurrent: "#4F378B"
 slideshow: "show.qml"
 slideshowAPI: 2

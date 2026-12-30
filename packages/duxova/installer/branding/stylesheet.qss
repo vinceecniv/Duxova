@@ -1,20 +1,42 @@
+/* Material 3, dark. Qt drops a radius above half the height, so heights are fixed where the shape is a pill. */
 * { font-family: "Inter"; font-size: 14px; color: #E6E0E9; }
 QWidget { background-color: #141218; }
-#sidebarApp, #sidebarApp * { background-color: #1D1B20; }
 QLabel, QCheckBox, QRadioButton { background: transparent; }
-QPushButton, QToolButton { background-color: #2B2930; color: #D0BCFF; border: none; border-radius: 18px; padding: 9px 22px; font-weight: 600; }
-QPushButton:hover, QToolButton:hover { background-color: #3B3842; }
-QPushButton:focus { border: 2px solid #D0BCFF; }
-QPushButton:default, QPushButton#view-button-next { background-color: #D0BCFF; color: #381E72; }
-QPushButton:disabled { background-color: #211F26; color: #79747E; }
-QLineEdit, QComboBox, QSpinBox { background-color: #211F26; border: 1px solid #49454F; border-radius: 12px; padding: 8px 12px; selection-background-color: #4F378B; }
-QLineEdit:focus, QComboBox:focus { border: 2px solid #D0BCFF; }
-QComboBox::drop-down { border: none; width: 28px; }
-QListView, QTreeView, QTextEdit, QAbstractItemView { background-color: #1D1B20; border: 1px solid #36343B; border-radius: 12px; padding: 4px; outline: 0; }
-QListView::item { padding: 7px; border-radius: 8px; }
-QListView::item:selected, QTreeView::item:selected, QAbstractItemView::item:selected { background-color: #4F378B; color: #FFFFFF; }
-QProgressBar { background-color: #2B2930; border: none; border-radius: 6px; min-height: 12px; max-height: 12px; color: transparent; }
-QProgressBar::chunk { background-color: #D0BCFF; border-radius: 6px; }
-QScrollBar:vertical { background: transparent; width: 10px; }
-QScrollBar::handle:vertical { background: #49454F; border-radius: 5px; min-height: 30px; }
-QScrollBar::add-line, QScrollBar::sub-line { height: 0; }
+QToolTip { background-color: #E6E0E9; color: #322F35; border: none; padding: 6px 8px; }
+
+QPushButton, QToolButton { background-color: #4A4458; color: #E8DEF8; border: none; border-radius: 19px; min-height: 18px; padding: 10px 24px; font-weight: 600; }
+QPushButton:hover, QToolButton:hover { background-color: #575167; }
+QPushButton:focus { border: 2px solid #EADDFF; padding: 8px 22px; }
+QPushButton:default { background-color: #D0BCFF; color: #381E72; }
+QPushButton:default:hover { background-color: #DACAFF; }
+QPushButton:disabled, QToolButton:disabled { background-color: #2B2930; color: #79747E; }
+
+QLineEdit, QComboBox, QSpinBox { background-color: #2B2930; border: 1px solid #49454F; border-radius: 14px; min-height: 22px; padding: 11px 16px; selection-background-color: #4F378B; }
+QLineEdit:hover, QComboBox:hover { border-color: #938F99; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border: 2px solid #D0BCFF; padding: 10px 15px; }
+QLineEdit:disabled, QComboBox:disabled { color: #79747E; border-color: #36343B; }
+QComboBox::drop-down { border: none; width: 40px; }
+QComboBox::down-arrow { image: url("/usr/share/calamares/branding/duxova/arrow.svg"); width: 20px; height: 20px; }
+QComboBox QAbstractItemView { background-color: #2B2930; border: none; border-radius: 12px; padding: 8px; }
+
+QListView, QTreeView, QTextEdit, QAbstractItemView { background-color: #211F26; border: none; border-radius: 16px; padding: 8px; outline: 0; }
+QListView::item { padding: 10px 12px; border-radius: 12px; }
+QListView::item:hover { background-color: #2B2930; }
+QListView::item:selected, QTreeView::item:selected, QAbstractItemView::item:selected { background-color: #4F378B; color: #EADDFF; }
+QHeaderView::section { background-color: #211F26; color: #CAC4D0; border: none; padding: 8px; }
+QGroupBox { background-color: #211F26; border: none; border-radius: 16px; padding: 16px; }
+
+QCheckBox, QRadioButton { spacing: 12px; min-height: 28px; }
+QCheckBox::indicator { width: 18px; height: 18px; border: 2px solid #CAC4D0; border-radius: 4px; }
+QCheckBox::indicator:checked { background-color: #D0BCFF; border-color: #D0BCFF; image: url("/usr/share/calamares/branding/duxova/check.svg"); }
+QRadioButton::indicator { width: 16px; height: 16px; border: 2px solid #CAC4D0; border-radius: 10px; }
+QRadioButton::indicator:checked { width: 8px; height: 8px; border: 6px solid #D0BCFF; border-radius: 10px; background-color: #141218; }
+
+QProgressBar { background-color: #4A4458; border: none; border-radius: 4px; min-height: 8px; max-height: 8px; color: transparent; }
+QProgressBar::chunk { background-color: #D0BCFF; border-radius: 4px; }
+QScrollBar:vertical { background: transparent; width: 8px; margin: 4px 0; }
+QScrollBar::handle:vertical { background: #49454F; border-radius: 4px; min-height: 32px; }
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { background: transparent; height: 0; }
+
+#summaryItemTitle { font-size: 16px; font-weight: 600; color: #D0BCFF; }
+#summaryItemBody { background-color: #211F26; border-radius: 16px; padding: 12px; }

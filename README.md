@@ -16,7 +16,7 @@ A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-she
 | Disk | btrfs subvolumes, separate `/boot`, optional LUKS2 with a graphical prompt |
 | Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB. Btrfs Assistant as the GUI |
 | Defaults | RPM Fusion codecs and hardware decoding, Flathub, 10 parallel dnf downloads, zram, fstrim, fwupd, Bibata cursors |
-| Installer | Calamares in a live session that runs Niri and Dux Shell |
+| Installer | Calamares in a live session with Dux Shell on labwc, which also starts without 3D |
 
 ## Build
 
@@ -43,6 +43,8 @@ duxova channel niri latest     # stable (Fedora), latest (upstream release) or g
 duxova snapshot                # list; also create and rollback
 duxova nvidia                  # NVIDIA driver, with Secure Boot keys when needed
 ```
+
+Niri needs 3D acceleration. In a VM, turn it on or choose another window manager.
 
 ## Layout of this repository
 

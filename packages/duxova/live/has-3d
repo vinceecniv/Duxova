@@ -1,0 +1,5 @@
+#!/usr/bin/bash
+# Succeeds when a GPU driver with 3D is in use. Unknown counts as yes.
+command -v eglinfo > /dev/null || exit 0
+[ -n "$(ls /dev/dri/renderD* 2> /dev/null)" ] || exit 1
+timeout 10 eglinfo -B -p gbm 2> /dev/null | grep -i 'renderer' | grep -qviE 'llvmpipe|softpipe|swrast'

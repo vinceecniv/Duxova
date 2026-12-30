@@ -5,7 +5,8 @@ root=/work/root; releasever=45
 umount -R "$root" 2>/dev/null || :
 rm -rf "$root"; mkdir -p "$root"/{proc,sys,dev,run,etc,var,boot/efi}
 mount -t proc proc "$root/proc"; mount --rbind /sys "$root/sys"; mount --rbind /dev "$root/dev"; mount -t tmpfs tmpfs "$root/run"
-trap 'umount -R "$root" 2>/dev/null || umount -Rl "$root"' EXIT
+# Only the directories below $root are mounts. The container takes away what is still busy.
+trap 'for d in run dev sys proc; do umount -Rl "$root/$d" 2>/dev/null || :; done' EXIT
 
 repos=/tmp/repos; mkdir -p $repos; cp /etc/yum.repos.d/fedora{,-updates,-cisco-openh264}.repo $repos/ 2>/dev/null \
   || cp /usr/share/dnf5/repos.d/fedora{,-updates,-cisco-openh264}.repo $repos/
@@ -16,8 +17,9 @@ lists=(/src/image/packages.txt)
 if [ "$CODECS" = 1 ]; then
   lists+=(/src/image/codecs.txt)
   for kind in free nonfree; do
-    printf '[rpmfusion-%s]\nname=RPM Fusion %s\nbaseurl=https://download1.rpmfusion.org/%s/fedora/releases/%s/Everything/x86_64/os/\ngpgcheck=0\n\n[rpmfusion-%s-updates]\nname=RPM Fusion %s updates\nbaseurl=https://download1.rpmfusion.org/%s/fedora/updates/%s/x86_64/\ngpgcheck=0\nskip_if_unavailable=1\n\n' \
-      $kind $kind $kind $releasever $kind $kind $kind $releasever
+    key=/usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-$kind-fedora-$releasever
+    printf '[rpmfusion-%s]\nname=RPM Fusion %s\nbaseurl=https://download1.rpmfusion.org/%s/fedora/releases/%s/Everything/x86_64/os/\ngpgcheck=1\ngpgkey=file://%s\n\n[rpmfusion-%s-updates]\nname=RPM Fusion %s updates\nbaseurl=https://download1.rpmfusion.org/%s/fedora/updates/%s/x86_64/\ngpgcheck=1\ngpgkey=file://%s\nskip_if_unavailable=1\n\n' \
+      $kind $kind $kind $releasever "$key" $kind $kind $kind $releasever "$key"
   done > $repos/rpmfusion.repo
 fi
 want=(); skip=()
@@ -27,9 +29,14 @@ while read -r line; do case $line in ''|'#'*) ;; -*) skip+=("${line#-}");; *) wa
 mkdir -p "$root/etc/kernel/install.d"
 for f in 50-dracut.install 20-grub.install 51-dracut-rescue.install 90-loaderentry.install; do ln -sf /dev/null "$root/etc/kernel/install.d/$f"; done
 mkdir -p "$root/var/cache/libdnf5"; mount --bind /var/cache/libdnf5 "$root/var/cache/libdnf5"
-dnf -y --installroot="$root" --releasever=$releasever --setopt=reposdir=$repos --setopt=keepcache=1 \
-  --setopt=max_parallel_downloads=10 --setopt=install_weak_deps=True --setopt=allow_vendor_change=True \
-  --exclude="$(IFS=,; echo "${skip[*]}")" install "${want[@]}"
+install_() {
+  dnf -y --installroot="$root" --releasever=$releasever --setopt=reposdir=$repos --setopt=keepcache=1 \
+    --setopt=max_parallel_downloads=10 --setopt=install_weak_deps="$1" --setopt=allow_vendor_change=True \
+    --exclude="$(IFS=,; echo "${skip[*]}")" install "${@:2}"
+}
+# The base first, so the scripts of all other packages find a complete system.
+install_ True duxova-release filesystem setup bash coreutils glibc-langpack-en systemd rpm dnf5 sed grep gawk findutils util-linux
+install_ True "${want[@]}"
 umount "$root/var/cache/libdnf5"
 rm -rf "$root/etc/kernel/install.d"/{50-dracut,20-grub,51-dracut-rescue,90-loaderentry}.install
 
@@ -38,8 +45,11 @@ in_root systemctl preset-all 2>/dev/null
 in_root systemctl --global preset-all 2>/dev/null
 in_root systemctl set-default graphical.target
 in_root glib-compile-schemas /usr/share/glib-2.0/schemas
-in_root plymouth-set-default-theme duxova
+cp "$root/usr/share/duxova/plymouthd.conf" "$root/etc/plymouth/plymouthd.conf"
 cp "$root/usr/share/duxova/greetd-live.toml" "$root/etc/greetd/config.toml"
+# Our settings make Dux Shell see an existing user, who gets "What's new" at the first login.
+dms_version=$(in_root rpm -q --qf '%{VERSION}' dms | cut -d. -f1,2)
+touch "$root/etc/skel/.config/dms/"{.firstlaunch,".changelog-$dms_version"}
 echo duxova > "$root/etc/hostname"; echo 'LANG=en_US.UTF-8' > "$root/etc/locale.conf"
 ln -sf ../run/systemd/resolve/stub-resolv.conf "$root/etc/resolv.conf"
 : > "$root/etc/machine-id"; in_root passwd -l root > /dev/null
