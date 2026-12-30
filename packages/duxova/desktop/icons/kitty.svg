@@ -1,0 +1,9 @@
+<!-- In the style of the Dux app icons: a lavender body with a mid-tone rim. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><linearGradient id="body" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F5F0FF"/><stop offset="1" stop-color="#D0BCFF"/></linearGradient></defs>
+<rect x="7.5" y="11.5" width="49" height="41" rx="5" fill="url(#body)"/>
+<path d="M7.5 20.5 V16.5 Q7.5 11.5 12.5 11.5 H51.5 Q56.5 11.5 56.5 16.5 V20.5Z" fill="#9F7AEA"/>
+<rect x="7.5" y="11.5" width="49" height="41" rx="5" fill="none" stroke="#9F7AEA" stroke-width="3"/>
+<path d="M17 28.5 L24.5 35 L17 41.5" fill="none" stroke="#6B4FBB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 42.5 H43" stroke="#6B4FBB" stroke-width="4" stroke-linecap="round"/>
+</svg>

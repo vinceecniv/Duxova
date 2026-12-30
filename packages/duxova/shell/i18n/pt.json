@@ -38,7 +38,6 @@
  "failed": "Não funcionou: %1",
  "restart_note": "Pronto. Reinicie para usar.",
  "relogin_note": "Pronto. Saia e entre novamente para usar.",
- "close": "Começar",
  "snapshots_title": "Snapshots",
  "snapshots_text": "Volte a como o sistema era antes de uma atualização.",
  "snap_intro": "O sistema como era em um momento anterior. Seus arquivos não fazem parte dele.",
@@ -60,5 +59,10 @@
  "restored": "Restaurado. Reinicie para usar.",
  "restart": "Reiniciar",
  "advanced": "Avançado",
- "advanced_text": "Subvolumes, regras de limpeza e manutenção do disco."
+ "advanced_text": "Subvolumes, regras de limpeza e manutenção do disco.",
+ "look_auto": "Claro de dia, escuro à noite",
+ "look_auto_text": "Alterna às 6:00 e às 18:00",
+ "look_night": "Luz noturna",
+ "look_night_text": "Cores mais quentes entre 18:00 e 6:00",
+ "look_wallpaper": "Papel de parede"
 }

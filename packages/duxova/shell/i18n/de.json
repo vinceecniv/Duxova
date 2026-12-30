@@ -38,7 +38,6 @@
  "failed": "Das hat nicht geklappt: %1",
  "restart_note": "Fertig. Starte neu, um es zu verwenden.",
  "relogin_note": "Fertig. Melde dich ab und wieder an, um es zu verwenden.",
- "close": "Los geht's",
  "snapshots_title": "Snapshots",
  "snapshots_text": "Kehre zum Zustand des Systems vor einem Update zurück.",
  "snap_intro": "Das System, wie es zu einem früheren Zeitpunkt war. Deine eigenen Dateien gehören nicht dazu.",
@@ -60,5 +59,10 @@
  "restored": "Wiederhergestellt. Starte neu, um es zu verwenden.",
  "restart": "Neu starten",
  "advanced": "Erweitert",
- "advanced_text": "Subvolumes, Aufräumregeln und Wartung des Laufwerks."
+ "advanced_text": "Subvolumes, Aufräumregeln und Wartung des Laufwerks.",
+ "look_auto": "Tagsüber hell, nachts dunkel",
+ "look_auto_text": "Wechselt um 6:00 und 18:00 Uhr",
+ "look_night": "Nachtlicht",
+ "look_night_text": "Wärmere Farben zwischen 18:00 und 6:00 Uhr",
+ "look_wallpaper": "Hintergrund"
 }

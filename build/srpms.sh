@@ -3,7 +3,7 @@
 # Everything an installed system needs; Calamares is for the ISO only and stays out.
 set -euo pipefail
 cd "$(dirname "$0")/.."; root=$PWD
-names=("$@"); [ $# -gt 0 ] || names=(dux-fonts mpv-material-osc dux-music scroll duxova)
+names=("$@"); [ $# -gt 0 ] || names=(dux-fonts mpv-material-osc pywalfox dux-music scroll duxova)
 mkdir -p out/srpms
 number=$(date -u +%Y%m%d%H%M)
 for name in "${names[@]}"; do

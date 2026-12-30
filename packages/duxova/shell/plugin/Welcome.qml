@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.DCommon.Widgets
+import qs.Modals.Greeter
 import qs.Modules.Settings.Widgets
 import qs.Services
 import qs.Widgets
@@ -18,6 +19,7 @@ Page {
     signal snapshotsRequested
 
     title: words.welcome_title
+    steps: 4
 
     Process {
         running: true
@@ -33,255 +35,405 @@ Page {
         }
     }
 
-    DShapeHero {
-        id: hero
+    Column {
+        visible: root.step === 0
         width: parent.width
+        spacing: root.spacing
 
-        Column {
+        DShapeHero {
+            id: hero
             width: parent.width
-            spacing: Theme.spacingS
 
-            Image {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 88
-                height: 88
-                sourceSize: Qt.size(176, 176)
-                source: "file:///usr/share/duxova/logo/" + (Theme.isLightMode ? "duxova-logo-light.svg" : "duxova-logo.svg")
-            }
-
-            StyledText {
+            Column {
                 width: parent.width
-                text: root.words.welcome_title
-                font.pixelSize: Theme.fontSizeXXLarge
-                font.weight: Theme.fontWeightBold
-                color: hero.contentColor
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-            }
+                spacing: Theme.spacingS
 
-            StyledText {
-                width: parent.width
-                text: root.words.welcome_text
-                font.pixelSize: Theme.fontSizeMedium
-                color: hero.contentColor
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
+                Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 88
+                    height: 88
+                    sourceSize: Qt.size(176, 176)
+                    source: "file:///usr/share/duxova/logo/" + (Theme.isLightMode ? "duxova-logo-light.svg" : "duxova-logo.svg")
+                }
+
+                StyledText {
+                    width: parent.width
+                    text: root.words.welcome_title
+                    font.pixelSize: Theme.fontSizeXXLarge
+                    font.weight: Theme.fontWeightBold
+                    color: hero.contentColor
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                }
+
+                StyledText {
+                    width: parent.width
+                    text: root.words.welcome_text
+                    font.pixelSize: Theme.fontSizeMedium
+                    color: hero.contentColor
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                }
             }
         }
-    }
 
-    SettingsCard {
-        title: root.words.keys_title
+        SettingsCard {
+            title: root.words.keys_title
 
-        SettingsRow {
-            body: Column {
-                width: parent.width
-                spacing: Theme.spacingM
-
-                Grid {
-                    id: keys
+            SettingsRow {
+                body: Column {
                     width: parent.width
-                    columns: 2
-                    columnSpacing: Theme.spacingL
-                    rowSpacing: Theme.spacingM
+                    spacing: Theme.spacingM
 
-                    Repeater {
-                        model: [["␣", "key_apps"], ["T", "key_terminal"], ["Q", "key_close"], [",", "key_settings"], ["V", "key_clipboard"], [".", "key_emoji"]]
+                    Grid {
+                        id: keys
+                        width: parent.width
+                        columns: 2
+                        columnSpacing: Theme.spacingL
+                        rowSpacing: Theme.spacingM
 
-                        Row {
-                            id: key
-                            required property var modelData
-                            width: (keys.width - keys.columnSpacing) / 2
-                            spacing: Theme.spacingXS
+                        Repeater {
+                            model: [["␣", root.words.key_apps], ["T", root.words.key_terminal], ["Q", root.words.key_close], [",", root.words.key_settings], ["V", root.words.key_clipboard], [".", root.words.key_emoji], ["Ctrl+N", I18n.tr("Notifications")], ["Alt+L", I18n.tr("Lock screen")]]
 
-                            DKeycap {
-                                id: mod
-                                text: "Super"
-                            }
-                            DKeycap {
-                                id: letter
-                                text: key.modelData[0]
-                            }
-                            StyledText {
-                                width: key.width - mod.width - letter.width - Theme.spacingS - Theme.spacingXS * 2
-                                leftPadding: Theme.spacingS
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.words[key.modelData[1]]
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                                elide: Text.ElideRight
+                            Row {
+                                id: key
+                                required property var modelData
+                                width: (keys.width - keys.columnSpacing) / 2
+                                spacing: Theme.spacingXS
+
+                                Row {
+                                    id: caps
+                                    spacing: Theme.spacingXS
+                                    Repeater {
+                                        model: ["Super", ...key.modelData[0].split("+")]
+                                        DKeycap {
+                                            required property string modelData
+                                            text: modelData
+                                        }
+                                    }
+                                }
+                                StyledText {
+                                    width: key.width - caps.width - Theme.spacingXS
+                                    leftPadding: Theme.spacingS
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: key.modelData[1]
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
+                                    elide: Text.ElideRight
+                                }
                             }
                         }
                     }
-                }
 
-                DButton {
-                    visible: KeybindsService.cheatsheetProvider !== ""
-                    variant: "tonal"
-                    iconName: "keyboard"
-                    text: root.words.all_keys
-                    onClicked: Quickshell.execDetached(["dms", "ipc", "call", "keybinds", "toggle", KeybindsService.cheatsheetProvider])
-                }
-            }
-        }
-    }
-
-    SettingsCard {
-        title: root.words.look_title
-
-        SettingsToggleRow {
-            iconName: "dark_mode"
-            text: root.words.look_dark
-            checked: !Theme.isLightMode
-            onToggled: Theme.toggleLightMode()
-        }
-
-        SettingsRow {
-            iconName: "palette"
-            title: root.words.look_more_title
-            subtitle: root.words.look_more_text
-            DButton {
-                variant: "tonal"
-                text: root.words.open
-                onClicked: PopoutService.openSettingsWithTab("theme")
-            }
-        }
-    }
-
-    SettingsCard {
-        title: root.words.setup_title
-        visible: root.known
-
-        Extra {
-            visible: root.info.nvidia === true
-            words: root.words
-            iconName: "memory"
-            title: root.words.nvidia_title
-            subtitle: root.words.nvidia_text
-            done: root.info.nvidia_done === true
-            command: ["pkexec", "/usr/bin/duxova", "--yes", "nvidia"]
-            doneText: root.words.restart_note
-            onFinished: {
-                const code = output.match(/^code: (\d+)$/m);
-                if (code)
-                    message = root.words.nvidia_code.arg(code[1]);
-            }
-        }
-
-        Extra {
-            words: root.words
-            iconName: "backup"
-            title: root.words.backup_title
-            subtitle: root.words.backup_text
-            done: root.info.backup_done === true
-            command: ["flatpak", "install", "--noninteractive", "-y", "flathub", "org.gnome.World.PikaBackup"]
-            openCommand: ["flatpak", "run", "org.gnome.World.PikaBackup"]
-        }
-
-        Extra {
-            words: root.words
-            iconName: "match_case"
-            title: root.words.fonts_title
-            subtitle: root.words.fonts_text
-            done: root.info.fonts_done === true
-            buttonText: root.words.accept
-            command: ["pkexec", "/usr/bin/duxova", "--yes", "ms-fonts"]
-
-            body: DButton {
-                visible: root.info.fonts_done !== true
-                variant: "text"
-                text: root.words.license
-                onClicked: Qt.openUrlExternally("https://corefonts.sourceforge.net/eula.htm")
-            }
-        }
-
-        Extra {
-            id: tpm
-            visible: root.info.encrypted === true && root.info.tpm === true
-            words: root.words
-            iconName: "lock_open"
-            title: root.words.tpm_title
-            subtitle: root.info.secure_boot === false && !done ? root.words.tpm_secure_boot : root.words.tpm_text
-            done: root.info.tpm_done === true
-            ready: root.info.secure_boot === true && passphrase.text !== ""
-            buttonText: root.words.enable
-            input: passphrase.text
-            command: ["pkexec", "/usr/bin/duxova", "tpm", "on"]
-            doneText: root.words.restart_note
-            onFinished: passphrase.text = ""
-
-            body: DTextField {
-                id: passphrase
-                visible: !tpm.done && root.info.secure_boot === true
-                height: visible ? implicitHeight : 0
-                width: parent.width
-                placeholderText: root.words.passphrase
-                echoMode: TextInput.Password
-                showPasswordToggle: true
-                leftIconName: "key"
-                onAccepted: tpm.run()
-            }
-        }
-
-        Extra {
-            visible: root.info.gaming === true
-            words: root.words
-            iconName: "sports_esports"
-            title: root.words.gaming_title
-            subtitle: root.words.gaming_text
-            done: root.info.gaming_done === true
-            command: ["pkexec", "/usr/bin/duxova", "--yes", "gaming"]
-            openCommand: ["sh", "-c", "exec setsid -f steam > /dev/null 2>&1"]
-        }
-
-        Extra {
-            words: root.words
-            iconName: "language"
-            title: root.words.input_title
-            subtitle: root.words.input_text
-            done: (root.info.input ?? []).length > 0
-            ready: root.languages.length > 0
-            command: ["pkexec", "/usr/bin/duxova", "--yes", "input", ...root.languages]
-            doneText: root.words.relogin_note
-
-            body: Row {
-                spacing: Theme.spacingS
-                visible: (root.info.input ?? []).length === 0
-                Repeater {
-                    model: [["zh", "中文"], ["ja", "日本語"], ["ko", "한국어"]]
                     DButton {
-                        required property var modelData
-                        readonly property bool chosen: root.languages.includes(modelData[0])
-                        variant: chosen ? "filled" : "outlined"
-                        iconName: chosen ? "check" : ""
-                        text: modelData[1]
-                        onClicked: root.languages = chosen ? root.languages.filter(l => l !== modelData[0]) : [...root.languages, modelData[0]]
+                        visible: KeybindsService.cheatsheetProvider !== ""
+                        variant: "tonal"
+                        iconName: "keyboard"
+                        text: root.words.all_keys
+                        onClicked: Quickshell.execDetached(["dms", "ipc", "call", "keybinds", "toggle", KeybindsService.cheatsheetProvider])
+                    }
+                }
+            }
+        }
+    }
+
+    Column {
+        visible: root.step === 1
+        width: parent.width
+        spacing: root.spacing
+
+        SettingsCard {
+            title: root.words.look_wallpaper
+
+            SettingsRow {
+                body: MaterialWallpaperPresets {
+                    readonly property var entry: SessionData.materialWallpaperEntry(SessionData.materialWallpaperTarget(""))
+                    preset: SessionData.wallpaperPath === "" ? entry.preset : ""
+                    seed: entry.seed
+                    onSelected: preset => SessionData.setMaterialWallpaperPreset(SessionData.materialWallpaperTarget(""), preset)
+                }
+            }
+        }
+
+        SettingsCard {
+            title: root.words.look_title
+
+            SettingsToggleRow {
+                iconName: "dark_mode"
+                text: root.words.look_dark
+                checked: !Theme.isLightMode
+                onToggled: Theme.toggleLightMode()
+            }
+
+            SettingsToggleRow {
+                iconName: "routine"
+                text: root.words.look_auto
+                description: root.words.look_auto_text
+                checked: SessionData.themeModeAutoEnabled
+                onToggled: checked => {
+                    SettingsData.setMatugenSmartMode(false);
+                    SessionData.setThemeModeAutoEnabled(checked);
+                }
+            }
+
+            SettingsToggleRow {
+                visible: NightModeService.gammaControlAvailable
+                iconName: "nights_stay"
+                text: root.words.look_night
+                description: root.words.look_night_text
+                checked: SessionData.nightModeAutoEnabled
+                onToggled: checked => {
+                    if (checked !== NightModeService.nightModeEnabled)
+                        NightModeService.toggleNightMode();
+                    SessionData.setNightModeAutoEnabled(checked);
+                }
+            }
+
+            SettingsRow {
+                iconName: "palette"
+                title: root.words.look_more_title
+                subtitle: root.words.look_more_text
+                DButton {
+                    variant: "tonal"
+                    text: root.words.open
+                    onClicked: PopoutService.openSettingsWithTab("theme")
+                }
+            }
+        }
+
+        SettingsCard {
+            title: I18n.tr("Layout")
+
+            SettingsRow {
+                body: SettingsLayoutPicker {
+                    width: parent.width
+                }
+            }
+
+            SettingsRow {
+                iconName: "density_medium"
+                title: I18n.tr("Interface density", "interface density setting label")
+                body: DButtonGroup {
+                    readonly property var levels: ["spacious", "comfortable", "compact", "dense"]
+                    width: parent.width
+                    fillWidth: true
+                    model: [I18n.tr("Spacious", "interface density option with the most room between items"), I18n.tr("Comfortable", "interface density option with the default spacing"), I18n.tr("Compact", "interface density option fitting the most items on screen"), I18n.tr("Dense", "interface density option denser than compact for small text and tight rows")]
+                    currentIndex: Math.max(0, levels.indexOf(SettingsData.density))
+                    onSelectionChanged: (index, selected) => {
+                        if (selected)
+                            SettingsData.set("density", levels[index]);
+                    }
+                }
+            }
+        }
+    }
+
+    Column {
+        visible: root.step === 2
+        width: parent.width
+        spacing: root.spacing
+
+        SettingsCard {
+            title: root.words.setup_title
+            visible: root.known
+
+            Extra {
+                visible: root.info.nvidia === true
+                words: root.words
+                iconName: "memory"
+                title: root.words.nvidia_title
+                subtitle: root.words.nvidia_text
+                done: root.info.nvidia_done === true
+                command: ["pkexec", "/usr/bin/duxova", "--yes", "nvidia"]
+                doneText: root.words.restart_note
+                onFinished: {
+                    const code = output.match(/^code: (\d+)$/m);
+                    if (code)
+                        message = root.words.nvidia_code.arg(code[1]);
+                }
+            }
+
+            Extra {
+                words: root.words
+                iconName: "backup"
+                title: root.words.backup_title
+                subtitle: root.words.backup_text
+                done: root.info.backup_done === true
+                command: ["flatpak", "install", "--noninteractive", "-y", "flathub", "org.gnome.World.PikaBackup"]
+                openCommand: ["flatpak", "run", "org.gnome.World.PikaBackup"]
+            }
+
+            Extra {
+                words: root.words
+                iconName: "match_case"
+                title: root.words.fonts_title
+                subtitle: root.words.fonts_text
+                done: root.info.fonts_done === true
+                buttonText: root.words.accept
+                command: ["pkexec", "/usr/bin/duxova", "--yes", "ms-fonts"]
+
+                body: DButton {
+                    visible: root.info.fonts_done !== true
+                    variant: "text"
+                    text: root.words.license
+                    onClicked: Qt.openUrlExternally("https://corefonts.sourceforge.net/eula.htm")
+                }
+            }
+
+            Extra {
+                id: tpm
+                visible: root.info.encrypted === true && root.info.tpm === true
+                words: root.words
+                iconName: "lock_open"
+                title: root.words.tpm_title
+                subtitle: root.info.secure_boot === false && !done ? root.words.tpm_secure_boot : root.words.tpm_text
+                done: root.info.tpm_done === true
+                ready: root.info.secure_boot === true && passphrase.text !== ""
+                buttonText: root.words.enable
+                input: passphrase.text
+                command: ["pkexec", "/usr/bin/duxova", "tpm", "on"]
+                doneText: root.words.restart_note
+                onFinished: passphrase.text = ""
+
+                body: DTextField {
+                    id: passphrase
+                    visible: !tpm.done && root.info.secure_boot === true
+                    height: visible ? implicitHeight : 0
+                    width: parent.width
+                    placeholderText: root.words.passphrase
+                    echoMode: TextInput.Password
+                    showPasswordToggle: true
+                    leftIconName: "key"
+                    onAccepted: tpm.run()
+                }
+            }
+
+            Extra {
+                visible: root.info.gaming === true
+                words: root.words
+                iconName: "sports_esports"
+                title: root.words.gaming_title
+                subtitle: root.words.gaming_text
+                done: root.info.gaming_done === true
+                command: ["pkexec", "/usr/bin/duxova", "--yes", "gaming"]
+                openCommand: ["sh", "-c", "exec setsid -f steam > /dev/null 2>&1"]
+            }
+
+            Extra {
+                words: root.words
+                iconName: "language"
+                title: root.words.input_title
+                subtitle: root.words.input_text
+                done: (root.info.input ?? []).length > 0
+                ready: root.languages.length > 0
+                command: ["pkexec", "/usr/bin/duxova", "--yes", "input", ...root.languages]
+                doneText: root.words.relogin_note
+
+                body: Row {
+                    spacing: Theme.spacingS
+                    visible: (root.info.input ?? []).length === 0
+                    height: visible ? implicitHeight : 0
+                    Repeater {
+                        model: [["zh", "中文"], ["ja", "日本語"], ["ko", "한국어"]]
+                        DButton {
+                            required property var modelData
+                            readonly property bool chosen: root.languages.includes(modelData[0])
+                            variant: chosen ? "filled" : "outlined"
+                            iconName: chosen ? "check" : ""
+                            text: modelData[1]
+                            onClicked: root.languages = chosen ? root.languages.filter(l => l !== modelData[0]) : [...root.languages, modelData[0]]
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Column {
+        visible: root.step === 3
+        width: parent.width
+        spacing: root.spacing
+
+        SettingsCard {
+            title: root.words.snapshots_title
+
+            SettingsRow {
+                iconName: "history"
+                title: root.words.snapshots_title
+                subtitle: root.words.snapshots_text
+                DButton {
+                    variant: "tonal"
+                    text: root.words.open
+                    onClicked: root.snapshotsRequested()
+                }
+            }
+        }
+
+        SettingsCard {
+            title: I18n.tr("Configure", "greeter settings section header")
+
+            SettingsRow {
+                body: Grid {
+                    width: parent.width
+                    columns: 2
+                    spacing: Theme.spacingS
+
+                    GreeterSettingsCard {
+                        width: (parent.width - Theme.spacingS) / 2
+                        iconName: "display_settings"
+                        title: I18n.tr("Displays", "greeter settings link")
+                        description: I18n.tr("Resolution, position, scale", "greeter displays description")
+                        onClicked: PopoutService.openSettingsWithTab("display_config")
+                    }
+                    GreeterSettingsCard {
+                        width: (parent.width - Theme.spacingS) / 2
+                        iconName: "format_paint"
+                        title: I18n.tr("Theme & colors", "greeter settings link")
+                        description: I18n.tr("Dynamic colors, presets", "greeter theme description")
+                        onClicked: PopoutService.openSettingsWithTab("theme")
+                    }
+                    GreeterSettingsCard {
+                        width: (parent.width - Theme.spacingS) / 2
+                        iconName: "notifications"
+                        title: I18n.tr("Notifications", "greeter settings link")
+                        description: I18n.tr("Popup behavior, position", "greeter notifications description")
+                        onClicked: PopoutService.openSettingsWithTab("notifications")
+                    }
+                    GreeterSettingsCard {
+                        width: (parent.width - Theme.spacingS) / 2
+                        iconName: "toolbar"
+                        title: I18n.tr("DankBar", "greeter settings link")
+                        description: I18n.tr("Widgets, layout, style", "greeter dankbar description")
+                        onClicked: PopoutService.openSettingsWithTab("dankbar_settings")
                     }
                 }
             }
         }
 
-        SettingsRow {
-            iconName: "history"
-            title: root.words.snapshots_title
-            subtitle: root.words.snapshots_text
-            DButton {
-                variant: "tonal"
-                text: root.words.open
-                onClicked: root.snapshotsRequested()
-            }
-        }
-    }
+        SettingsCard {
+            title: I18n.tr("Explore", "greeter explore section header")
 
-    Item {
-        width: parent.width
-        height: Theme.buttonHeightM + Theme.spacingL * 2
-        DButton {
-            anchors.centerIn: parent
-            buttonHeight: Theme.buttonHeightM
-            iconName: "check"
-            text: root.words.close
-            onClicked: root.closed()
+            SettingsRow {
+                body: Row {
+                    width: parent.width
+                    spacing: Theme.spacingS
+
+                    GreeterQuickLink {
+                        width: (parent.width - Theme.spacingS) / 2
+                        iconName: "menu_book"
+                        title: I18n.tr("Docs", "greeter documentation link")
+                        isExternal: true
+                        onClicked: Qt.openUrlExternally("https://duxlabs.dev/docs/")
+                    }
+                    GreeterQuickLink {
+                        width: (parent.width - Theme.spacingS) / 2
+                        iconName: "palette"
+                        title: I18n.tr("Themes", "greeter themes link")
+                        isExternal: true
+                        onClicked: Qt.openUrlExternally("https://duxlabs.dev/plugins?tab=themes")
+                    }
+                }
+            }
         }
     }
 }

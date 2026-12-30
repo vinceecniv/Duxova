@@ -38,7 +38,6 @@
  "failed": "Không thành công: %1",
  "restart_note": "Xong. Khởi động lại để sử dụng.",
  "relogin_note": "Xong. Đăng xuất rồi đăng nhập lại để sử dụng.",
- "close": "Bắt đầu",
  "snapshots_title": "Ảnh chụp nhanh",
  "snapshots_text": "Quay lại trạng thái hệ thống trước khi cập nhật.",
  "snap_intro": "Hệ thống như ở một thời điểm trước đó. Không bao gồm tệp của bạn.",
@@ -60,5 +59,10 @@
  "restored": "Đã khôi phục. Khởi động lại để sử dụng.",
  "restart": "Khởi động lại",
  "advanced": "Nâng cao",
- "advanced_text": "Subvolume, quy tắc dọn dẹp và bảo trì ổ đĩa."
+ "advanced_text": "Subvolume, quy tắc dọn dẹp và bảo trì ổ đĩa.",
+ "look_auto": "Sáng vào ban ngày, tối vào ban đêm",
+ "look_auto_text": "Chuyển lúc 6:00 và 18:00",
+ "look_night": "Ánh sáng đêm",
+ "look_night_text": "Màu ấm hơn từ 18:00 đến 6:00",
+ "look_wallpaper": "Hình nền"
 }

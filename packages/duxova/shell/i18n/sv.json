@@ -38,7 +38,6 @@
  "failed": "Det fungerade inte: %1",
  "restart_note": "Klart. Starta om för att använda det.",
  "relogin_note": "Klart. Logga ut och in igen för att använda det.",
- "close": "Sätt igång",
  "snapshots_title": "Ögonblicksbilder",
  "snapshots_text": "Gå tillbaka till hur systemet var före en uppdatering.",
  "snap_intro": "Systemet som det var vid en tidigare tidpunkt. Dina egna filer ingår inte.",
@@ -60,5 +59,10 @@
  "restored": "Återställt. Starta om för att använda det.",
  "restart": "Starta om",
  "advanced": "Avancerat",
- "advanced_text": "Undervolymer, städregler och underhåll av disken."
+ "advanced_text": "Undervolymer, städregler och underhåll av disken.",
+ "look_auto": "Ljust på dagen, mörkt på natten",
+ "look_auto_text": "Växlar kl. 6.00 och 18.00",
+ "look_night": "Nattljus",
+ "look_night_text": "Varmare färger mellan kl. 18.00 och 6.00",
+ "look_wallpaper": "Bakgrund"
 }

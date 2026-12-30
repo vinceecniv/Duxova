@@ -37,6 +37,7 @@ Provides:       plymouth(system-theme) = 1
 %package desktop
 Summary:        The Duxova desktop: Dux Shell with all Dux apps
 Requires:       duxova-release duxova-branding duxova-tools
+Requires:       pywalfox kf6-kimageformats qt6-qtimageformats
 Requires:       dms greetd dux-icons dux-search dux-gop dux-music
 Requires:       (dux-qt-runtime or dux-qt-runtime-git)
 Requires:       (dux-greeter or dux-greeter-git) (dux-files or dux-files-git)
@@ -160,6 +161,7 @@ install -m644 branding/plymouthd.conf $share/plymouthd.conf
 install -Dm644 branding/dracut.conf %{buildroot}%{_prefix}/lib/dracut/dracut.conf.d/50-duxova.conf
 
 # --- desktop
+python3 branding/wallpapers.py > desktop/skel/.local/state/dms/session.json
 cp -r desktop/skel $share/skel
 install -d %{buildroot}%{_sysconfdir}/skel && cp -r desktop/skel/. %{buildroot}%{_sysconfdir}/skel/
 install -m755 desktop/session-start $libexec/session-start
@@ -179,6 +181,8 @@ install -Dm644 desktop/80-duxova-user.preset %{buildroot}%{_userpresetdir}/80-du
 install -d %{buildroot}%{_sysconfdir}/xdg/xdg-desktop-portal && install -m644 desktop/portals/* %{buildroot}%{_sysconfdir}/xdg/xdg-desktop-portal/
 install -Dm644 desktop/firefox-policies.json %{buildroot}%{_sysconfdir}/firefox/policies/policies.json
 install -Dm644 desktop/firefox-bookmarks.ini -t "$share"
+install -Dm644 desktop/60-duxova-ddc.rules -t %{buildroot}%{_prefix}/lib/udev/rules.d
+install -Dm644 desktop/duxova-greeter.conf -t %{buildroot}%{_prefix}/lib/tmpfiles.d
 install -Dm644 desktop/icons/*.svg -t %{buildroot}%{_prefix}/local/share/icons/hicolor/scalable/apps
 install -Dm644 desktop/flathub.flatpakrepo %{buildroot}%{_sysconfdir}/flatpak/remotes.d/flathub.flatpakrepo
 install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins
@@ -303,7 +307,9 @@ fi
 %{_datadir}/duxova/kernel-args
 %{_datadir}/duxova/default-grub
 %{_datadir}/duxova/firefox-bookmarks.ini
-%{_prefix}/local/share/icons/hicolor/scalable/apps/org.gnome.*.svg
+%{_prefix}/lib/udev/rules.d/60-duxova-ddc.rules
+%{_prefix}/lib/tmpfiles.d/duxova-greeter.conf
+%{_prefix}/local/share/icons/hicolor/scalable/apps/{org.gnome.*,kitty,mpv}.svg
 %{_sysconfdir}/skel/.config
 %{_sysconfdir}/skel/.local
 %{_userunitdir}/*

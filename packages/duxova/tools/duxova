@@ -312,6 +312,10 @@ def cmd_input(args):
         methods = [INPUT[language][1] for language in args.language]
         for path, text, force in ((".config/fcitx5/profile", fcitx_profile(keyboard_layout(), methods), "1"),
                                   (".config/environment.d/90-fcitx.conf", "XMODIFIERS=@im=fcitx\nQT_IM_MODULES=wayland;fcitx;ibus\n", ""),
+                                  # Dux Shell makes the theme "dms" and keeps it in the desktop's colors.
+                                  (".config/fcitx5/conf/classicui.conf", "Theme=dms\nDarkTheme=dms\n", ""),
+                                  # Fcitx says at each login that it cannot set the layout; the desktop does that.
+                                  (".config/fcitx5/conf/notifications.conf", "[HiddenNotifications]\n0=wayland-diagnose-other\n", ""),
                                   (".config/autostart/org.fcitx.Fcitx5.desktop", FCITX_AUTOSTART, "")):
             subprocess.run(["runuser", "-u", user.pw_name, "--", "env", f"HOME={user.pw_dir}", "sh", "-c", write, "sh", path, text, force], check=False)
     print("Done. Log out and in again; Ctrl+Space switches between typing methods.")

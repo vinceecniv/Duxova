@@ -2,7 +2,7 @@
 %global sha256 0bad653d36d14d79b7ba385197b1c828137ff8a2937af5bd152f579c7dd08336
 Name:           mpv-material-osc
 Version:        0.0.16
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Material 3 controls for the mpv video player
 License:        GPL-3.0-only AND OFL-1.1 AND Apache-2.0
 URL:            https://github.com/brahmkshatriya/material-osc
@@ -20,6 +20,9 @@ players that start mpv with --no-config do not load it.
 %prep
 echo "%{sha256}  %{SOURCE0}" | sha256sum --check
 %setup -q -c
+# The release compares its version with itself and then calls itself "dev-build".
+sed -i 's/if current_version=="%{version}"then current_version="dev-build"end//' scripts/material-osc.lua
+! grep -q '"%{version}"then current_version="dev-build"' scripts/material-osc.lua
 
 %install
 conf=%{buildroot}%{_sysconfdir}/mpv

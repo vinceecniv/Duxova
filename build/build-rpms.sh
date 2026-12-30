@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Build one or all packages in containers and collect them in out/repo.
-# Usage: build/build-rpms.sh [duxova|dux-fonts|scroll|dux-music|mpv-material-osc|calamares ...]
+# Usage: build/build-rpms.sh [duxova|dux-fonts|scroll|dux-music|mpv-material-osc|pywalfox|calamares ...]
 set -euo pipefail
+{  # read all of it before it starts, so that an edit meanwhile does no harm
 cd "$(dirname "$0")/.."; root=$PWD
-names=("$@"); [ $# -gt 0 ] || { "$0" dux-fonts > /dev/null; names=(duxova scroll dux-music mpv-material-osc calamares); }
+names=("$@"); [ $# -gt 0 ] || { "$0" dux-fonts > /dev/null; names=(duxova scroll dux-music mpv-material-osc pywalfox calamares); }
 mkdir -p out/repo out/sources
 # Fedora's Calamares plus our patches. Only the live image uses it.
 calamares() {
@@ -39,3 +40,4 @@ status=0; for p in "${pids[@]}"; do wait "$p" || status=1; done
 [ $status = 0 ] || exit 1
 podman run --rm -v "$root/out/repo:/repo" duxova-builder createrepo_c -q /repo
 ls out/repo/*.rpm
+exit; }

@@ -20,7 +20,7 @@ A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-she
 | Disk | btrfs subvolumes, separate `/boot`, optional LUKS2 with a graphical prompt |
 | Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB (the menu hides after a good start; hold Shift or press Esc). Own window, which also opens Btrfs Assistant |
 | Defaults | RPM Fusion codecs and hardware decoding, Flathub, 10 parallel dnf downloads, zram, fstrim, fwupd, Bibata cursors |
-| Welcome window | Key bindings, look, and one-click extras: NVIDIA, Pika Backup, Microsoft fonts, unlocking the disk with the TPM, gaming, Chinese/Japanese/Korean input |
+| Welcome window | Key bindings, wallpaper, light/dark, night light, layout, and one-click extras: NVIDIA, Pika Backup, Microsoft fonts, unlocking the disk with the TPM, gaming, Chinese/Japanese/Korean input |
 | Installer | Calamares in a live session with Dux Shell on labwc, which also starts without 3D |
 
 ## Build

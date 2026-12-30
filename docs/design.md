@@ -105,10 +105,23 @@ Fedora's `menu_auto_hide=1`: GRUB skips the menu when the last start was good, w
 `grub-boot-success.timer` records two minutes after login. After a failed start the menu shows, with a
 countdown of eight dots: GRUB redraws only once a second, so a bar would jump.
 
+## Desktop defaults
+
+`branding/wallpapers.py` makes `session.json`: four designs for Dux Shell's own wallpaper drawing (so they
+follow the colors and light/dark) and the pins of the dock. The login screen reads its own copy, put there by
+`duxova-greeter.conf` (tmpfiles, only if absent); `dms-greeter sync` replaces it with the user's.
+Dux Calendar runs without a tray icon (`dankcal/ui-settings.json`). Dux Files starts hidden at login through its
+own `dfiles.service`, so its window opens at once.
+
+Firefox gets the colors from Pywalfox: Dux Shell writes them and calls `/usr/bin/pywalfox`; the add-on comes from
+addons.mozilla.org by policy at the first start and can be turned off. `60-duxova-ddc.rules` gives the person at
+the computer the I2C buses of display adapters, for the brightness of external monitors.
+
 ## Welcome and snapshots windows
 
 A daemon plugin of Dux Shell in `packages/duxova/shell/plugin`, so they take its widgets and colors.
-`dms ipc call duxova welcome` and `... snapshots` open them. Texts: `shell/i18n`, 16 languages, turned into
+`dms ipc call duxova welcome` and `... snapshots` open them. The welcome window has four steps and reuses
+Dux Shell's own parts and texts (`qs.Modals.Greeter`, `SettingsLayoutPicker`). Texts: `shell/i18n`, 16 languages, turned into
 `Words.js` and the launcher entries by `installer/translate.py`. Changes go through `pkexec` to the
 `duxova` and `duxova-snapshot` commands, which do the work and also run in a terminal.
 

@@ -38,7 +38,6 @@
  "failed": "Cela n'a pas fonctionné : %1",
  "restart_note": "Terminé. Redémarrez pour l'utiliser.",
  "relogin_note": "Terminé. Déconnectez-vous puis reconnectez-vous pour l'utiliser.",
- "close": "C'est parti",
  "snapshots_title": "Instantanés",
  "snapshots_text": "Revenez au système tel qu'il était avant une mise à jour.",
  "snap_intro": "Le système tel qu'il était à un moment antérieur. Vos propres fichiers n'en font pas partie.",
@@ -60,5 +59,10 @@
  "restored": "Restauré. Redémarrez pour l'utiliser.",
  "restart": "Redémarrer",
  "advanced": "Avancé",
- "advanced_text": "Sous-volumes, règles de nettoyage et entretien du disque."
+ "advanced_text": "Sous-volumes, règles de nettoyage et entretien du disque.",
+ "look_auto": "Clair le jour, sombre la nuit",
+ "look_auto_text": "Change à 6 h et à 18 h",
+ "look_night": "Éclairage nocturne",
+ "look_night_text": "Couleurs plus chaudes entre 18 h et 6 h",
+ "look_wallpaper": "Fond d'écran"
 }
