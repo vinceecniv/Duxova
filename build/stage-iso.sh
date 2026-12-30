@@ -39,7 +39,7 @@ cp "$(pick shim BOOTX64.EFI)" "$iso/EFI/BOOT/BOOTX64.EFI"; cp "$(pick shim mmx64
 cp "$(pick grub2 grubx64.efi)" "$iso/EFI/BOOT/grubx64.efi"
 truncate -s 16M /work/efi.img; mkfs.vfat -n EFIBOOT /work/efi.img > /dev/null
 mcopy -s -i /work/efi.img "$iso/EFI" ::/
-name=Duxova-45-x86_64.iso
+name=Duxova-$(rpm -E %fedora)-x86_64.iso
 xorriso -as mkisofs -quiet -V "$label" -iso-level 3 -R -J -joliet-long -o "/out/$name.new" \
   -append_partition 2 0xef /work/efi.img -appended_part_as_gpt -partition_offset 16 \
   -eltorito-alt-boot -e --interval:appended_partition_2:all:: -no-emul-boot "$iso"

@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # In the builder: install every package into /work/root and configure it.
 set -euo pipefail
-root=/work/root; releasever=45
+root=/work/root; releasever=$(rpm -E %fedora)  # that of the builder image
 umount -R "$root" 2>/dev/null || :
 rm -rf "$root"; mkdir -p "$root"/{proc,sys,dev,run,etc,var,boot/efi}
 mount -t proc proc "$root/proc"; mount --rbind /sys "$root/sys"; mount --rbind /dev "$root/dev"; mount -t tmpfs tmpfs "$root/run"

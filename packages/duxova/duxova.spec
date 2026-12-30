@@ -1,8 +1,9 @@
 %global debug_package %{nil}
-%global fedora_release 45
+# Follows the Fedora it is built on; nothing else carries the number.
+%global fedora_release %{fedora}
 
 Name:           duxova
-Version:        45.0.1
+Version:        %{fedora_release}.0.1
 Release:        %{?build_number}%{!?build_number:1}%{?dist}
 Summary:        Duxova, a desktop distribution around Dux Shell
 License:        MIT AND GPL-3.0-or-later
@@ -50,7 +51,7 @@ Requires:       flatpak flatpak-libs python3-gobject-base
 
 %package tools
 Summary:        The duxova command and the package repositories of Duxova
-Requires:       python3 dnf5 rpm sudo
+Requires:       python3 dnf5 rpm sudo cabextract
 %description tools
 Switch window managers and release channels, install drivers.
 
@@ -119,6 +120,7 @@ Requires:       duxova-desktop umbriel xdg-desktop-portal-umbriel labwc
 %autosetup -c -a 1
 
 %build
+sed -i 's/@RELEASE@/%{fedora_release}/g' release/os-release installer/branding/branding.desc
 ./branding/render.sh rendered
 python3 installer/translate.py translated
 for ts in translated/lang/*.ts; do lrelease-qt6 -silent "$ts"; done

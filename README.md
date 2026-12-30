@@ -46,6 +46,7 @@ duxova channel shell git       # Dux Shell from git; "stable" goes back
 duxova channel niri latest     # stable (Fedora), latest (upstream release) or git
 duxova snapshot                # list; also create and rollback
 duxova nvidia                  # NVIDIA driver, with Secure Boot keys when needed
+duxova ms-fonts                # the real Arial, Verdana, Georgia...; free stand-ins are there already
 ```
 
 Niri and Miracle WM need 3D acceleration. In a VM, turn it on or choose another window manager. The other five also run without it; `tests/no-3d.sh` checks this.

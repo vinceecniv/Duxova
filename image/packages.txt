@@ -50,6 +50,15 @@ google-sans-flex-fonts
 firacode-nerd-fonts
 default-fonts-core-emoji
 default-fonts-cjk
+# Same widths as Arial, Times New Roman, Courier New, Calibri and Cambria; then what sites often name.
+liberation-fonts-all
+google-carlito-fonts
+google-crosextra-caladea-fonts
+comic-neue-fonts
+dejavu-sans-fonts
+dejavu-sans-mono-fonts
+google-roboto-fonts
+open-sans-fonts
 material-symbols-fonts
 # Boot
 shim-x64
