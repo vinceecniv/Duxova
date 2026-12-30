@@ -2,6 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Modules.Plugins
+import qs.Services
+import "Words.js" as Words
 
 // Opens the windows: at the first login, from the launcher, or with `dms ipc call duxova welcome`.
 PluginComponent {
@@ -12,6 +14,34 @@ PluginComponent {
     function open(loader) {
         loader.active = true;
         loader.item.visible = true;
+    }
+
+    // Our windows belong to the process of Dux Shell, so the dock and the bar would show its icon. They look up the
+    // icon of Dux Shell's own windows by title in coreApps; let that search find ours too. The list itself stays as it
+    // is, or the launcher would show them twice.
+    function nameWindows() {
+        const words = Words.forLocale(Qt.locale().name);
+        const ours = [["welcome", words.welcome_title, "duxova-logo"], ["snapshots", words.snapshots_title, "duxova-snapshots"]].map(([id, name, icon]) => ({
+                    name: name,
+                    icon: icon,
+                    comment: "", action: "", categories: [],
+                    builtInPluginId: "duxova_" + id
+                }));
+        const apps = AppSearchService.coreApps;
+        if (Array.isArray(apps))
+            Object.defineProperty(apps, "find", {
+                configurable: true,
+                value: test => Array.prototype.find.call(apps, test) ?? ours.find(test)
+            });
+    }
+
+    Component.onCompleted: nameWindows()
+    Connections {
+        target: AppSearchService
+        ignoreUnknownSignals: true
+        function onCoreAppsChanged() {
+            root.nameWindows();
+        }
     }
 
     IpcHandler {
