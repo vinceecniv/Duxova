@@ -87,8 +87,8 @@ DESIGNS = {
         layer("circle", 1.0, 1.0, 1.7, 0, "primaryContainer"), layer("logo", .885, .8, .24, 0, "primary")]),
 }
 print(json.dumps({
-    # The five that Dux Shell pins itself come after ours.
-    "dockPins": {"dock": ["dev.duxlabs.files", "org.mozilla.firefox", "dms_notepad", "dms_sysmon", "dms_colorpicker", "dms_qr_generator", "dms_settings"]},
+    # Without this Dux Shell pins five tools of its own.
+    "dockPins": {"dock": ["dev.duxlabs.files", "org.mozilla.firefox"]},
     "wallpaperPath": "", "isLightMode": False,
     "materialWallpapers": {"": {"shared": {"preset": "duxova", "seed": "#d0bcff"}}},
     "materialWallpaperProfiles": {key: {"name": name, "pattern": pattern, "strength": strength, "layers": layers}
