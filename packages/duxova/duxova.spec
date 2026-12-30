@@ -228,7 +228,7 @@ install -m644 snapshots/snapper-root $share/snapper-root
 install -Dm755 snapshots/snapshot-space %{buildroot}%{_libexecdir}/duxova/snapshot-space
 install -Dm755 snapshots/42_duxova_snapshots %{buildroot}%{_sysconfdir}/grub.d/42_duxova_snapshots
 install -Dm755 snapshots/99-duxova-snapshots.install %{buildroot}%{_prefix}/lib/kernel/install.d/99-duxova-snapshots.install
-install -Dm755 tools/greeter tools/greeter-ui -t %{buildroot}%{_libexecdir}/duxova
+install -Dm755 tools/dms-greeter tools/greeter-ui -t %{buildroot}%{_libexecdir}/duxova
 install -d $share/greeter-ui
 install -d %{buildroot}%{_unitdir} && install -m644 snapshots/*.service snapshots/*.path %{buildroot}%{_unitdir}/
 
@@ -331,7 +331,7 @@ done
 %files desktop
 %dir %{_libexecdir}/duxova
 %{_libexecdir}/duxova/session-start
-%{_libexecdir}/duxova/greeter
+%{_libexecdir}/duxova/dms-greeter
 %{_libexecdir}/duxova/greeter-ui
 %ghost %{_datadir}/duxova/greeter-ui
 %{_libexecdir}/duxova/duxova-shell-dir

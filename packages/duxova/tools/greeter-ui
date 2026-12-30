@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # The login screen without the list of sessions when there is only one. Dux Greeter carries its interface in the
 # program and accepts another one in DMS_GREETER_SHELL_DIR; this makes that one, each time the program changes.
-# Without it, or when it belongs to another version, `greeter` starts Dux Greeter as it is.
+# Without it, or when it belongs to another version, `dms-greeter` next to it starts Dux Greeter as it is.
 set -euo pipefail
 to=${1:-/usr/share/duxova/greeter-ui} program=/usr/bin/dms-greeter
 work=$(mktemp -d); trap 'chmod -R u+w "$work"; rm -rf "$work"' EXIT
