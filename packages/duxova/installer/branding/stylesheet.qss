@@ -51,12 +51,17 @@ QMessageBox {
   messagebox-critical-icon: url("/usr/share/calamares/branding/duxova/dialog-error.svg");
   messagebox-information-icon: url("/usr/share/calamares/branding/duxova/dialog-information.svg");
 }
-QMessageBox QLabel#qt_msgbox_label { font-size: 15px; padding: 8px 12px 12px 4px; min-width: 340px; }
-QMessageBox QLabel#qt_msgboxex_icon_label { padding: 8px 4px 8px 12px; }
 QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; }
 QMessageBox QPushButton { background-color: transparent; color: #D0BCFF; min-width: 48px; margin: 4px; }
 QMessageBox QPushButton:hover { background-color: #3B3743; }
 QMessageBox QPushButton:default { background-color: #D0BCFF; color: #381E72; }
 
 /* Welcome page: what Duxova offers. */
-QLabel#introduction { font-size: 14px; color: #CAC4D0; padding: 4px 24px 8px 24px; }
+QLabel#introduction { font-size: 14px; color: #CAC4D0; padding: 0 24px; }
+
+/* The passphrase row next to "Encrypt system" is too low for our usual fields. */
+EncryptWidget QLineEdit { min-height: 18px; padding: 7px 14px; }
+EncryptWidget QLineEdit:focus { padding: 6px 13px; }
+EncryptWidget QLabel#m_iconLabel { max-width: 28px; max-height: 28px; }
+/* The frame around an open list is white by default. */
+QComboBoxPrivateContainer { background-color: #2B2930; border: 1px solid #49454F; }

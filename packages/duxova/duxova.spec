@@ -11,7 +11,7 @@ Source0:        duxova.tar.gz
 Source1:        plugins.tar.gz
 BuildArch:      noarch
 BuildRequires:  ImageMagick librsvg2-tools grub2-tools-extra google-sans-flex-fonts fontconfig
-BuildRequires:  systemd-rpm-macros desktop-file-utils python3
+BuildRequires:  systemd-rpm-macros desktop-file-utils python3 qt6-linguist
 
 %description
 %{summary}.
@@ -119,6 +119,7 @@ Requires:       duxova-desktop umbriel xdg-desktop-portal-umbriel labwc
 %build
 ./branding/render.sh rendered
 python3 installer/translate.py translated
+for ts in translated/lang/*.ts; do lrelease-qt6 -silent "$ts"; done
 
 %install
 share=%{buildroot}%{_datadir}/duxova
@@ -201,6 +202,7 @@ install -m644 installer/settings.conf %{buildroot}%{_sysconfdir}/calamares/setti
 install -m644 installer/modules/*.conf %{buildroot}%{_sysconfdir}/calamares/modules/
 install -m644 translated/modules/*.conf %{buildroot}%{_sysconfdir}/calamares/modules/
 install -m644 installer/branding/* translated/strings.js rendered/installer/*.png %{buildroot}%{_datadir}/calamares/branding/duxova/
+install -d %{buildroot}%{_datadir}/calamares/branding/duxova/lang && install -m644 translated/lang/*.qm %{buildroot}%{_datadir}/calamares/branding/duxova/lang/
 ln -s %{_datadir}/fonts/material-symbols/MaterialSymbolsRounded.ttf %{buildroot}%{_datadir}/calamares/branding/duxova/symbols.ttf
 install -m755 installer/finish-install live/live-setup live/live-session live/has-3d live/start-installer $libexec/
 install -Dm644 live/duxova-live.service %{buildroot}%{_unitdir}/duxova-live.service

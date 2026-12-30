@@ -1,0 +1,140 @@
+{
+ "Calamares::ViewManager": {
+  "Continue with Installation?": "Continuar com a instalação?",
+  "&Install Now": "&Instalar agora",
+  "Go &Back": "&Voltar",
+  "Cancel the installation process without changing the system.": "Cancelar a instalação sem alterar o sistema.",
+  "Cancel Installation?": "Cancelar a instalação?"
+ },
+ "Calamares::ProcessJob": {
+  "Running command %1 in target system…": "A executar o comando %1 no novo sistema…",
+  "Running command %1…": "A executar o comando %1…"
+ },
+ "Calamares::PythonJob": {
+  "Running %1 operation…": "A executar a operação %1…"
+ },
+ "Calamares::QmlViewStep": {
+  "Loading…": "A carregar…"
+ },
+ "ChangeFilesystemLabelJob": {
+  "Set filesystem label on %1": "Definir a etiqueta do sistema de ficheiros em %1",
+  "Set filesystem label <strong>%1</strong> to partition <strong>%2</strong>": "Atribuir a etiqueta <strong>%1</strong> à partição <strong>%2</strong>"
+ },
+ "ChoicePage": {
+  "Reuse %1 as home partition for %2": "Reutilizar %1 como partição home para %2",
+  "No swap": "Sem swap",
+  "Bootloader location:": "Localização do carregador de arranque:"
+ },
+ "ClearMountsJob": {
+  "Clearing mounts for partitioning operations on %1…": "A libertar pontos de montagem para particionar %1…"
+ },
+ "ClearTempMountsJob": {
+  "Clearing all temporary mounts…": "A limpar os pontos de montagem temporários…"
+ },
+ "Config": {
+  "Keyboard model has been set to %1.": "O modelo do teclado foi definido como %1.",
+  "Keyboard layout has been set to %1/%2.": "O esquema do teclado foi definido como %1/%2.",
+  "Set timezone to %1.": "Definir o fuso horário como %1."
+ },
+ "CreatePartitionJob": {
+  "Create new %1MiB partition on %3 (%2) with entries %4": "Criar uma partição de %1 MiB em %3 (%2) com %4",
+  "Create new %1MiB partition on %3 (%2)": "Criar uma partição de %1 MiB em %3 (%2)",
+  "Create new %2MiB partition on %4 (%3) with file system %1": "Criar uma partição de %2 MiB em %4 (%3) com o sistema de ficheiros %1",
+  "Create new <strong>%1MiB</strong> partition on <strong>%3</strong> (%2) with entries <em>%4</em>": "Criar uma partição de <strong>%1 MiB</strong> em <strong>%3</strong> (%2) com <em>%4</em>",
+  "Create new <strong>%1MiB</strong> partition on <strong>%3</strong> (%2)": "Criar uma partição de <strong>%1 MiB</strong> em <strong>%3</strong> (%2)",
+  "Create new <strong>%2MiB</strong> partition on <strong>%4</strong> (%3) with file system <strong>%1</strong>": "Criar uma partição de <strong>%2 MiB</strong> em <strong>%4</strong> (%3) com o sistema de ficheiros <strong>%1</strong>",
+  "Creating new %1 partition on %2…": "A criar a partição %1 em %2…"
+ },
+ "CreatePartitionTableJob": {
+  "Creating new %1 partition table on %2…": "A criar a tabela de partições %1 em %2…",
+  "Creating new <strong>%1</strong> partition table on <strong>%2</strong> (%3)…": "A criar a tabela de partições <strong>%1</strong> em <strong>%2</strong> (%3)…"
+ },
+ "CreateUserJob": {
+  "Create user <strong>%1</strong>": "Criar o utilizador <strong>%1</strong>",
+  "Creating user %1…": "A criar o utilizador %1…",
+  "Setting file permissions…": "A definir as permissões dos ficheiros…"
+ },
+ "DeletePartitionJob": {
+  "Deleting partition %1…": "A eliminar a partição %1…",
+  "Deleting partition <strong>%1</strong>…": "A eliminar a partição <strong>%1</strong>…"
+ },
+ "EncryptWidget": {
+  "Password must be a minimum of %1 characters.": "A palavra-passe deve ter pelo menos %1 caracteres."
+ },
+ "FillGlobalStorageJob": {
+  "Install %1 on <strong>new</strong> %2 system partition": "Instalar %1 numa <strong>nova</strong> partição de sistema %2",
+  "Set up <strong>new</strong> %2 partition with mount point <strong>%1</strong>%3": "Configurar uma <strong>nova</strong> partição %2 com ponto de montagem <strong>%1</strong>%3",
+  "Install %2 on %3 system partition <strong>%1</strong>": "Instalar %2 na partição de sistema %3 <strong>%1</strong>",
+  "Set up %3 partition <strong>%1</strong> with mount point <strong>%2</strong>%4…": "Configurar a partição %3 <strong>%1</strong> com ponto de montagem <strong>%2</strong>%4…",
+  "Install boot loader on <strong>%1</strong>…": "Instalar o carregador de arranque em <strong>%1</strong>…",
+  "Setting up mount points…": "A configurar os pontos de montagem…"
+ },
+ "FormatPartitionJob": {
+  "Format partition %1 (file system: %2, size: %3 MiB) on %4": "Formatar a partição %1 (sistema de ficheiros: %2, tamanho: %3 MiB) em %4",
+  "Format <strong>%3MiB</strong> partition <strong>%1</strong> with file system <strong>%2</strong>": "Formatar a partição <strong>%1</strong> de <strong>%3 MiB</strong> com o sistema de ficheiros <strong>%2</strong>",
+  "Formatting partition %1 with file system %2…": "A formatar a partição %1 com o sistema de ficheiros %2…"
+ },
+ "LCLocaleDialog": {
+  "System Locale Setting": "Definição regional do sistema"
+ },
+ "LocalePage": {
+  "&Change…": "&Alterar…"
+ },
+ "Page_Keyboard": {
+  "Keyboard model:": "Modelo do teclado:",
+  "Switch Keyboard:": "Mudar de teclado:"
+ },
+ "PartitionModel": {
+  "New Partition": "Nova partição"
+ },
+ "PartitionViewStep": {
+  "Gathering system information…": "A recolher informações do sistema…",
+  "Install %1 <strong>alongside</strong> another operating system": "Instalar %1 <strong>ao lado</strong> de outro sistema operativo",
+  "<strong>Erase</strong> disk and install %1": "<strong>Apagar</strong> o disco e instalar %1",
+  "<strong>Replace</strong> a partition with %1": "<strong>Substituir</strong> uma partição por %1",
+  "<strong>Manual</strong> partitioning": "Particionamento <strong>manual</strong>",
+  "Install %1 <strong>alongside</strong> another operating system on disk <strong>%2</strong> (%3)": "Instalar %1 <strong>ao lado</strong> de outro sistema operativo no disco <strong>%2</strong> (%3)",
+  "<strong>Erase</strong> disk <strong>%2</strong> (%3) and install %1": "<strong>Apagar</strong> o disco <strong>%2</strong> (%3) e instalar %1",
+  "<strong>Replace</strong> a partition on disk <strong>%2</strong> (%3) with %1": "<strong>Substituir</strong> uma partição no disco <strong>%2</strong> (%3) por %1",
+  "<strong>Manual</strong> partitioning on disk <strong>%1</strong> (%2)": "Particionamento <strong>manual</strong> no disco <strong>%1</strong> (%2)"
+ },
+ "PowerManagementInterface": {
+  "Installation in progress": "Instalação em curso"
+ },
+ "ResizePartitionJob": {
+  "Resize partition %1": "Redimensionar a partição %1",
+  "Resize <strong>%2MiB</strong> partition <strong>%1</strong> to <strong>%3MiB</strong>": "Redimensionar a partição <strong>%1</strong> de <strong>%2 MiB</strong> para <strong>%3 MiB</strong>"
+ },
+ "ScanningDialog": {
+  "Scanning storage devices…": "A procurar dispositivos de armazenamento…",
+  "Partitioning…": "A particionar…"
+ },
+ "SetHostNameJob": {
+  "Setting hostname %1…": "A definir o nome do computador %1…"
+ },
+ "SetKeyboardLayoutJob": {
+  "Setting keyboard model to %1, layout as %2-%3…": "A definir o modelo do teclado %1 e o esquema %2-%3…"
+ },
+ "SetPartFlagsJob": {
+  "Set flags on %1MiB %2 partition": "Definir marcas na partição %2 de %1 MiB",
+  "Set flags on partition <strong>%1</strong> to <strong>%2</strong>": "Definir as marcas da partição <strong>%1</strong> como <strong>%2</strong>",
+  "Set flags on %1MiB <strong>%2</strong> partition to <strong>%3</strong>": "Definir as marcas da partição <strong>%2</strong> de %1 MiB como <strong>%3</strong>",
+  "Set flags on new partition to <strong>%1</strong>": "Definir as marcas da nova partição como <strong>%1</strong>",
+  "Setting flags <strong>%3</strong> on %1MiB <strong>%2</strong> partition…": "A definir as marcas <strong>%3</strong> na partição <strong>%2</strong> de %1 MiB…"
+ },
+ "SetPasswordJob": {
+  "Setting password for user %1…": "A definir a palavra-passe do utilizador %1…"
+ },
+ "SetTimezoneJob": {
+  "Setting timezone to %1/%2…": "A definir o fuso horário como %1/%2…"
+ },
+ "SetupGroupsJob": {
+  "Preparing groups…": "A preparar os grupos…"
+ },
+ "UmountJob": {
+  "Unmounting file systems…": "A desmontar os sistemas de ficheiros…"
+ },
+ "WelcomePage": {
+  "%1 Support": "Suporte do %1"
+ }
+}

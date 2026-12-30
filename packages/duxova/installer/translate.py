@@ -61,3 +61,9 @@ write("calamares.desktop", desktop)
 # The card on Settings > About of Dux Shell.
 words = {language: {"intro": t["intro"], "base": t["about_base"], "wm": t["about_wm"], "website": t["about_website"]} for language, t in {"en": en, **texts}.items()}
 write("DuxovaAbout.qml", (here.parent / "shell/DuxovaAbout.qml").read_text().replace("@WORDS@", "(" + json.dumps(words, ensure_ascii=False) + ")"))
+# Texts that Calamares itself does not have yet, for lrelease.
+for f in sorted((here / "i18n/calamares").glob("*.json")):
+    contexts = "".join(f"<context><name>{html.escape(name)}</name>" + "".join(
+        f"<message><source>{html.escape(s)}</source><translation>{html.escape(t)}</translation></message>" for s, t in messages.items())
+        + "</context>" for name, messages in json.loads(f.read_text()).items())
+    write(f"lang/calamares-duxova_{f.stem}.ts", f'<?xml version="1.0" encoding="utf-8"?><!DOCTYPE TS><TS version="2.1" language="{f.stem}">{contexts}</TS>\n')

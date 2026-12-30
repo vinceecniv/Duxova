@@ -1,0 +1,45 @@
+From d7c05018d2fc9b93349d7c1a974a71612261a975 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 18:16:02 +0100
+Subject: [PATCH] Encrypted partitions: a size that cryptsetup accepts; style
+ the error dialog
+
+---
+ src/libcalamaresui/ViewManager.cpp        | 1 +
+ src/modules/partition/core/KPMHelpers.cpp | 8 ++++++++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/src/libcalamaresui/ViewManager.cpp b/src/libcalamaresui/ViewManager.cpp
+index 0e8c453..1617cba 100644
+--- a/src/libcalamaresui/ViewManager.cpp
++++ b/src/libcalamaresui/ViewManager.cpp
+@@ -156,6 +156,7 @@ ViewManager::onInstallationFailed( const QString& message, const QString& detail
+                                                                      : tr( "Installation Failed", "@title" );
+ 
+     ErrorDialog* errorDialog = new ErrorDialog();
++    errorDialog->setStyleSheet( Calamares::Branding::instance()->stylesheet() );  // it has no parent to inherit from
+     errorDialog->setWindowTitle( tr( "Error", "@title" ) );
+     errorDialog->setHeading( "<strong>" + heading + "</strong>" );
+     errorDialog->setInformativeText( message );
+diff --git a/src/modules/partition/core/KPMHelpers.cpp b/src/modules/partition/core/KPMHelpers.cpp
+index 50fd11d..9a11f5a 100644
+--- a/src/modules/partition/core/KPMHelpers.cpp
++++ b/src/modules/partition/core/KPMHelpers.cpp
+@@ -94,6 +94,14 @@ createNewEncryptedPartition( PartitionNode* parent,
+         newRoles |= PartitionRole::Luks;
+     }
+ 
++    // KPMcore asks cryptsetup for sectors of 4096 bytes, which it refuses when
++    // the size of the partition is not a multiple of that.
++    const qint64 unit = 4096 / device.logicalSize();
++    if ( unit > 1 )
++    {
++        lastSector -= ( lastSector - firstSector + 1 ) % unit;
++    }
++
+     FileSystem::Type luksType = luksGenerationToFSName( luksFsType );
+ 
+     FS::luks* fs = dynamic_cast< FS::luks* >(
+-- 
+2.56.1
+

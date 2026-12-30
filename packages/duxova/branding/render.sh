@@ -53,7 +53,7 @@ body = svg[re.search(r"<svg[^>]*>", svg).end():svg.rindex("</svg>")]
 open(sys.argv[2], "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256">
 <defs><linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F378B"/><stop offset="1" stop-color="#141218"/></linearGradient></defs>
 <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#tile)"/>
-<svg x="36" y="32" width="176" height="176" viewBox="{x} {y} {w} {h}" fill="#D0BCFF">{body}</svg>
+<g transform="translate(36 32) scale({176 / w:.5f}) translate({-x:g} {-y:g})">{body}</g>
 <circle cx="194" cy="194" r="46" fill="#141218"/><circle cx="194" cy="194" r="38" fill="#D0BCFF"/>
 <path d="M194 173v32m-14-13 14 14 14-14m-29 23h30" fill="none" stroke="#381E72" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
@@ -64,5 +64,5 @@ P
 python3 "$here/wm-art.py" "$out/installer"
 for f in "$out"/installer/wm-*.svg; do rsvg-convert -w 1200 "$f" -o "${f%.svg}.png"; done
 cp "$out/icons/duxova-logo-256.png" "$out/installer/logo.png"
-rsvg-convert -h 120 "$here/logo/duxova-wordmark-dark.svg" -o "$out/installer/wordmark.png"
-magick -size 900x360 xc:none "$out/installer/wordmark.png" -gravity center -composite "$out/installer/welcome.png"
+rsvg-convert -h 56 "$here/logo/duxova-wordmark-dark.svg" -o "$out/installer/wordmark.png"
+magick -size 900x72 xc:none "$out/installer/wordmark.png" -gravity center -composite "$out/installer/welcome.png"

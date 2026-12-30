@@ -1,0 +1,140 @@
+{
+ "Calamares::ViewManager": {
+  "Continue with Installation?": "Doorgaan met installeren?",
+  "&Install Now": "Nu &installeren",
+  "Go &Back": "&Terug",
+  "Cancel the installation process without changing the system.": "De installatie afbreken zonder het systeem te wijzigen.",
+  "Cancel Installation?": "Installatie afbreken?"
+ },
+ "Calamares::ProcessJob": {
+  "Running command %1 in target system…": "Opdracht %1 uitvoeren in het nieuwe systeem…",
+  "Running command %1…": "Opdracht %1 uitvoeren…"
+ },
+ "Calamares::PythonJob": {
+  "Running %1 operation…": "Bezig met %1…"
+ },
+ "Calamares::QmlViewStep": {
+  "Loading…": "Laden…"
+ },
+ "ChangeFilesystemLabelJob": {
+  "Set filesystem label on %1": "Bestandssysteemlabel op %1 instellen",
+  "Set filesystem label <strong>%1</strong> to partition <strong>%2</strong>": "Label <strong>%1</strong> geven aan partitie <strong>%2</strong>"
+ },
+ "ChoicePage": {
+  "Reuse %1 as home partition for %2": "%1 opnieuw gebruiken als home-partitie voor %2",
+  "No swap": "Geen wisselgeheugen",
+  "Bootloader location:": "Locatie van de bootloader:"
+ },
+ "ClearMountsJob": {
+  "Clearing mounts for partitioning operations on %1…": "Koppelpunten vrijmaken om %1 te partitioneren…"
+ },
+ "ClearTempMountsJob": {
+  "Clearing all temporary mounts…": "Tijdelijke koppelpunten opruimen…"
+ },
+ "Config": {
+  "Keyboard model has been set to %1.": "Het toetsenbordmodel is ingesteld op %1.",
+  "Keyboard layout has been set to %1/%2.": "De toetsenbordindeling is ingesteld op %1/%2.",
+  "Set timezone to %1.": "De tijdzone wordt %1."
+ },
+ "CreatePartitionJob": {
+  "Create new %1MiB partition on %3 (%2) with entries %4": "Nieuwe partitie van %1 MiB maken op %3 (%2) met %4",
+  "Create new %1MiB partition on %3 (%2)": "Nieuwe partitie van %1 MiB maken op %3 (%2)",
+  "Create new %2MiB partition on %4 (%3) with file system %1": "Nieuwe partitie van %2 MiB maken op %4 (%3) met bestandssysteem %1",
+  "Create new <strong>%1MiB</strong> partition on <strong>%3</strong> (%2) with entries <em>%4</em>": "Nieuwe partitie van <strong>%1 MiB</strong> maken op <strong>%3</strong> (%2) met <em>%4</em>",
+  "Create new <strong>%1MiB</strong> partition on <strong>%3</strong> (%2)": "Nieuwe partitie van <strong>%1 MiB</strong> maken op <strong>%3</strong> (%2)",
+  "Create new <strong>%2MiB</strong> partition on <strong>%4</strong> (%3) with file system <strong>%1</strong>": "Nieuwe partitie van <strong>%2 MiB</strong> maken op <strong>%4</strong> (%3) met bestandssysteem <strong>%1</strong>",
+  "Creating new %1 partition on %2…": "Nieuwe %1-partitie maken op %2…"
+ },
+ "CreatePartitionTableJob": {
+  "Creating new %1 partition table on %2…": "Nieuwe %1-partitietabel maken op %2…",
+  "Creating new <strong>%1</strong> partition table on <strong>%2</strong> (%3)…": "Nieuwe <strong>%1</strong>-partitietabel maken op <strong>%2</strong> (%3)…"
+ },
+ "CreateUserJob": {
+  "Create user <strong>%1</strong>": "Gebruiker <strong>%1</strong> aanmaken",
+  "Creating user %1…": "Gebruiker %1 aanmaken…",
+  "Setting file permissions…": "Bestandsrechten instellen…"
+ },
+ "DeletePartitionJob": {
+  "Deleting partition %1…": "Partitie %1 verwijderen…",
+  "Deleting partition <strong>%1</strong>…": "Partitie <strong>%1</strong> verwijderen…"
+ },
+ "EncryptWidget": {
+  "Password must be a minimum of %1 characters.": "Het wachtwoord moet minstens %1 tekens hebben."
+ },
+ "FillGlobalStorageJob": {
+  "Install %1 on <strong>new</strong> %2 system partition": "%1 installeren op een <strong>nieuwe</strong> %2-systeempartitie",
+  "Set up <strong>new</strong> %2 partition with mount point <strong>%1</strong>%3": "<strong>Nieuwe</strong> %2-partitie instellen met koppelpunt <strong>%1</strong>%3",
+  "Install %2 on %3 system partition <strong>%1</strong>": "%2 installeren op %3-systeempartitie <strong>%1</strong>",
+  "Set up %3 partition <strong>%1</strong> with mount point <strong>%2</strong>%4…": "%3-partitie <strong>%1</strong> instellen met koppelpunt <strong>%2</strong>%4…",
+  "Install boot loader on <strong>%1</strong>…": "Bootloader installeren op <strong>%1</strong>…",
+  "Setting up mount points…": "Koppelpunten instellen…"
+ },
+ "FormatPartitionJob": {
+  "Format partition %1 (file system: %2, size: %3 MiB) on %4": "Partitie %1 (bestandssysteem: %2, grootte: %3 MiB) op %4 formatteren",
+  "Format <strong>%3MiB</strong> partition <strong>%1</strong> with file system <strong>%2</strong>": "Partitie <strong>%1</strong> van <strong>%3 MiB</strong> formatteren met bestandssysteem <strong>%2</strong>",
+  "Formatting partition %1 with file system %2…": "Partitie %1 formatteren met bestandssysteem %2…"
+ },
+ "LCLocaleDialog": {
+  "System Locale Setting": "Landinstellingen van het systeem"
+ },
+ "LocalePage": {
+  "&Change…": "&Wijzigen…"
+ },
+ "Page_Keyboard": {
+  "Keyboard model:": "Toetsenbordmodel:",
+  "Switch Keyboard:": "Wisselen van toetsenbord:"
+ },
+ "PartitionModel": {
+  "New Partition": "Nieuwe partitie"
+ },
+ "PartitionViewStep": {
+  "Gathering system information…": "Systeeminformatie verzamelen…",
+  "Install %1 <strong>alongside</strong> another operating system": "%1 <strong>naast</strong> een ander besturingssysteem installeren",
+  "<strong>Erase</strong> disk and install %1": "Schijf <strong>wissen</strong> en %1 installeren",
+  "<strong>Replace</strong> a partition with %1": "Een partitie <strong>vervangen</strong> door %1",
+  "<strong>Manual</strong> partitioning": "<strong>Handmatig</strong> partitioneren",
+  "Install %1 <strong>alongside</strong> another operating system on disk <strong>%2</strong> (%3)": "%1 <strong>naast</strong> een ander besturingssysteem installeren op schijf <strong>%2</strong> (%3)",
+  "<strong>Erase</strong> disk <strong>%2</strong> (%3) and install %1": "Schijf <strong>%2</strong> (%3) <strong>wissen</strong> en %1 installeren",
+  "<strong>Replace</strong> a partition on disk <strong>%2</strong> (%3) with %1": "Een partitie op schijf <strong>%2</strong> (%3) <strong>vervangen</strong> door %1",
+  "<strong>Manual</strong> partitioning on disk <strong>%1</strong> (%2)": "<strong>Handmatig</strong> partitioneren op schijf <strong>%1</strong> (%2)"
+ },
+ "PowerManagementInterface": {
+  "Installation in progress": "Bezig met installeren"
+ },
+ "ResizePartitionJob": {
+  "Resize partition %1": "Grootte van partitie %1 wijzigen",
+  "Resize <strong>%2MiB</strong> partition <strong>%1</strong> to <strong>%3MiB</strong>": "Partitie <strong>%1</strong> van <strong>%2 MiB</strong> wijzigen naar <strong>%3 MiB</strong>"
+ },
+ "ScanningDialog": {
+  "Scanning storage devices…": "Opslagapparaten zoeken…",
+  "Partitioning…": "Partitioneren…"
+ },
+ "SetHostNameJob": {
+  "Setting hostname %1…": "Computernaam %1 instellen…"
+ },
+ "SetKeyboardLayoutJob": {
+  "Setting keyboard model to %1, layout as %2-%3…": "Toetsenbordmodel %1 en indeling %2-%3 instellen…"
+ },
+ "SetPartFlagsJob": {
+  "Set flags on %1MiB %2 partition": "Vlaggen op %2-partitie van %1 MiB instellen",
+  "Set flags on partition <strong>%1</strong> to <strong>%2</strong>": "Vlaggen op partitie <strong>%1</strong> instellen op <strong>%2</strong>",
+  "Set flags on %1MiB <strong>%2</strong> partition to <strong>%3</strong>": "Vlaggen op <strong>%2</strong>-partitie van %1 MiB instellen op <strong>%3</strong>",
+  "Set flags on new partition to <strong>%1</strong>": "Vlaggen op nieuwe partitie instellen op <strong>%1</strong>",
+  "Setting flags <strong>%3</strong> on %1MiB <strong>%2</strong> partition…": "Vlaggen <strong>%3</strong> instellen op <strong>%2</strong>-partitie van %1 MiB…"
+ },
+ "SetPasswordJob": {
+  "Setting password for user %1…": "Wachtwoord voor gebruiker %1 instellen…"
+ },
+ "SetTimezoneJob": {
+  "Setting timezone to %1/%2…": "Tijdzone instellen op %1/%2…"
+ },
+ "SetupGroupsJob": {
+  "Preparing groups…": "Groepen voorbereiden…"
+ },
+ "UmountJob": {
+  "Unmounting file systems…": "Bestandssystemen loskoppelen…"
+ },
+ "WelcomePage": {
+  "%1 Support": "Hulp bij %1"
+ }
+}

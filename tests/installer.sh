@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Put our installer files from the source tree in a running live VM and restart the installer. Usage: tests/installer.sh <vm name>
+# Put our installer files from the source tree in a running live VM and restart the installer. Usage: tests/installer.sh <vm name> [more files]
 set -euo pipefail
 cd "$(dirname "$0")/.."; vm() { podman exec duxova-vm python3 /src/tests/vm.py "$@" --name "$n"; }
 n=$1; b=/usr/share/calamares/branding/duxova
-for f in packages/duxova/installer/branding/*.{qml,qss,desc}; do
+for f in packages/duxova/installer/branding/*.{qml,qss,desc} "${@:2}"; do
   [ -f "$f" ] || continue; t=$(basename "$f")
   vm exec "echo '$(base64 -w0 "$f")' | base64 -d > /run/$t; chmod 644 /run/$t; umount $b/$t 2>/dev/null; mount --bind /run/$t $b/$t" > /dev/null
 done

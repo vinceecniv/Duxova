@@ -68,7 +68,7 @@ A D with a new star (*nova*) in it, with the round corners of Material 3. The fi
 All texts of our own in the installer are in `packages/duxova/installer/i18n/<language>.json`, in the
 sixteen languages of the Software Depot. `translate.py` puts them in the module configuration, the
 slideshow, the launcher and the About card, and stops the build when a language misses a text.
-Calamares brings its own translations for the rest.
+Calamares brings its own translations for most of the rest; `i18n/calamares` fills what it lacks in Dutch, Portuguese and Vietnamese.
 
 ## Background
 
@@ -88,3 +88,9 @@ Shell starts with its own interface.
 `tests/rollback.sh` starts a snapshot from the boot menu, makes it the system and checks files in
 the system and in /home. The menu file is read through `${prefix}`: a GRUB submenu does not see
 variables that are not exported.
+
+## Encryption
+
+On by default in the installer. KPMcore 26.12 formats LUKS2 with 4096-byte sectors, which cryptsetup
+refuses for a partition whose size is not a multiple of that; patch 0008 rounds it down. Test with a
+disk of 40 GiB (does not fit by itself) and not only with one that happens to fit.
