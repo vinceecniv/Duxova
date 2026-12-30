@@ -228,6 +228,7 @@ install -d %{buildroot}%{_unitdir} && install -m644 snapshots/*.service snapshot
 # --- the Duxova card on the About page of Dux Shell
 install -Dm644 translated/DuxovaAbout.qml $share/shell/DuxovaAbout.qml
 install -m755 shell/duxova-shell-dir $libexec/duxova-shell-dir
+install -Dm644 desktop/boot-success.conf %{buildroot}%{_userunitdir}/grub-boot-success.timer.d/50-duxova.conf
 install -Dm644 shell/dms-duxova.conf %{buildroot}%{_userunitdir}/dms.service.d/50-duxova.conf
 
 # --- installer and live session

@@ -22,7 +22,7 @@ check="${args/quiet splash /} rd.live.check plymouth.enable=0"  # as text, or th
 cat > "$iso/EFI/BOOT/grub.cfg" <<CFG
 search --no-floppy --set=root --label $label
 set default=0
-set timeout=8
+set timeout=5
 loadfont (\$root)/boot/grub2/theme/duxova-24.pf2
 loadfont (\$root)/boot/grub2/theme/duxova-18.pf2
 set gfxmode=auto

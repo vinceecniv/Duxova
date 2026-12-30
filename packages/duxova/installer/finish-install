@@ -76,7 +76,7 @@ rm -rf /boot/grub2/themes/duxova; install -d /boot/grub2/themes
 mv /boot/grub2/themes-duxova.new /boot/grub2/themes/duxova
 [ -f /boot/grub2/grubenv ] || grub2-editenv /boot/grub2/grubenv create
 # Hidden after a good start; back by itself after a failed one, or with Esc, F8 or Shift.
-grub2-editenv /boot/grub2/grubenv set menu_auto_hide=1 boot_success=0
+grub2-editenv /boot/grub2/grubenv set menu_auto_hide=1 boot_success=1
 systemctl --global enable grub-boot-success.timer
 grub2-mkconfig -o /boot/grub2/grub.cfg
 # The live image has no real ESP, so put the signed loaders in place now.
