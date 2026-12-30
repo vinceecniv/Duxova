@@ -1,9 +1,14 @@
 {
   "policies": {
     "Preferences": {
-      "widget.use-xdg-desktop-portal.file-picker": { "Value": 1, "Status": "default" },
-      "widget.use-xdg-desktop-portal.mime-handler": { "Value": 1, "Status": "default" },
-      "media.ffmpeg.vaapi.enabled": { "Value": true, "Status": "default" }
+      "widget.use-xdg-desktop-portal.file-picker": {
+        "Value": 1,
+        "Status": "default"
+      },
+      "widget.use-xdg-desktop-portal.mime-handler": {
+        "Value": 1,
+        "Status": "default"
+      }
     }
   }
 }
