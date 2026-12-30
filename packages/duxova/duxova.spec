@@ -42,7 +42,7 @@ Requires:       dms greetd dux-icons dux-search dux-gop dux-music
 Requires:       (dux-qt-runtime or dux-qt-runtime-git)
 Requires:       (dux-greeter or dux-greeter-git) (dux-files or dux-files-git)
 Requires:       (dux-calendar or dux-calendar-git) (dux-edit or dux-edit-git)
-Requires:       bibata-cursor-themes kitty matugen cava python3-libdnf5 wtype wl-clipboard libnotify
+Requires:       bibata-cursor-themes kitty fastfetch matugen cava python3-libdnf5 wtype wl-clipboard libnotify
 Requires:       xdg-desktop-portal-gtk xdg-user-dirs oo7-daemon oo7-portal pam_oo7 adw-gtk3-theme
 Requires:       qt6-qtmultimedia i2c-tools fprintd-pam cups-pk-helper acl accountsservice
 # The Software Depot reads Flatpak through its typelib.
@@ -166,6 +166,8 @@ install -Dm644 branding/dracut.conf %{buildroot}%{_prefix}/lib/dracut/dracut.con
 # --- desktop
 python3 branding/wallpapers.py > desktop/skel/.local/state/dms/session.json
 cp -r desktop/skel $share/skel
+install -m644 rendered/logo.txt $share/logo.txt
+install -Dm644 desktop/fastfetch.jsonc %{buildroot}%{_sysconfdir}/xdg/fastfetch/config.jsonc
 install -d %{buildroot}%{_sysconfdir}/skel && cp -r desktop/skel/. %{buildroot}%{_sysconfdir}/skel/
 install -m755 desktop/session-start $libexec/session-start
 install -d %{buildroot}%{_userunitdir} && install -m644 desktop/units/* %{buildroot}%{_userunitdir}/
@@ -331,6 +333,8 @@ done
 %{_prefix}/lib/environment.d/90-duxova.conf
 %{_datadir}/glib-2.0/schemas/90_duxova.gschema.override
 %config(noreplace) %{_sysconfdir}/xdg/mimeapps.list
+%config(noreplace) %{_sysconfdir}/xdg/fastfetch
+%{_datadir}/duxova/logo.txt
 %{_presetdir}/80-duxova.preset
 %{_userpresetdir}/80-duxova.preset
 %config(noreplace) %{_sysconfdir}/xdg/xdg-desktop-portal/*.conf

@@ -9,6 +9,9 @@ mkdir -p "$out"/{plymouth,grub/icons,backgrounds,icons,installer}
 rsvg-convert -h 512 "$logo" -o "$out/icons/duxova-logo.png"
 for s in 48 128 256; do rsvg-convert -w $s -h $s "$logo" -o "$out/icons/duxova-logo-$s.png"; done
 
+# In the terminal, for fastfetch.
+sed 's/viewBox="[^"]*"/viewBox="28 28 200 200"/' "$logo" | rsvg-convert -w 26 -h 26 | magick - -alpha extract -depth 8 gray:- | python3 "$here/ascii.py" 26 > "$out/logo.txt"
+
 # Wallpaper: the default background of Dux Shell with our logo.
 wallpaper=$(mktemp); python3 "$here/wallpaper.py" > "$wallpaper"
 rsvg-convert -w 3840 -h 2160 "$wallpaper" | magick - -sampling-factor 4:4:4 -quality 94 "$out/backgrounds/duxova.jpg"; rm "$wallpaper"
