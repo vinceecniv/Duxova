@@ -281,6 +281,9 @@ def cmd_gaming(args):
     print("Done. Steam is in the launcher.")
 
 
+FCITX_AUTOSTART = "[Desktop Entry]\nType=Application\nName=Fcitx 5\nExec=fcitx5\nIcon=org.fcitx.Fcitx5\nNoDisplay=true\n"
+
+
 def fcitx_profile(layout, methods):
     items = [f"keyboard-{layout}", *methods]
     lines = ["[Groups/0]", "Name=Default", f"Default Layout={layout}", f"DefaultIM={methods[0]}", ""]
@@ -298,13 +301,18 @@ def keyboard_layout():
 def cmd_input(args):
     need_root()
     packages = [p for language in args.language for p in INPUT[language][0]]
-    dnf("install", "fcitx5", "fcitx5-autostart", "fcitx5-configtool", "fcitx5-gtk", "fcitx5-qt", *packages, yes=args.yes)
+    # Not fcitx5-autostart: it sets GTK_IM_MODULE, which Fcitx itself warns about on Wayland.
+    dnf("install", "fcitx5", "fcitx5-configtool", "fcitx5-gtk", "fcitx5-qt", *packages, yes=args.yes)
     user = calling_user()
     if user:
+        # A running Fcitx writes its old settings over ours when it stops.
+        stop = "pkill -x -u $1 fcitx5; for i in $(seq 30); do pgrep -x -u $1 fcitx5 >/dev/null || break; sleep .1; done"
+        subprocess.run(["sh", "-c", stop, "sh", str(user.pw_uid)], check=False)
         write = 'umask 022; mkdir -p "$(dirname "$HOME/$1")" && { [ -e "$HOME/$1" ] && [ -z "$3" ] || printf %s "$2" > "$HOME/$1"; }'
         methods = [INPUT[language][1] for language in args.language]
         for path, text, force in ((".config/fcitx5/profile", fcitx_profile(keyboard_layout(), methods), "1"),
-                                  (".config/environment.d/90-fcitx.conf", "XMODIFIERS=@im=fcitx\nQT_IM_MODULES=wayland;fcitx;ibus\n", "")):
+                                  (".config/environment.d/90-fcitx.conf", "XMODIFIERS=@im=fcitx\nQT_IM_MODULES=wayland;fcitx;ibus\n", ""),
+                                  (".config/autostart/org.fcitx.Fcitx5.desktop", FCITX_AUTOSTART, "")):
             subprocess.run(["runuser", "-u", user.pw_name, "--", "env", f"HOME={user.pw_dir}", "sh", "-c", write, "sh", path, text, force], check=False)
     print("Done. Log out and in again; Ctrl+Space switches between typing methods.")
 
