@@ -385,6 +385,13 @@ Page {
                     doneText: root.words.relogin_note
                     onFinished: reader.running = true
 
+                    DActionButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: component.modelData === "apps"
+                        iconName: root.appsOpen ? "expand_less" : "expand_more"
+                        tooltipText: root.words.per_app
+                        onClicked: root.appsOpen = !root.appsOpen
+                    }
                     DButtonGroup {
                         enabled: root.jobs === 0
                         opacity: enabled || component.busy ? 1 : 0.5
@@ -397,12 +404,6 @@ Page {
                             component.command = ["pkexec", "/usr/bin/duxova", "--yes", "channel", component.modelData, wanted];
                             component.run();
                         }
-                    }
-                    DActionButton {
-                        visible: component.modelData === "apps"
-                        iconName: root.appsOpen ? "expand_less" : "expand_more"
-                        tooltipText: root.words.per_app
-                        onClicked: root.appsOpen = !root.appsOpen
                     }
                 }
             }

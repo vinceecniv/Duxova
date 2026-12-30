@@ -32,7 +32,7 @@ Page {
         if (snapshot.named)
             return snapshot.description;
         if (snapshot.type === "pre")
-            return words.snap_before.arg(snapshot.description || "dnf");
+            return words.snap_before.arg(snapshot.description.replace(/ -\S+/g, "") || "dnf");  // without the options
         if (snapshot.cleanup === "timeline")
             return words.snap_automatic;
         if (snapshot.description === "Fresh installation")
