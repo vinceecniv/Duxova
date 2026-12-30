@@ -5,6 +5,7 @@ Version:        0.0.16
 Release:        3%{?dist}
 Summary:        Material 3 controls for the mpv video player
 License:        GPL-3.0-only AND OFL-1.1 AND Apache-2.0
+Vendor:         Duxova
 URL:            https://github.com/brahmkshatriya/material-osc
 Source0:        %{url}/releases/download/%{version}/material-osc.zip
 BuildArch:      noarch

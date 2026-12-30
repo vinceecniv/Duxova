@@ -4,6 +4,7 @@ Version:        1.12.22
 Release:        1%{?dist}
 Summary:        Wayland compositor based on Sway with a scrolling layout
 License:        MIT
+Vendor:         Duxova
 URL:            https://github.com/dawsers/scroll
 Source0:        %{url}/archive/refs/tags/%{version}.tar.gz
 Provides:       bundled(wlroots) = 0.21

@@ -49,6 +49,7 @@ Duxova trusts these outside sources: RPM Fusion, Flathub, and the Coprs above pl
 - Permission of Dux Labs for a name that contains "Dux". The logo is our own.
 - Codecs: publish the `CODECS=0` image, or check what may be distributed.
 - A signed package repository for the Duxova packages; installed systems now get no updates for them. `copr/setup.sh` and `copr/publish.sh` are ready for a Copr project.
+- Our specs set `Vendor: Duxova`. Without it dnf would skip every update from Copr, silently: packages on the ISO have no vendor, those of Copr do, and Fedora 45 does not change vendors by itself.
 
 ## Logo
 

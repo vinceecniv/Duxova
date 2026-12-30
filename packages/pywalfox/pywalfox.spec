@@ -4,6 +4,7 @@ Version:        2.9.0
 Release:        1%{?dist}
 Summary:        Gives Firefox the colors of the desktop theme
 License:        MPL-2.0
+Vendor:         Duxova
 URL:            https://github.com/Frewacom/pywalfox-native
 Source0:        https://files.pythonhosted.org/packages/b0/60/de4698c489f2e23d4f8ae4bebdef77eb94f304152949b48cbdf9b4e6edb0/pywalfox-%{version}-py3-none-any.whl
 BuildArch:      noarch

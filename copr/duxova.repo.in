@@ -6,4 +6,5 @@ gpgcheck=1
 gpgkey=https://download.copr.fedorainfracloud.org/results/@PROJECT@/pubkey.gpg
 repo_gpgcheck=0
 enabled=1
+skip_if_unavailable=True
 priority=80

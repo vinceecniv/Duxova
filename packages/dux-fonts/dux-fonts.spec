@@ -5,6 +5,7 @@ Version:        1
 Release:        1%{?dist}
 Summary:        The typefaces of Dux Shell, for the whole system
 License:        OFL-1.1
+Vendor:         Duxova
 URL:            https://github.com/google/fonts/tree/main/ofl/googlesansflex
 Source0:        https://raw.githubusercontent.com/google/fonts/%{gf_commit}/ofl/googlesansflex/GoogleSansFlex%5BROND,opsz,slnt,wdth,wght%5D.ttf#/GoogleSansFlex.ttf
 Source1:        https://raw.githubusercontent.com/google/fonts/%{gf_commit}/ofl/googlesansflex/OFL.txt

@@ -4,6 +4,7 @@ Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Music player for local files, Subsonic, Jellyfin and YouTube Music
 License:        MIT
+Vendor:         Duxova
 URL:            https://github.com/Conava/dux-music
 Source0:        %{url}/releases/download/v%{version}/dmusic-%{version}-x86_64.tar.gz
 Source1:        %{url}/releases/download/v%{version}/SHA256SUMS
