@@ -66,5 +66,10 @@
  "look_night_text": "Cieplejsze kolory między 18:00 a 6:00",
  "look_wallpaper": "Tapeta",
  "ready": "Gotowe.",
- "welcome_comment": "Skróty, wygląd i dodatki"
+ "welcome_comment": "Skróty, wygląd i dodatki",
+ "channels_title": "Stabilna lub git",
+ "channels_about": "Wypróbuj nowości",
+ "channels_text": "Git ma nowości najszybciej, prosto z prac programistów, i więcej błędów. Zawsze możesz wrócić.",
+ "make_default": "Ustaw jako domyślny",
+ "wm_note": "Gotowe. Wyloguj się i wybierz go na ekranie logowania."
 }

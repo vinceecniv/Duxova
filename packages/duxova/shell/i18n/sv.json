@@ -66,5 +66,10 @@
  "look_night_text": "Varmare färger mellan kl. 18.00 och 6.00",
  "look_wallpaper": "Bakgrund",
  "ready": "Klart.",
- "welcome_comment": "Kortkommandon, utseende och tillägg"
+ "welcome_comment": "Kortkommandon, utseende och tillägg",
+ "channels_title": "Stabil eller git",
+ "channels_about": "Prova det som kommer",
+ "channels_text": "Git har nyheterna först, direkt från utvecklingen, med fler fel. Du kan alltid gå tillbaka.",
+ "make_default": "Gör till standard",
+ "wm_note": "Klart. Logga ut och välj den på inloggningsskärmen."
 }

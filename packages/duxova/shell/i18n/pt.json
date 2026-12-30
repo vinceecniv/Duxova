@@ -66,5 +66,10 @@
  "look_night_text": "Cores mais quentes entre 18:00 e 6:00",
  "look_wallpaper": "Papel de parede",
  "ready": "Pronto.",
- "welcome_comment": "Atalhos, aparência e extras"
+ "welcome_comment": "Atalhos, aparência e extras",
+ "channels_title": "Estável ou git",
+ "channels_about": "Experimente o que aí vem",
+ "channels_text": "O git tem primeiro as novidades, diretamente do desenvolvimento, com mais erros. Pode sempre voltar atrás.",
+ "make_default": "Predefinir",
+ "wm_note": "Pronto. Termine a sessão e escolha-o no ecrã de início de sessão."
 }

@@ -154,6 +154,7 @@ install -Dm644 release/30-duxova.conf %{buildroot}%{_datadir}/dnf5/libdnf.conf.d
 theme=%{buildroot}%{_datadir}/plymouth/themes/duxova
 install -d $theme && install -m644 rendered/plymouth/* branding/plymouth/duxova.plymouth $theme/
 install -d $share/grub-theme && install -m644 rendered/grub/*.* branding/grub/theme.txt $share/grub-theme/
+install -d %{buildroot}%{_datadir}/backgrounds/duxova/wallpapers && install -m644 branding/wallpapers/*.jpg %{buildroot}%{_datadir}/backgrounds/duxova/wallpapers/
 install -Dm644 rendered/backgrounds/duxova.jpg %{buildroot}%{_datadir}/backgrounds/duxova/duxova.jpg
 install -Dm644 branding/logo/duxova-logo.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/duxova-logo.svg
 install -Dm644 branding/logo/duxova-logo-symbolic.svg %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/duxova-logo-symbolic.svg

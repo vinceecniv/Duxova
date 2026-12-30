@@ -9,7 +9,10 @@ import qs.Widgets
 SettingsRow {
     id: root
 
-    required property var words
+    required property var page
+    readonly property var words: page.words
+    property bool once: true    // false: it can run again, and `done` comes from outside
+    property bool button: true
     property bool done: false
     property string doneText: words.ready
     property var command: []
@@ -21,8 +24,9 @@ SettingsRow {
     property alias output: runner.output
     property string message: ""
     property bool problem: false
-    property bool watched: true  // false while the window is closed: then a notification tells how it went
     signal finished
+
+    onBusyChanged: page.jobs += busy ? 1 : -1
 
     subtitleColor: problem ? Theme.error : supportingContentColor
 
@@ -32,15 +36,17 @@ SettingsRow {
         runner.start(command, input);
     }
 
+    // The window is closed: then a notification tells how it went.
     function tell() {
-        if (!watched && message !== "")
+        if (!page.visible && message !== "")
             Quickshell.execDetached(["notify-send", "-a", "Duxova", "-i", "duxova-logo", title, message]);
     }
 
     Runner {
         id: runner
         onSucceeded: {
-            root.done = true;
+            if (root.once)
+                root.done = true;
             root.message = root.doneText;
             root.finished();
             root.tell();
@@ -69,7 +75,7 @@ SettingsRow {
     }
 
     DButton {
-        visible: !root.done || root.openCommand.length > 0
+        visible: root.button && (!root.done || root.openCommand.length > 0)
         enabled: root.ready && !runner.running
         busy: runner.running
         variant: "tonal"
@@ -78,7 +84,7 @@ SettingsRow {
     }
 
     DIcon {
-        visible: root.done && root.openCommand.length === 0
+        visible: root.button && root.done && root.openCommand.length === 0
         name: "check_circle"
         size: Theme.iconSize
         color: Theme.primary

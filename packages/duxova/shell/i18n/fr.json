@@ -66,5 +66,10 @@
  "look_night_text": "Couleurs plus chaudes entre 18 h et 6 h",
  "look_wallpaper": "Fond d'écran",
  "ready": "Terminé.",
- "welcome_comment": "Raccourcis, apparence et extras"
+ "welcome_comment": "Raccourcis, apparence et extras",
+ "channels_title": "Stable ou git",
+ "channels_about": "Essayer ce qui arrive",
+ "channels_text": "Git a les nouveautés en premier, directement du développement, avec plus de bugs. Vous pouvez toujours revenir en arrière.",
+ "make_default": "Par défaut",
+ "wm_note": "Prêt. Déconnectez-vous et choisissez-le sur l'écran de connexion."
 }

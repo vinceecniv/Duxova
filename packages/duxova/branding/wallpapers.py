@@ -89,6 +89,8 @@ DESIGNS = {
 print(json.dumps({
     # Without this Dux Shell pins five tools of its own.
     "dockPins": {"dock": ["dev.duxlabs.files", "org.mozilla.firefox"]},
+    # The same designs as pictures (made from this in a VM), for the places in Dux Shell that only show files.
+    "wallpaperFolders": [{"path": "/usr/share/backgrounds/duxova/wallpapers", "recursive": False, "hidden": False, "appearance": ""}],
     "wallpaperPath": "", "isLightMode": False,
     "materialWallpapers": {"": {"shared": {"preset": "duxova", "seed": "#d0bcff"}}},
     "materialWallpaperProfiles": {key: {"name": name, "pattern": pattern, "strength": strength, "layers": layers}

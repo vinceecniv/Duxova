@@ -71,6 +71,9 @@ for f in sorted((here / "i18n/calamares").glob("*.json")):
 # The welcome and Snapshots windows
 windows = {f.stem: json.loads(f.read_text()) for f in sorted((here.parent / "shell/i18n").glob("*.json"))}
 english = windows["en"]
+for language, t in windows.items():  # the installer explains the window managers already
+    source = {"en": en, **texts}[language]
+    t |= {"wms_title": source["about_wm"], "needs_3d": source["needs_3d"], **{f"wm_{wm}": source[f"{wm}_about"] for wm in NAMES}}
 for language, t in windows.items():
     if t.keys() != english.keys(): sys.exit(f"{language}: windows differ from en in {sorted(t.keys() ^ english.keys())}")
     for key, value in t.items():

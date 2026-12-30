@@ -66,5 +66,10 @@
  "look_night_text": "18:00 から 6:00 まで暖かい色にします",
  "look_wallpaper": "壁紙",
  "ready": "完了しました。",
- "welcome_comment": "ショートカット、外観、追加機能"
+ "welcome_comment": "ショートカット、外観、追加機能",
+ "channels_title": "安定版または git",
+ "channels_about": "開発中の機能を試す",
+ "channels_text": "git には開発中の最新機能が最初に入りますが、不具合も多くなります。いつでも戻せます。",
+ "make_default": "既定にする",
+ "wm_note": "完了しました。ログアウトして、ログイン画面で選んでください。"
 }

@@ -66,5 +66,10 @@
  "look_night_text": "Colores más cálidos entre las 18:00 y las 6:00",
  "look_wallpaper": "Fondo",
  "ready": "Listo.",
- "welcome_comment": "Atajos, apariencia y extras"
+ "welcome_comment": "Atajos, apariencia y extras",
+ "channels_title": "Estable o git",
+ "channels_about": "Prueba lo que viene",
+ "channels_text": "Git trae lo más nuevo primero, directo del desarrollo, con más errores. Siempre puedes volver atrás.",
+ "make_default": "Predeterminar",
+ "wm_note": "Listo. Cierra la sesión y elígelo en la pantalla de inicio de sesión."
 }

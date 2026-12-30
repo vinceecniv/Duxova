@@ -66,5 +66,10 @@
  "look_night_text": "18:00 至 6:00 使用更暖的颜色",
  "look_wallpaper": "壁纸",
  "ready": "已完成。",
- "welcome_comment": "快捷键、外观和附加功能"
+ "welcome_comment": "快捷键、外观和附加功能",
+ "channels_title": "稳定版或 git",
+ "channels_about": "抢先体验新功能",
+ "channels_text": "git 直接来自开发，最先获得新功能，但错误也更多。随时可以切换回来。",
+ "make_default": "设为默认",
+ "wm_note": "已完成。请注销后在登录界面选择它。"
 }

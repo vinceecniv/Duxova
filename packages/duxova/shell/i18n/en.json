@@ -66,5 +66,10 @@
  "look_night_text": "Warmer colors between 18:00 and 6:00",
  "look_wallpaper": "Background",
  "ready": "Ready.",
- "welcome_comment": "Shortcuts, appearance and extras"
+ "welcome_comment": "Shortcuts, appearance and extras",
+ "channels_title": "Stable or git",
+ "channels_about": "Try what is coming",
+ "channels_text": "Git has the newest things first, straight from development, and more bugs. You can always go back.",
+ "make_default": "Make default",
+ "wm_note": "Ready. Choose it on the login screen after logging out."
 }

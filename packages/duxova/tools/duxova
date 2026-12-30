@@ -394,6 +394,11 @@ def cmd_info(_args):
     root = subprocess.run(["lsblk", "-nso", "TYPE", subprocess.run(["findmnt", "-nvo", "SOURCE", "/"], capture_output=True, text=True, check=False)
                            .stdout.split("[")[0].strip()], capture_output=True, text=True, check=False).stdout
     print(json.dumps({
+        "channels": {key: {"title": spec["title"].split(" (")[0], "channel": current_channel(key),
+                           "git": "git" not in spec.get("needs_v3", ()) or cpu_v3()}
+                     for key, spec in COMPONENTS.items() if key not in WMS or installed(WMS[key][1])},
+        "wms": {key: {"title": title, "installed": installed(package), "default": key == default_wm()}
+                for key, (title, package, *_) in WMS.items()},
         "nvidia": has_nvidia(), "nvidia_done": installed("akmod-nvidia"),
         "gaming_done": installed("steam"),
         "gaming": installed("steam") or repo_enabled("rpmfusion-nonfree"),
@@ -491,7 +496,8 @@ def main():
     snapshot.add_argument("rest", nargs=argparse.REMAINDER)
     snapshot.set_defaults(run=lambda a: os.execvp("duxova-snapshot", ["duxova-snapshot", *(a.rest or ["list"])]))
     args = parser.parse_args()
-    changes = args.command in ("nvidia", "ms-fonts", "gaming", "input") or args.command == "tpm" and args.action != "status"
+    changes = args.command in ("nvidia", "ms-fonts", "gaming", "input") or getattr(args, "action", "status") not in ("status", "list") \
+        or getattr(args, "channel", None)
     if changes and os.geteuid() == 0 and "DUXOVA_INHIBIT" not in os.environ and shutil.which("systemd-inhibit"):
         # Keep the computer on until it is done.
         os.environ["DUXOVA_INHIBIT"] = "1"

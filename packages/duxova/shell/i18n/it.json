@@ -66,5 +66,10 @@
  "look_night_text": "Colori più caldi tra le 18:00 e le 6:00",
  "look_wallpaper": "Sfondo",
  "ready": "Fatto.",
- "welcome_comment": "Scorciatoie, aspetto ed extra"
+ "welcome_comment": "Scorciatoie, aspetto ed extra",
+ "channels_title": "Stabile o git",
+ "channels_about": "Prova le novità in arrivo",
+ "channels_text": "Git ha per primo le novità, direttamente dallo sviluppo, con più errori. Puoi sempre tornare indietro.",
+ "make_default": "Rendi predefinito",
+ "wm_note": "Pronto. Esci e sceglilo nella schermata di accesso."
 }

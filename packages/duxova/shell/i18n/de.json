@@ -66,5 +66,10 @@
  "look_night_text": "Wärmere Farben zwischen 18:00 und 6:00 Uhr",
  "look_wallpaper": "Hintergrund",
  "ready": "Fertig.",
- "welcome_comment": "Tastenkürzel, Aussehen und Extras"
+ "welcome_comment": "Tastenkürzel, Aussehen und Extras",
+ "channels_title": "Stabil oder Git",
+ "channels_about": "Ausprobieren, was kommt",
+ "channels_text": "Git hat das Neueste zuerst, direkt aus der Entwicklung, mit mehr Fehlern. Du kannst jederzeit zurück.",
+ "make_default": "Als Standard",
+ "wm_note": "Fertig. Melde dich ab und wähle ihn auf dem Anmeldebildschirm."
 }

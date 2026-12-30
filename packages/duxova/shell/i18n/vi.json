@@ -66,5 +66,10 @@
  "look_night_text": "Màu ấm hơn từ 18:00 đến 6:00",
  "look_wallpaper": "Hình nền",
  "ready": "Đã xong.",
- "welcome_comment": "Phím tắt, giao diện và tiện ích bổ sung"
+ "welcome_comment": "Phím tắt, giao diện và tiện ích bổ sung",
+ "channels_title": "Ổn định hoặc git",
+ "channels_about": "Thử những gì sắp có",
+ "channels_text": "Git có những thứ mới nhất trước tiên, thẳng từ quá trình phát triển, và nhiều lỗi hơn. Bạn luôn có thể quay lại.",
+ "make_default": "Đặt làm mặc định",
+ "wm_note": "Đã xong. Hãy đăng xuất và chọn nó ở màn hình đăng nhập."
 }

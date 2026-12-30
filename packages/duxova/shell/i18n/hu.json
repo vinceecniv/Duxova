@@ -66,5 +66,10 @@
  "look_night_text": "Melegebb színek 18:00 és 6:00 között",
  "look_wallpaper": "Háttérkép",
  "ready": "Kész.",
- "welcome_comment": "Gyorsbillentyűk, megjelenés és extrák"
+ "welcome_comment": "Gyorsbillentyűk, megjelenés és extrák",
+ "channels_title": "Stabil vagy git",
+ "channels_about": "Próbáld ki, ami jön",
+ "channels_text": "A gitben jelennek meg először az újdonságok, egyenesen a fejlesztésből, több hibával. Bármikor visszatérhetsz.",
+ "make_default": "Legyen alapértelmezett",
+ "wm_note": "Kész. Jelentkezz ki, és válaszd a bejelentkező képernyőn."
 }

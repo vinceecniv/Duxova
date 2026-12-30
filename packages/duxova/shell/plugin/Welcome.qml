@@ -19,10 +19,12 @@ Page {
     signal snapshotsRequested
 
     title: words.welcome_title
-    steps: 4
-    busy: nvidia.busy || backup.busy || fonts.busy || tpm.busy || gaming.busy || typing.busy
+    steps: 5
+    property int jobs: 0
+    busy: jobs > 0
 
     Process {
+        id: reader
         running: true
         command: ["duxova", "info"]
         stdout: StdioCollector {
@@ -239,10 +241,8 @@ Page {
             visible: root.known
 
             Extra {
-                id: nvidia
-                watched: root.visible
+                page: root
                 visible: root.info.nvidia === true
-                words: root.words
                 iconName: "memory"
                 title: root.words.nvidia_title
                 subtitle: root.words.nvidia_text
@@ -257,9 +257,7 @@ Page {
             }
 
             Extra {
-                id: backup
-                watched: root.visible
-                words: root.words
+                page: root
                 iconName: "backup"
                 title: root.words.backup_title
                 subtitle: root.words.backup_text
@@ -269,9 +267,7 @@ Page {
             }
 
             Extra {
-                id: fonts
-                watched: root.visible
-                words: root.words
+                page: root
                 iconName: "match_case"
                 title: root.words.fonts_title
                 subtitle: root.words.fonts_text
@@ -288,10 +284,9 @@ Page {
             }
 
             Extra {
-                watched: root.visible
+                page: root
                 id: tpm
                 visible: root.info.encrypted === true && root.info.tpm === true
-                words: root.words
                 iconName: "lock_open"
                 title: root.words.tpm_title
                 subtitle: root.info.secure_boot === false && !done ? root.words.tpm_secure_boot : root.words.tpm_text
@@ -317,10 +312,8 @@ Page {
             }
 
             Extra {
-                id: gaming
-                watched: root.visible
+                page: root
                 visible: root.info.gaming === true
-                words: root.words
                 iconName: "sports_esports"
                 title: root.words.gaming_title
                 subtitle: root.words.gaming_text
@@ -330,9 +323,7 @@ Page {
             }
 
             Extra {
-                id: typing
-                watched: root.visible
-                words: root.words
+                page: root
                 iconName: "language"
                 title: root.words.input_title
                 subtitle: root.words.input_text
@@ -363,6 +354,78 @@ Page {
 
     Column {
         visible: root.step === 3
+        width: parent.width
+        spacing: root.spacing
+
+        SettingsCard {
+            title: root.words.channels_title
+            visible: root.known
+
+            SettingsRow {
+                iconName: "science"
+                title: root.words.channels_about
+                subtitle: root.words.channels_text
+            }
+
+            Repeater {
+                model: ["shell", "apps", "niri", "hyprland", "umbriel"]
+
+                Extra {
+                    id: component
+                    required property string modelData
+                    readonly property var channel: root.info.channels?.[modelData]
+                    page: root
+                    visible: channel !== undefined
+                    once: false
+                    button: false
+                    title: channel?.title ?? ""
+                    doneText: root.words.relogin_note
+                    onFinished: reader.running = true
+
+                    DButtonGroup {
+                        enabled: root.jobs === 0
+                        opacity: enabled || component.busy ? 1 : 0.5
+                        model: component.channel?.git ? [I18n.tr("Stable"), "Git"] : [I18n.tr("Stable")]
+                        currentIndex: component.channel?.channel === "git" ? 1 : 0
+                        onSelectionChanged: (index, selected) => {
+                            const wanted = index === 1 ? "git" : "stable";
+                            if (!selected || wanted === component.channel.channel)
+                                return;
+                            component.command = ["pkexec", "/usr/bin/duxova", "--yes", "channel", component.modelData, wanted];
+                            component.run();
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingsCard {
+            title: root.words.wms_title
+            visible: root.known
+
+            Repeater {
+                model: ["niri", "hyprland", "mango", "sway", "labwc", "scroll", "miracle", "umbriel"]
+
+                Extra {
+                    required property string modelData
+                    readonly property var wm: root.info.wms?.[modelData] ?? ({})
+                    page: root
+                    once: false
+                    title: wm.title ?? ""
+                    subtitle: root.words["wm_" + modelData] + (["niri", "miracle"].includes(modelData) ? " " + root.words.needs_3d : "")
+                    done: wm.default === true
+                    ready: root.jobs === 0
+                    buttonText: wm.installed ? root.words.make_default : root.words.install
+                    command: ["pkexec", "/usr/bin/duxova", "--yes", "wm", wm.installed ? "default" : "add", modelData]
+                    doneText: root.words.wm_note
+                    onFinished: reader.running = true
+                }
+            }
+        }
+    }
+
+    Column {
+        visible: root.step === 4
         width: parent.width
         spacing: root.spacing
 

@@ -124,6 +124,7 @@
     "theme": "Bibata-Modern-Classic",
     "size": 24
   },
+  "launcherStyle": "spotlight",
   "launcherPluginVisibility": {
     "calculator": {
       "allowWithoutTrigger": false

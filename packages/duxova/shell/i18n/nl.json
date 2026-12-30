@@ -66,5 +66,10 @@
  "look_night_text": "Warmere kleuren tussen 18:00 en 6:00",
  "look_wallpaper": "Achtergrond",
  "ready": "Klaar.",
- "welcome_comment": "Sneltoetsen, uiterlijk en extra's"
+ "welcome_comment": "Sneltoetsen, uiterlijk en extra's",
+ "channels_title": "Stabiel of git",
+ "channels_about": "Probeer wat eraan komt",
+ "channels_text": "Git heeft het nieuwste als eerste, rechtstreeks uit de ontwikkeling, met meer fouten. Je kunt altijd terug.",
+ "make_default": "Standaard maken",
+ "wm_note": "Klaar. Log uit en kies hem op het inlogscherm."
 }
