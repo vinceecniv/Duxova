@@ -46,8 +46,9 @@ Requires:       xdg-desktop-portal-gtk xdg-user-dirs oo7-daemon oo7-portal pam_o
 Requires:       qt6-qtmultimedia i2c-tools fprintd-pam cups-pk-helper acl accountsservice
 # The Software Depot reads Flatpak through its typelib.
 Requires:       flatpak flatpak-libs python3-gobject-base
+Requires:       mpv-material-osc qalculate
 %description desktop
-%{summary}. Includes the Software Depot and Emoji Picker plugins.
+%{summary}. Includes the Software Depot, Emoji Picker and Calculator plugins.
 
 %package tools
 Summary:        The duxova command and the package repositories of Duxova
@@ -189,6 +190,14 @@ install -Dm644 plugins/dankSoftwareDepot/assets/icons/dux-software-depot-symboli
 for skel in %{buildroot}%{_sysconfdir}/skel $share/skel; do
   install -d "$skel/.local/share/applications"; ln -s "%{_datadir}/duxova/$entry" "$skel/.local/share/applications/$entry"
 done
+install -d $share/matugen && install -m644 desktop/matugen/* $share/matugen/
+install -d $share/qss && install -m644 desktop/qss/* $share/qss/
+install -m755 desktop/btrfs-assistant $libexec/btrfs-assistant
+# /usr/local goes before the entry of the package itself.
+install -Dm644 desktop/btrfs-assistant.desktop %{buildroot}%{_prefix}/local/share/applications/btrfs-assistant.desktop
+install -Dm644 branding/logo/duxova-snapshots.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg
+install -m755 desktop/ms-fonts-offer $libexec/ms-fonts-offer
+install -Dm644 desktop/duxova-ms-fonts-offer.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/duxova-ms-fonts-offer.desktop
 install -Dm644 desktop/greeter-niri.kdl %{buildroot}%{_datadir}/greetd/niri_overrides.kdl
 
 # --- tools
@@ -297,6 +306,13 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 %{_datadir}/icons/hicolor/scalable/apps/dux-software-depot.svg
 %{_datadir}/icons/hicolor/symbolic/apps/dux-software-depot-symbolic.svg
 %{_datadir}/greetd
+%{_datadir}/duxova/matugen
+%{_datadir}/duxova/qss
+%{_libexecdir}/duxova/btrfs-assistant
+%{_prefix}/local/share/applications/btrfs-assistant.desktop
+%{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg
+%{_libexecdir}/duxova/ms-fonts-offer
+%{_sysconfdir}/xdg/autostart/duxova-ms-fonts-offer.desktop
 
 %files tools
 %{_bindir}/duxova

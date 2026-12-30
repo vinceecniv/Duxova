@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Btrfs Assistant
+Comment=Snapshots, rollback and maintenance of the disk
+Comment[nl]=Snapshots, terugzetten en onderhoud van de schijf
+Exec=/usr/libexec/duxova/btrfs-assistant
+Icon=duxova-snapshots
+Terminal=false
+Categories=System;
+Keywords=snapshot;snapper;restore;rollback;btrfs;

@@ -1,0 +1,10 @@
+[config]
+
+# Dux Shell runs these templates too when the theme changes.
+[templates.duxova-mpv]
+input_path = "/usr/share/duxova/matugen/mpv.conf"
+output_path = "~/.config/mpv/dux-colors.conf"
+
+[templates.duxova-btrfs-assistant]
+input_path = "/usr/share/duxova/matugen/btrfs-assistant.qss"
+output_path = "~/.cache/duxova/btrfs-assistant.qss"

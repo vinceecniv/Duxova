@@ -105,3 +105,15 @@ Fedora's weekly `fstrim.timer`; crypttab gets `discard`, or it would do nothing 
 Snapshots of `/`: before and after every dnf transaction (the last 20), hourly (5), daily (7), weekly (2).
 No monthly ones: an old system snapshot holds on to much space and soon has no kernel left on `/boot`.
 `/home` is not in them; they are no backup.
+
+## Applications
+
+One app per job, and Dux Shell's own page where it has one. Printers: Dux settings, so no
+`system-config-printer`. PDF: Firefox (reads, fills in, signs, prints), so no Papers. Calculator: a
+launcher plugin (`= 12 cm to inch`) on `qalc`, so no GNOME Calculator. Images: Loupe stays, as Dux
+Files has a preview only. Video: mpv with `mpv-material-osc`; Dux Music needs mpv anyway and starts it
+without scripts.
+
+Colors reach mpv and Btrfs Assistant through matugen templates in `~/.config/matugen/config.toml`,
+which Dux Shell runs on each theme change. Btrfs Assistant runs as root and gets the result as a Qt
+`-stylesheet`. Microsoft's fonts are offered once after installation; their license needs a yes.

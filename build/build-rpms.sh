@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build one or all packages in containers and collect them in out/repo.
-# Usage: build/build-rpms.sh [duxova|dux-fonts|scroll|dux-music|calamares ...]
+# Usage: build/build-rpms.sh [duxova|dux-fonts|scroll|dux-music|mpv-material-osc|calamares ...]
 set -euo pipefail
 cd "$(dirname "$0")/.."; root=$PWD
-names=("$@"); [ $# -gt 0 ] || { "$0" dux-fonts > /dev/null; names=(duxova scroll dux-music calamares); }
+names=("$@"); [ $# -gt 0 ] || { "$0" dux-fonts > /dev/null; names=(duxova scroll dux-music mpv-material-osc calamares); }
 mkdir -p out/repo out/sources
 # Fedora's Calamares plus our patches. Only the live image uses it.
 calamares() {

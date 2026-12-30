@@ -72,12 +72,9 @@ dracut-live
 firefox
 flatpak
 loupe
-papers
-celluloid
-gnome-calculator
+mpv
 gnome-disk-utility
 seahorse
-system-config-printer
 toolbox
 gvfs-smb
 gvfs-mtp

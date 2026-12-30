@@ -1,0 +1,6 @@
+#!/usr/bin/bash
+# Btrfs Assistant runs as root and knows nothing of the theme; give it our stylesheet.
+style=${XDG_CACHE_HOME:-$HOME/.cache}/duxova/btrfs-assistant.qss
+[ -s "$style" ] && [[ $style != *[[:space:]]* ]] || style=/usr/share/duxova/qss/btrfs-assistant.qss
+exec pkexec /usr/bin/btrfs-assistant --xdg-desktop="${XDG_CURRENT_DESKTOP-}" --platform=wayland \
+  --display="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" --style-override=Fusion -stylesheet "$style"

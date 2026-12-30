@@ -1,0 +1,61 @@
+/* Btrfs Assistant in the colors of Dux Shell. Written again when the theme changes. */
+* { font-family: "Google Sans Flex"; font-size: 14px; color: {{colors.on_surface.default.hex}}; }
+QWidget { background-color: {{colors.surface.default.hex}}; }
+QLabel, QCheckBox, QRadioButton { background: transparent; }
+QToolTip { background-color: {{colors.inverse_surface.default.hex}}; color: {{colors.inverse_on_surface.default.hex}}; border: none; padding: 6px 8px; }
+
+QTabWidget::pane { border: none; border-top: 1px solid {{colors.outline_variant.default.hex}}; }
+QTabWidget::tab-bar { left: 8px; }
+QTabBar { background: transparent; qproperty-drawBase: 0; }
+QTabBar::tab { background: transparent; color: {{colors.on_surface_variant.default.hex}}; padding: 10px 16px; margin: 6px 2px; border-radius: 18px; min-height: 16px; }
+QTabBar::tab:hover { background-color: {{colors.surface_container_high.default.hex}}; }
+QTabBar::tab:selected { background-color: {{colors.secondary_container.default.hex}}; color: {{colors.on_secondary_container.default.hex}}; }
+
+QGroupBox { background-color: {{colors.surface_container.default.hex}}; border: none; border-radius: 16px; margin-top: 30px; padding: 12px; }
+QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 4px; top: 6px; background: transparent; color: {{colors.primary.default.hex}}; }
+QGroupBox .QWidget { background-color: transparent; }
+QFrame { border: none; }
+
+QPushButton, QToolButton { background-color: {{colors.secondary_container.default.hex}}; color: {{colors.on_secondary_container.default.hex}}; border: none; border-radius: 17px; min-height: 18px; padding: 8px 20px; font-weight: 600; }
+QToolButton { padding: 8px 14px; }
+QPushButton:hover, QToolButton:hover { background-color: {{colors.primary_container.default.hex}}; color: {{colors.on_primary_container.default.hex}}; }
+QPushButton:pressed, QToolButton:pressed { background-color: {{colors.primary.default.hex}}; color: {{colors.on_primary.default.hex}}; }
+QPushButton:focus, QToolButton:focus { border: 2px solid {{colors.primary.default.hex}}; padding: 6px 18px; }
+QToolButton:focus { padding: 6px 12px; }
+QPushButton:disabled, QToolButton:disabled { background-color: {{colors.surface_container_high.default.hex}}; color: {{colors.outline.default.hex}}; }
+
+QLineEdit, QComboBox, QSpinBox { background-color: {{colors.surface_container_high.default.hex}}; border: 1px solid {{colors.outline_variant.default.hex}}; border-radius: 10px; min-height: 20px; padding: 6px 12px; selection-background-color: {{colors.primary_container.default.hex}}; }
+QLineEdit:hover, QComboBox:hover, QSpinBox:hover { border-color: {{colors.outline.default.hex}}; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border: 2px solid {{colors.primary.default.hex}}; padding: 5px 11px; }
+QComboBox { padding-right: 32px; }
+QComboBox::drop-down { border: none; width: 32px; }
+QComboBox::down-arrow { image: url("/usr/share/duxova/qss/arrow.svg"); width: 18px; height: 18px; }
+QComboBox QAbstractItemView, QComboBoxPrivateContainer { background-color: {{colors.surface_container_high.default.hex}}; border: 1px solid {{colors.outline_variant.default.hex}}; }
+QSpinBox { min-width: 44px; padding-right: 26px; }
+QSpinBox::up-button, QSpinBox::down-button { subcontrol-origin: border; width: 24px; border: none; background: transparent; }
+QSpinBox::up-button { subcontrol-position: top right; }
+QSpinBox::down-button { subcontrol-position: bottom right; }
+QSpinBox::up-arrow { image: url("/usr/share/duxova/qss/arrow-up.svg"); width: 14px; height: 14px; }
+QSpinBox::down-arrow { image: url("/usr/share/duxova/qss/arrow.svg"); width: 14px; height: 14px; }
+
+QListView, QTreeView, QTableView, QTextEdit, QPlainTextEdit { background-color: {{colors.surface_container.default.hex}}; alternate-background-color: {{colors.surface_container_low.default.hex}}; border: none; border-radius: 12px; padding: 6px; outline: 0; gridline-color: transparent; }
+QGroupBox QListView { background-color: {{colors.surface_container_high.default.hex}}; }
+QListView::item { padding: 5px 10px; border-radius: 8px; }
+QTableView::item, QTreeView::item { padding: 4px 8px; }
+QListView::item:hover { background-color: {{colors.surface_container_highest.default.hex}}; }
+QAbstractItemView::item:selected { background-color: {{colors.primary_container.default.hex}}; color: {{colors.on_primary_container.default.hex}}; }
+QHeaderView { background-color: transparent; }
+QHeaderView::section { background-color: {{colors.surface_container.default.hex}}; color: {{colors.on_surface_variant.default.hex}}; border: none; padding: 8px; }
+QTableCornerButton::section { background-color: {{colors.surface_container.default.hex}}; border: none; }
+
+QCheckBox { spacing: 10px; min-height: 26px; }
+QCheckBox::indicator { width: 16px; height: 16px; border: 2px solid {{colors.on_surface_variant.default.hex}}; border-radius: 4px; }
+QCheckBox::indicator:checked { background-color: {{colors.primary.default.hex}}; border-color: {{colors.primary.default.hex}}; image: url("/usr/share/duxova/qss/check.svg"); }
+
+QProgressBar { background-color: {{colors.secondary_container.default.hex}}; border: none; border-radius: 8px; min-height: 16px; max-height: 16px; text-align: center; font-size: 11px; }
+QProgressBar::chunk { background-color: {{colors.primary_container.default.hex}}; border-radius: 8px; }
+QScrollBar:vertical { background: transparent; width: 8px; }
+QScrollBar:horizontal { background: transparent; height: 8px; }
+QScrollBar::handle { background: {{colors.outline_variant.default.hex}}; border-radius: 4px; min-height: 32px; min-width: 32px; }
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { background: transparent; width: 0; height: 0; }
+QDialogButtonBox, QMessageBox { dialogbuttonbox-buttons-have-icons: 0; }
