@@ -64,5 +64,7 @@
  "look_auto_text": "6:00-kor és 18:00-kor vált",
  "look_night": "Éjszakai fény",
  "look_night_text": "Melegebb színek 18:00 és 6:00 között",
- "look_wallpaper": "Háttérkép"
+ "look_wallpaper": "Háttérkép",
+ "ready": "Kész.",
+ "welcome_comment": "Gyorsbillentyűk, megjelenés és extrák"
 }

@@ -72,6 +72,8 @@ Requires:       calamares rsync efibootmgr grub2-tools-extra shim-x64 grub2-efi-
 %package live
 Summary:        The Duxova live session
 Requires:       duxova-installer duxova-wm-niri
+# dracut puts checkisomd5 in the initramfs, for the check in the boot menu.
+Requires:       isomd5sum
 %description live
 %{summary}. Only on the live image.
 
@@ -189,7 +191,7 @@ install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins
 cp -r plugins/* %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/
 install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/duxova
 install -m644 shell/plugin/* translated/Words.js %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/duxova/
-install -d %{buildroot}%{_datadir}/applications && install -m644 translated/duxova-*.desktop %{buildroot}%{_datadir}/applications/
+install -d %{buildroot}%{_datadir}/applications && install -m644 translated/{duxova-*,zz-duxova-*}.desktop %{buildroot}%{_datadir}/applications/
 # The Software Depot in the launcher, as its own "Add" button does it. It looks in the home directory
 # only; a link there stays current with this package and can still be removed in its settings.
 depot=%{_sysconfdir}/xdg/quickshell/dms-plugins/dankSoftwareDepot entry=io.github.vinceecniv.DuxSoftwareDepot.desktop
@@ -265,6 +267,17 @@ if [ -f "$ini" ]; then
   sed -i '/^# Duxova/,$d' "$ini" && cat %{_datadir}/duxova/firefox-bookmarks.ini >> "$ini" || :
 fi
 
+# Fedora's start script links the language pack in the home folder, where Firefox 162 ignores it. From here Firefox
+# installs the one of the system's language itself.
+%transfiletriggerin desktop -- %{_prefix}/lib64/firefox/langpacks
+cd %{_prefix}/lib64/firefox || exit 0
+for pack in langpacks/langpack-*@firefox.mozilla.org.xpi; do
+  [ -f "$pack" ] || continue
+  language=${pack#*langpack-}; language=${language%%%%@*}
+  install -d -m 755 distribution distribution/extensions "distribution/extensions/locale-$language" &&
+    ln -sf "../../../$pack" "distribution/extensions/locale-$language/" || :
+done
+
 %files release
 %{_prefix}/lib/os-release
 %{_prefix}/lib/fedora-release
@@ -331,7 +344,7 @@ fi
 %{_libexecdir}/duxova/btrfs-assistant
 %{_prefix}/local/share/applications/btrfs-assistant.desktop
 %{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg
-%{_datadir}/applications/duxova-*.desktop
+%{_datadir}/applications/{duxova-*,zz-duxova-*}.desktop
 %{_datadir}/polkit-1/actions/org.duxova.policy
 
 %files tools

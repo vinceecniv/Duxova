@@ -64,5 +64,7 @@
  "look_auto_text": "Zmienia się o 6:00 i 18:00",
  "look_night": "Nocne światło",
  "look_night_text": "Cieplejsze kolory między 18:00 a 6:00",
- "look_wallpaper": "Tapeta"
+ "look_wallpaper": "Tapeta",
+ "ready": "Gotowe.",
+ "welcome_comment": "Skróty, wygląd i dodatki"
 }

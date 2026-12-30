@@ -9,6 +9,7 @@ DFloatingWindow {
 
     default property alias content: column.data
     property alias spacing: column.spacing
+    property bool busy: false
     property int steps: 1
     property int step: 0
     property int preferredWidth: 720
@@ -18,6 +19,7 @@ DFloatingWindow {
     implicitHeight: heightWithin(preferredHeight, 80)
     minimumSize: Qt.size(Math.min(520, implicitWidth), Math.min(420, implicitHeight))
     visible: false
+    onClosed: visible = false
     onStepChanged: flickable.contentY = 0
 
     FocusScope {

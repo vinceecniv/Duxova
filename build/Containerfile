@@ -13,3 +13,5 @@ RUN dnf -y --setopt=install_weak_deps=False install \
 # Container images leave out translations and manual pages, and what is installed from here would too.
 RUN rm -f /etc/rpm/macros.image-language-conf && sed -i '/^tsflags=/d' /etc/dnf/dnf.conf \
  && [ "$(rpm -E %_install_langs)" = all ]
+# Puts a checksum in the ISO, for the check in the boot menu.
+RUN dnf -y install isomd5sum && dnf clean all

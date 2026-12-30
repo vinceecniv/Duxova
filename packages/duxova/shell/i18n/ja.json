@@ -64,5 +64,7 @@
  "look_auto_text": "6:00 と 18:00 に切り替わります",
  "look_night": "夜間モード",
  "look_night_text": "18:00 から 6:00 まで暖かい色にします",
- "look_wallpaper": "壁紙"
+ "look_wallpaper": "壁紙",
+ "ready": "完了しました。",
+ "welcome_comment": "ショートカット、外観、追加機能"
 }

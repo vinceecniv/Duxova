@@ -64,5 +64,7 @@
  "look_auto_text": "在 6:00 和 18:00 切换",
  "look_night": "夜灯",
  "look_night_text": "18:00 至 6:00 使用更暖的颜色",
- "look_wallpaper": "壁纸"
+ "look_wallpaper": "壁纸",
+ "ready": "已完成。",
+ "welcome_comment": "快捷键、外观和附加功能"
 }

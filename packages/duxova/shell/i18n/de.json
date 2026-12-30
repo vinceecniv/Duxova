@@ -64,5 +64,7 @@
  "look_auto_text": "Wechselt um 6:00 und 18:00 Uhr",
  "look_night": "Nachtlicht",
  "look_night_text": "Wärmere Farben zwischen 18:00 und 6:00 Uhr",
- "look_wallpaper": "Hintergrund"
+ "look_wallpaper": "Hintergrund",
+ "ready": "Fertig.",
+ "welcome_comment": "Tastenkürzel, Aussehen und Extras"
 }

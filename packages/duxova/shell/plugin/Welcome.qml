@@ -20,6 +20,7 @@ Page {
 
     title: words.welcome_title
     steps: 4
+    busy: nvidia.busy || backup.busy || fonts.busy || tpm.busy || gaming.busy || typing.busy
 
     Process {
         running: true
@@ -238,6 +239,8 @@ Page {
             visible: root.known
 
             Extra {
+                id: nvidia
+                watched: root.visible
                 visible: root.info.nvidia === true
                 words: root.words
                 iconName: "memory"
@@ -254,6 +257,8 @@ Page {
             }
 
             Extra {
+                id: backup
+                watched: root.visible
                 words: root.words
                 iconName: "backup"
                 title: root.words.backup_title
@@ -264,6 +269,8 @@ Page {
             }
 
             Extra {
+                id: fonts
+                watched: root.visible
                 words: root.words
                 iconName: "match_case"
                 title: root.words.fonts_title
@@ -281,6 +288,7 @@ Page {
             }
 
             Extra {
+                watched: root.visible
                 id: tpm
                 visible: root.info.encrypted === true && root.info.tpm === true
                 words: root.words
@@ -309,6 +317,8 @@ Page {
             }
 
             Extra {
+                id: gaming
+                watched: root.visible
                 visible: root.info.gaming === true
                 words: root.words
                 iconName: "sports_esports"
@@ -320,6 +330,8 @@ Page {
             }
 
             Extra {
+                id: typing
+                watched: root.visible
                 words: root.words
                 iconName: "language"
                 title: root.words.input_title

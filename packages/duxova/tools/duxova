@@ -491,6 +491,12 @@ def main():
     snapshot.add_argument("rest", nargs=argparse.REMAINDER)
     snapshot.set_defaults(run=lambda a: os.execvp("duxova-snapshot", ["duxova-snapshot", *(a.rest or ["list"])]))
     args = parser.parse_args()
+    changes = args.command in ("nvidia", "ms-fonts", "gaming", "input") or args.command == "tpm" and args.action != "status"
+    if changes and os.geteuid() == 0 and "DUXOVA_INHIBIT" not in os.environ and shutil.which("systemd-inhibit"):
+        # Keep the computer on until it is done.
+        os.environ["DUXOVA_INHIBIT"] = "1"
+        os.execvp("systemd-inhibit", ["systemd-inhibit", "--what=shutdown:sleep", "--who=Duxova", "--why=Installing",
+                                      sys.executable, *sys.argv])
     getattr(args, "run", cmd_status)(args)
 
 

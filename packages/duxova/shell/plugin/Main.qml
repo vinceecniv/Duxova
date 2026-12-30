@@ -18,12 +18,12 @@ PluginComponent {
         target: "duxova"
 
         function welcome(): string {
-            root.open(welcome);
+            root.open(welcomeLoader);
             return "OK";
         }
 
         function snapshots(): string {
-            root.open(snapshots);
+            root.open(snapshotsLoader);
             return "OK";
         }
     }
@@ -40,21 +40,31 @@ PluginComponent {
     Timer {
         id: firstTime
         interval: 2500
-        onTriggered: root.open(welcome)
+        onTriggered: root.open(welcomeLoader)
     }
 
+    // A closed window is only hidden while it still runs something: without it the command would lose its output
+    // and stop halfway.
+    function unload(loader) {
+        if (loader.item && !loader.item.visible && !loader.item.busy)
+            loader.active = false;
+    }
+
+    // Not called "welcome" and "snapshots": a property with that name in the window would win from the id.
     LazyLoader {
-        id: welcome
+        id: welcomeLoader
         Welcome {
-            onClosed: welcome.active = false
-            onSnapshotsRequested: root.open(snapshots)
+            onVisibleChanged: Qt.callLater(root.unload, welcomeLoader)
+            onBusyChanged: Qt.callLater(root.unload, welcomeLoader)
+            onSnapshotsRequested: root.open(snapshotsLoader)
         }
     }
 
     LazyLoader {
-        id: snapshots
+        id: snapshotsLoader
         Snapshots {
-            onClosed: snapshots.active = false
+            onVisibleChanged: Qt.callLater(root.unload, snapshotsLoader)
+            onBusyChanged: Qt.callLater(root.unload, snapshotsLoader)
         }
     }
 }

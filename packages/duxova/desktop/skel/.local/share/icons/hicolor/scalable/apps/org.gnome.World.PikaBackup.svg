@@ -1,0 +1,7 @@
+<!-- In the style of the Dux app icons: a lavender body with a mid-tone rim. Pika Backup: its clock with the smile. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><linearGradient id="body" x1="10" y1="6" x2="54" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F5F0FF"/><stop offset="1" stop-color="#D0BCFF"/></linearGradient></defs>
+<circle cx="32" cy="26" r="21" fill="url(#body)" stroke="#9F7AEA" stroke-width="4"/>
+<path d="M32 14.5V27L40.5 32" fill="none" stroke="#6B4FBB" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 41C13 63 51 63 59 41" fill="none" stroke="#6B4FBB" stroke-width="6" stroke-linecap="round"/>
+</svg>

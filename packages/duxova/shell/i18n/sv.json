@@ -64,5 +64,7 @@
  "look_auto_text": "Växlar kl. 6.00 och 18.00",
  "look_night": "Nattljus",
  "look_night_text": "Varmare färger mellan kl. 18.00 och 6.00",
- "look_wallpaper": "Bakgrund"
+ "look_wallpaper": "Bakgrund",
+ "ready": "Klart.",
+ "welcome_comment": "Kortkommandon, utseende och tillägg"
 }

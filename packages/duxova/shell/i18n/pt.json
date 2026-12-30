@@ -64,5 +64,7 @@
  "look_auto_text": "Alterna às 6:00 e às 18:00",
  "look_night": "Luz noturna",
  "look_night_text": "Cores mais quentes entre 18:00 e 6:00",
- "look_wallpaper": "Papel de parede"
+ "look_wallpaper": "Papel de parede",
+ "ready": "Pronto.",
+ "welcome_comment": "Atalhos, aparência e extras"
 }

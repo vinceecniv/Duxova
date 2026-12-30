@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
@@ -10,7 +11,7 @@ SettingsRow {
 
     required property var words
     property bool done: false
-    property string doneText: ""
+    property string doneText: words.ready
     property var command: []
     property var openCommand: []
     property string buttonText: words.install
@@ -20,6 +21,7 @@ SettingsRow {
     property alias output: runner.output
     property string message: ""
     property bool problem: false
+    property bool watched: true  // false while the window is closed: then a notification tells how it went
     signal finished
 
     subtitleColor: problem ? Theme.error : supportingContentColor
@@ -30,16 +32,23 @@ SettingsRow {
         runner.start(command, input);
     }
 
+    function tell() {
+        if (!watched && message !== "")
+            Quickshell.execDetached(["notify-send", "-a", "Duxova", "-i", "duxova-logo", title, message]);
+    }
+
     Runner {
         id: runner
         onSucceeded: {
             root.done = true;
             root.message = root.doneText;
             root.finished();
+            root.tell();
         }
         onFailed: text => {
             root.problem = text !== "";
             root.message = text === "" ? "" : root.words.failed.arg(text.replace(/^duxova(-snapshot)?: /, ""));
+            root.tell();
         }
     }
 
@@ -48,7 +57,7 @@ SettingsRow {
     }
 
     supporting: Column {
-        width: parent?.width ?? 0
+        width: parent?.parent?.width ?? 0  // the slot itself is as wide as what is in it
         visible: root.message !== "" || runner.running
         StyledText {
             width: parent.width

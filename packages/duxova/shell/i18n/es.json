@@ -64,5 +64,7 @@
  "look_auto_text": "Cambia a las 6:00 y a las 18:00",
  "look_night": "Luz nocturna",
  "look_night_text": "Colores más cálidos entre las 18:00 y las 6:00",
- "look_wallpaper": "Fondo"
+ "look_wallpaper": "Fondo",
+ "ready": "Listo.",
+ "welcome_comment": "Atajos, apariencia y extras"
 }

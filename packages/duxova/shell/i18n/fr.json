@@ -64,5 +64,7 @@
  "look_auto_text": "Change à 6 h et à 18 h",
  "look_night": "Éclairage nocturne",
  "look_night_text": "Couleurs plus chaudes entre 18 h et 6 h",
- "look_wallpaper": "Fond d'écran"
+ "look_wallpaper": "Fond d'écran",
+ "ready": "Terminé.",
+ "welcome_comment": "Raccourcis, apparence et extras"
 }

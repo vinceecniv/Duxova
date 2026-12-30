@@ -30,7 +30,8 @@ Needs podman and about 40 GB of free space. No root, no Fedora host.
 ```sh
 podman build -t duxova-builder build/
 build/build-rpms.sh            # out/repo
-build/build-iso.sh             # out/Duxova-45-x86_64.iso
+build/build-iso.sh             # out/Duxova-45-<date>-x86_64.iso; the name without a date links to the newest
+TEST=1 build/build-iso.sh       # larger, but ready sooner
 CODECS=0 build/build-iso.sh    # without the RPM Fusion codecs
 ```
 

@@ -64,5 +64,7 @@
  "look_auto_text": "Chuyển lúc 6:00 và 18:00",
  "look_night": "Ánh sáng đêm",
  "look_night_text": "Màu ấm hơn từ 18:00 đến 6:00",
- "look_wallpaper": "Hình nền"
+ "look_wallpaper": "Hình nền",
+ "ready": "Đã xong.",
+ "welcome_comment": "Phím tắt, giao diện và tiện ích bổ sung"
 }

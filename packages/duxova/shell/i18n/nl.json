@@ -64,5 +64,7 @@
  "look_auto_text": "Wisselt om 6:00 en 18:00",
  "look_night": "Nachtlicht",
  "look_night_text": "Warmere kleuren tussen 18:00 en 6:00",
- "look_wallpaper": "Achtergrond"
+ "look_wallpaper": "Achtergrond",
+ "ready": "Klaar.",
+ "welcome_comment": "Sneltoetsen, uiterlijk en extra's"
 }

@@ -38,8 +38,18 @@ root_uuid=$(findmnt -no UUID /)
 sed -i -E '/[[:space:]]\/[[:space:]]+btrfs/ s/subvol=[^, ]+,?//' /etc/fstab
 luks=""
 if [ -s /etc/crypttab ]; then
-  while read -r _ device _; do
-    case $device in UUID=*) luks+=" rd.luks.uuid=${device#UUID=}";; esac
+  # The boot screen asks for the passphrase of "<partition label> (<name>)", and leaves the name out if it is
+  # the same as the label. So the disk gets a short name instead of luks-<uuid>.
+  root_name=$(findmnt -no SOURCE /); root_name=${root_name%%[*}; root_name=${root_name#/dev/mapper/}
+  if [[ $root_name == luks-* ]]; then
+    sed -i "s/^$root_name\([[:space:]]\)/duxova\1/" /etc/crypttab
+    sed -i "s|^/dev/mapper/$root_name\([[:space:]]\)|/dev/mapper/duxova\1|" /etc/fstab
+  fi
+  while read -r name device _; do
+    case $name:$device in
+      duxova:UUID=*) luks+=" rd.luks.name=${device#UUID=}=duxova";;
+      *:UUID=*) luks+=" rd.luks.uuid=${device#UUID=}";;
+    esac
   done < <(grep -v '^#' /etc/crypttab)
 fi
 # Let the weekly fstrim through to the SSD, as Fedora's own installer does.

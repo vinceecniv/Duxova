@@ -21,6 +21,7 @@ Page {
     property string problem: ""
 
     title: words.snapshots_title
+    busy: runner.running
 
     function describe(snapshot) {
         if (snapshot.type === "pre")

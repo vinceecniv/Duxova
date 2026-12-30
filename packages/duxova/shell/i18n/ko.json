@@ -64,5 +64,7 @@
  "look_auto_text": "6:00와 18:00에 전환됩니다",
  "look_night": "야간 조명",
  "look_night_text": "18:00부터 6:00까지 더 따뜻한 색상",
- "look_wallpaper": "배경화면"
+ "look_wallpaper": "배경화면",
+ "ready": "완료되었습니다.",
+ "welcome_comment": "단축키, 모양 및 추가 기능"
 }
