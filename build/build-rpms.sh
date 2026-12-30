@@ -10,7 +10,7 @@ calamares() {
   podman run --rm -v "$root/packages/calamares:/patches:ro" -v "$root/out/repo:/repo" duxova-builder bash -euc '
     mkdir /build; cd /build; dnf -qy download --srpm --enablerepo=fedora-source,updates-source calamares
     rpm2cpio calamares-*.src.rpm | cpio -idm --quiet; cp /patches/*.patch .
-    n=9000; for p in /patches/*.patch; do sed -i "0,/^Patch/s||Patch$((++n)): $(basename "$p")\\nPatch|" calamares.spec; done
+    n=9100; for p in $(ls -r /patches/*.patch); do sed -i "0,/^Patch/s||Patch$((--n)): $(basename "$p")\\nPatch|" calamares.spec; done  # each goes before the last one
     sed -i "s/^\(Release: *[0-9]*\)%/\1.1%/" calamares.spec; grep -E "^(Release|Patch)" calamares.spec
     dnf -qy builddep calamares.spec > /dev/null
     rpmbuild -bb --define "_sourcedir /build" --define "_rpmdir /tmp/rpms" --define "_smp_build_ncpus 6" calamares.spec
