@@ -1,0 +1,28 @@
+From c1e208c8613b440f78f88c8ab94b3fed6f1e7797 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 18:24:38 +0100
+Subject: [PATCH] Encryption row: as high as its fields
+
+---
+ src/modules/partition/gui/EncryptWidget.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/modules/partition/gui/EncryptWidget.cpp b/src/modules/partition/gui/EncryptWidget.cpp
+index 58c1f51..d04a08c 100644
+--- a/src/modules/partition/gui/EncryptWidget.cpp
++++ b/src/modules/partition/gui/EncryptWidget.cpp
+@@ -65,7 +65,10 @@ EncryptWidget::EncryptWidget( QWidget* parent )
+     connect( m_ui->m_passphraseLineEdit, &QLineEdit::textEdited, this, &EncryptWidget::onPassphraseEdited );
+     connect( m_ui->m_confirmLineEdit, &QLineEdit::textEdited, this, &EncryptWidget::onPassphraseEdited );
+ 
+-    setFixedHeight( m_ui->m_passphraseLineEdit->height() );  // Avoid jumping up and down
++    // Avoid jumping up and down, whatever height the stylesheet gives the fields
++    auto keepSpace = m_ui->m_passphraseLineEdit->sizePolicy();
++    keepSpace.setRetainSizeWhenHidden( true );
++    m_ui->m_passphraseLineEdit->setSizePolicy( keepSpace );
+     updateState();
+ 
+     CALAMARES_RETRANSLATE_SLOT( &EncryptWidget::retranslate );
+-- 
+2.56.1
+

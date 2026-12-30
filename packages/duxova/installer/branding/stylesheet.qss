@@ -59,9 +59,7 @@ QMessageBox QPushButton:default { background-color: #D0BCFF; color: #381E72; }
 /* Welcome page: what Duxova offers. */
 QLabel#introduction { font-size: 14px; color: #CAC4D0; padding: 0 24px; }
 
-/* The passphrase row next to "Encrypt system" is too low for our usual fields. */
-EncryptWidget QLineEdit { min-height: 18px; padding: 7px 14px; }
-EncryptWidget QLineEdit:focus { padding: 6px 13px; }
+/* Encryption row: a status icon of the size of the others. */
 EncryptWidget QLabel#m_iconLabel { max-width: 28px; max-height: 28px; }
 /* The frame around an open list is white by default. */
 QComboBoxPrivateContainer { background-color: #2B2930; border: 1px solid #49454F; }
