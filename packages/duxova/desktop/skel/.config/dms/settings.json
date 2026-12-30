@@ -10,7 +10,13 @@
       ],
       "showOnLastDisplay": true,
       "leftWidgets": [
-        "launcherButton",
+        {
+          "id": "launcherButton",
+          "enabled": true,
+          "launcherLogoMode": "os",
+          "launcherLogoColorOverride": "primary",
+          "launcherLogoBrightness": 0
+        },
         "workspaceSwitcher",
         "focusedWindow"
       ],
