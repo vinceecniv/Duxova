@@ -1,0 +1,5 @@
+// Read by dms-greeter when niri shows the login screen.
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+}

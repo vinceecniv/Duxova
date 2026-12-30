@@ -19,9 +19,11 @@ frames=$(mktemp -d); python3 "$here/logo.py" spinner "$frames"
 for f in "$frames"/*.svg; do rsvg-convert "$f" -o "$out/plymouth/$(basename "${f%.svg}").png"; done; rm -r "$frames"
 cp "$out/plymouth/throbber-0001.png" "$out/plymouth/animation-0001.png"
 svg() { rsvg-convert -o "$out/plymouth/$1.png"; }
-echo '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="48"><rect x="1" y="1" width="318" height="46" rx="23" fill="#211F26" stroke="#D0BCFF" stroke-width="2"/></svg>' | svg entry
-echo '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="#E6E0E9"/></svg>' | svg bullet
-echo '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="34"><path d="M7 15V10a7 7 0 0 1 14 0v5" fill="none" stroke="#D0BCFF" stroke-width="3"/><rect x="3" y="15" width="22" height="17" rx="5" fill="#D0BCFF"/></svg>' | svg lock
+# The passphrase field is one pill in two images that touch: Plymouth draws the lock left of the entry,
+# and the first bullet half a bullet from the entry's edge.
+echo '<svg xmlns="http://www.w3.org/2000/svg" width="326" height="48"><rect x="-47" y="1" width="372" height="46" rx="23" fill="#211F26" stroke="#D0BCFF" stroke-width="2"/></svg>' | svg entry
+echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="10"><circle cx="7" cy="5" r="4.5" fill="#E6E0E9"/></svg>' | svg bullet
+echo '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect x="1" y="1" width="372" height="46" rx="23" fill="#211F26" stroke="#D0BCFF" stroke-width="2"/><g transform="translate(17 11.5) scale(.72)"><path d="M7 15V10a7 7 0 0 1 14 0v5" fill="none" stroke="#D0BCFF" stroke-width="3"/><rect x="3" y="15" width="22" height="17" rx="5" fill="#D0BCFF"/></g></svg>' | svg lock
 echo '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><path d="M14 3 L25 15 H19 V21 H9 V15 H3Z M9 23h10v3H9z" fill="#F2B8B5"/></svg>' | svg capslock
 echo '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="20"><rect x="1" y="1" width="26" height="18" rx="4" fill="none" stroke="#CAC4D0" stroke-width="2"/><path d="M6 7h16M6 12h16" stroke="#CAC4D0" stroke-width="2" stroke-dasharray="3 2"/></svg>' | svg keyboard
 

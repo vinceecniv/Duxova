@@ -94,3 +94,14 @@ variables that are not exported.
 On by default in the installer. KPMcore 26.12 formats LUKS2 with 4096-byte sectors, which cryptsetup
 refuses for a partition whose size is not a multiple of that; patch 0008 rounds it down. Test with a
 disk of 40 GiB (does not fit by itself) and not only with one that happens to fit.
+
+## Btrfs maintenance
+
+Fedora ships `btrfsmaintenance` with its timers off, while Btrfs Assistant shows its settings as if they
+run. The installer turns them on: balance monthly (data only; block groups at most 10% full), scrub
+monthly, defrag never (it would break the sharing between snapshots and multiply their size). Trim is
+Fedora's weekly `fstrim.timer`; crypttab gets `discard`, or it would do nothing on an encrypted disk.
+
+Snapshots of `/`: before and after every dnf transaction (the last 20), hourly (5), daily (7), weekly (2).
+No monthly ones: an old system snapshot holds on to much space and soon has no kernel left on `/boot`.
+`/home` is not in them; they are no backup.

@@ -43,6 +43,8 @@ Requires:       (dux-calendar or dux-calendar-git) (dux-edit or dux-edit-git)
 Requires:       bibata-cursor-themes kitty matugen cava python3-libdnf5 wtype wl-clipboard libnotify
 Requires:       xdg-desktop-portal-gtk xdg-user-dirs oo7-daemon oo7-portal pam_oo7 adw-gtk3-theme
 Requires:       qt6-qtmultimedia i2c-tools fprintd-pam cups-pk-helper acl accountsservice
+# The Software Depot reads Flatpak through its typelib.
+Requires:       flatpak flatpak-libs python3-gobject-base
 %description desktop
 %{summary}. Includes the Software Depot and Emoji Picker plugins.
 
@@ -176,6 +178,16 @@ install -Dm644 desktop/firefox-policies.json %{buildroot}%{_sysconfdir}/firefox/
 install -Dm644 desktop/flathub.flatpakrepo %{buildroot}%{_sysconfdir}/flatpak/remotes.d/flathub.flatpakrepo
 install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins
 cp -r plugins/* %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/
+# The Software Depot in the launcher, as its own "Add" button does it. It looks in the home directory
+# only; a link there stays current with this package and can still be removed in its settings.
+depot=%{_sysconfdir}/xdg/quickshell/dms-plugins/dankSoftwareDepot entry=io.github.vinceecniv.DuxSoftwareDepot.desktop
+sed "s|@OPEN@|$depot/scripts/open.sh|" "plugins/dankSoftwareDepot/$entry" > "$share/$entry"
+install -Dm644 plugins/dankSoftwareDepot/assets/icons/dux-software-depot-dark.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/dux-software-depot.svg
+install -Dm644 plugins/dankSoftwareDepot/assets/icons/dux-software-depot-symbolic.svg %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/dux-software-depot-symbolic.svg
+for skel in %{buildroot}%{_sysconfdir}/skel $share/skel; do
+  install -d "$skel/.local/share/applications"; ln -s "%{_datadir}/duxova/$entry" "$skel/.local/share/applications/$entry"
+done
+install -Dm644 desktop/greeter-niri.kdl %{buildroot}%{_datadir}/greetd/niri_overrides.kdl
 
 # --- tools
 install -Dm755 tools/duxova %{buildroot}%{_bindir}/duxova
@@ -279,6 +291,10 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 %config(noreplace) %{_sysconfdir}/firefox/policies/policies.json
 %config(noreplace) %{_sysconfdir}/flatpak/remotes.d/flathub.flatpakrepo
 %{_sysconfdir}/xdg/quickshell/dms-plugins
+%{_datadir}/duxova/io.github.vinceecniv.DuxSoftwareDepot.desktop
+%{_datadir}/icons/hicolor/scalable/apps/dux-software-depot.svg
+%{_datadir}/icons/hicolor/symbolic/apps/dux-software-depot-symbolic.svg
+%{_datadir}/greetd
 
 %files tools
 %{_bindir}/duxova
