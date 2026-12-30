@@ -3,4 +3,5 @@ vt = 1
 
 [default_session]
 user = "greeter"
-command = "/usr/libexec/duxova/greeter --command @COMPOSITOR@"
+# "bash" in front: the health check of Dux Shell takes a script here for its own old one.
+command = "bash /usr/libexec/duxova/greeter --command @COMPOSITOR@"
