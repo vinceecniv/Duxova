@@ -60,6 +60,6 @@ QMessageBox QPushButton:default { background-color: #D0BCFF; color: #381E72; }
 QLabel#introduction { font-size: 14px; color: #CAC4D0; padding: 0 24px; }
 
 /* Encryption row: a status icon of the size of the others. */
-EncryptWidget QLabel#m_iconLabel { max-width: 28px; max-height: 28px; }
+EncryptWidget QLabel#m_iconLabel { min-width: 28px; max-width: 28px; min-height: 28px; max-height: 28px; }
 /* The frame around an open list is white by default. */
 QComboBoxPrivateContainer { background-color: #2B2930; border: 1px solid #49454F; }
