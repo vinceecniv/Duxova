@@ -1,0 +1,108 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 22:30:00 +0100
+Subject: [PATCH] Restart by itself, 15 seconds after a successful installation
+
+---
+--- a/src/modules/finished/FinishedPage.cpp	2026-12-30 23:35:43.305929983 +0100
++++ b/src/modules/finished/FinishedPage.cpp	2026-12-30 23:35:43.334653670 +0100
+@@ -19,6 +19,7 @@
+ #include "compat/CheckBox.h"
+ #include "utils/Retranslator.h"
+ 
++#include <QApplication>
+ #include <QFocusEvent>
+ 
+ 
+@@ -47,10 +48,50 @@
+              [ config ]( Calamares::checkBoxStateType state )
+              { config->setRestartNowWanted( state != Calamares::checkBoxUncheckedValue ); } );
+ 
++    m_timer.setInterval( 1000 );
++    connect( &m_timer,
++             &QTimer::timeout,
++             this,
++             [ this ]
++             {
++                 m_secondsLeft--;
++                 updateRestartText();
++                 if ( m_secondsLeft <= 0 )
++                 {
++                     m_timer.stop();
++                     qApp->quit();  // like the button; the restart follows from the checkbox
++                 }
++             } );
++    connect( ui->restartCheckBox, &QCheckBox::toggled, this, &FinishedPage::countDown );
++
+     CALAMARES_RETRANSLATE_SLOT( &FinishedPage::retranslate );
+ }
+ 
+ void
++FinishedPage::countDown( bool restart )
++{
++    // Only while the page is there, and never after a failure.
++    const bool run = restart && isVisible() && !m_failure.has_value() && ui->restartCheckBox->isVisible();
++    m_secondsLeft = run ? 15 : 0;
++    run ? m_timer.start() : m_timer.stop();
++    updateRestartText();
++}
++
++void
++FinishedPage::updateRestartText()
++{
++    const QString text = tr( "&Restart now" );
++    ui->restartCheckBox->setText( m_secondsLeft > 0 ? text + QStringLiteral( " (%1 s)" ).arg( m_secondsLeft ) : text );
++}
++
++void
++FinishedPage::showEvent( QShowEvent* e )
++{
++    QWidget::showEvent( e );
++    countDown( ui->restartCheckBox->isChecked() );
++}
++
++void
+ FinishedPage::focusInEvent( QFocusEvent* e )
+ {
+     e->accept();
+@@ -60,6 +101,7 @@
+ FinishedPage::onInstallationFailed( const QString& message, const QString& details )
+ {
+     m_failure = !message.isEmpty() ? message : details;
++    countDown( false );
+     retranslate();
+ }
+ 
+@@ -70,6 +112,7 @@
+     const auto* branding = Calamares::Branding::instance();
+ 
+     ui->retranslateUi( this );
++    updateRestartText();
+     if ( !m_failure.has_value() )
+     {
+         if ( Calamares::Settings::instance()->isSetupMode() )
+--- a/src/modules/finished/FinishedPage.h	2026-12-30 23:35:43.305995975 +0100
++++ b/src/modules/finished/FinishedPage.h	2026-12-30 23:35:43.334315238 +0100
+@@ -12,6 +12,7 @@
+ #define FINISHEDPAGE_H
+ 
+ 
++#include <QTimer>
+ #include <QWidget>
+ 
+ #include <optional>
+@@ -35,8 +36,14 @@
+ 
+ protected:
+     void focusInEvent( QFocusEvent* e ) override;  //choose the child widget to focus
++    void showEvent( QShowEvent* e ) override;
+ 
+ private:
++    void countDown( bool restart );
++    void updateRestartText();
++
++    QTimer m_timer;
++    int m_secondsLeft = 0;
+     Ui::FinishedPage* ui;
+     std::optional< QString > m_failure;
+ };

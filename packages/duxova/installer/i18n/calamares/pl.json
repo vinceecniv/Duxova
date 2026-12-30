@@ -1,5 +1,8 @@
 {
  "Calamares::ExecutionViewStep": {
   "Toggle log": "Dziennik"
+ },
+ "ChoicePage": {
+  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "Wskazówka: po instalacji układ zabezpieczeń może odblokowywać dysk za ciebie. Włącz to w aplikacji Duxova."
  }
 }

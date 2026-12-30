@@ -1,5 +1,8 @@
 {
  "Calamares::ExecutionViewStep": {
   "Toggle log": "日志"
+ },
+ "ChoicePage": {
+  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "提示：安装完成后，安全芯片可以替你解锁磁盘。请在 Duxova 应用中开启。"
  }
 }

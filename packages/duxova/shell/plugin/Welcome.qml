@@ -448,7 +448,10 @@ Page {
                     page: root
                     readonly property bool part: (channel?.part_of ?? "") !== ""
                     visible: channel !== undefined && (!part || root.appsOpen)
-                    iconName: part ? "subdirectory_arrow_right" : ""
+                    leading: Logo {
+                        component: modelData
+                        indent: part ? Theme.spacingXL : 0
+                    }
                     once: false
                     button: false
                     title: channel?.title ?? ""
@@ -491,12 +494,8 @@ Page {
                     readonly property var wm: root.info.wms?.[modelData] ?? ({})
                     page: root
                     once: false
-                    leading: Image {  // the logos that Dux Shell has for its launcher button
-                        width: 32
-                        height: 32
-                        sourceSize: Qt.size(64, 64)
-                        fillMode: Image.PreserveAspectFit
-                        source: "file://" + Theme.shellDir + "/assets/" + ({mango: "mango.png", labwc: "labwc.png", scroll: "sway.svg", miracle: "miraclewm.svg"}[modelData] ?? modelData + ".svg")
+                    leading: Logo {
+                        component: modelData
                     }
                     title: (wm.title ?? "") + (modelData === "niri" ? "  ·  " + root.words.wm_preferred : "")
                     subtitle: root.words["wm_" + modelData] + (["niri", "miracle"].includes(modelData) ? " " + root.words.needs_3d : "")

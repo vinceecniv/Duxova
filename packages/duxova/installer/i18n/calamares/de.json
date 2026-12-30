@@ -1,5 +1,8 @@
 {
  "Calamares::ExecutionViewStep": {
   "Toggle log": "Protokoll"
+ },
+ "ChoicePage": {
+  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "Tipp: Nach der Installation kann der Sicherheitschip das Laufwerk für dich entsperren. Aktiviere es in der Duxova-App."
  }
 }

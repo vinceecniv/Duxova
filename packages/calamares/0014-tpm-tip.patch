@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 22:30:00 +0100
+Subject: [PATCH] A tip about unlocking with the TPM, and translations of the branding go first
+
+---
+--- a/src/libcalamares/utils/Retranslator.cpp	2026-12-30 23:33:03.749939708 +0100
++++ b/src/libcalamares/utils/Retranslator.cpp	2026-12-30 23:33:03.837260647 +0100
+@@ -181,9 +181,10 @@
+ {
+     s_translatorLocaleName = locale.name;
+ 
+-    loadSingletonTranslator( BrandingLoader( locale.name, brandingTranslationsPrefix ), s_brandingTranslator );
+     loadSingletonTranslator( TZLoader( locale.name ), s_tztranslator );
+     loadSingletonTranslator( CalamaresLoader( locale.name ), s_translator );
++    // The last one goes first, so that the branding can also replace texts.
++    loadSingletonTranslator( BrandingLoader( locale.name, brandingTranslationsPrefix ), s_brandingTranslator );
+ }
+ 
+ void
+--- a/src/modules/partition/gui/ChoicePage.cpp	2026-12-30 23:33:03.750048300 +0100
++++ b/src/modules/partition/gui/ChoicePage.cpp	2026-12-30 23:33:03.837824873 +0100
+@@ -51,6 +51,7 @@
+ #include <QButtonGroup>
+ #include <QComboBox>
+ #include <QDir>
++#include <QFile>
+ #include <QFutureWatcher>
+ #include <QLabel>
+ #include <QListView>
+@@ -116,6 +117,11 @@
+ 
+     Calamares::unmarginLayout( m_itemsLayout );
+ 
++    m_tpmTip = new QLabel;
++    m_tpmTip->setWordWrap( true );
++    m_tpmTip->hide();
++    m_rightLayout->insertWidget( m_rightLayout->indexOf( m_encryptWidget ) + 1, m_tpmTip );
++
+     // Drive selector + preview
+     CALAMARES_RETRANSLATE_SLOT( &ChoicePage::retranslate );
+ 
+@@ -139,6 +145,7 @@
+     m_drivesLabel->setText( tr( "Select storage de&vice:", "@label" ) );
+     m_previewBeforeLabel->setText( tr( "Current:", "@label" ) );
+     m_previewAfterLabel->setText( tr( "After:", "@label" ) );
++    m_tpmTip->setText( tr( "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app." ) );
+ 
+     updateSwapChoicesTr();
+     updateChoiceButtonsTr();
+@@ -658,8 +665,16 @@
+ }
+ 
+ void
++ChoicePage::updateTpmTip()
++{
++    m_tpmTip->setVisible( !m_encryptWidget->isHidden() && m_encryptWidget->isEncryptionCheckboxChecked()
++                          && QFile::exists( QStringLiteral( "/sys/class/tpm/tpm0" ) ) );
++}
++
++void
+ ChoicePage::onEncryptWidgetStateChanged()
+ {
++    updateTpmTip();
+     EncryptWidget::Encryption state = m_encryptWidget->state();
+     if ( m_config->installChoice() == InstallChoice::Erase )
+     {
+@@ -1215,6 +1230,7 @@
+ 
+     layout->activate();
+     m_previewAfterFrame->setUpdatesEnabled( true );
++    updateTpmTip();
+ 
+     updateNextEnabled();
+ }
+--- a/src/modules/partition/gui/ChoicePage.h	2026-12-30 23:33:03.750133383 +0100
++++ b/src/modules/partition/gui/ChoicePage.h	2026-12-30 23:33:03.837392565 +0100
+@@ -166,6 +166,8 @@
+     QPointer< PartitionSplitterWidget > m_afterPartitionSplitterWidget;
+     QPointer< QComboBox > m_bootloaderComboBox;
+     QPointer< QLabel > m_efiLabel;
++    QLabel* m_tpmTip = nullptr;
++    void updateTpmTip();
+     QPointer< QComboBox > m_efiComboBox;
+ 
+     int m_lastSelectedDeviceIndex = -1;

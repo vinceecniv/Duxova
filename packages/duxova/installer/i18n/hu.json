@@ -47,6 +47,8 @@
  "slide6_text": "A Duxova alkalmazásban gyorsbillentyűk, megjelenés, NVIDIA, Steam és más is van.",
  "slide7_title": "Kényelmes terminál",
  "slide7_text": "A Ctrl + R a korábbi parancsok között keres, a fastfetch pedig megmutatja a rendszeredet.",
+ "slide8_title": "Dux-alkalmazások a mindennapokra",
+ "slide8_text": "A Files, az Editor, a Calendar, a Music és a Software Depot már telepítve van.",
  "beta": "Ez béta változat. Még előfordulhatnak hibák: előbb mentsd a fájljaidat, és egyelőre ne a fő gépeden használd.",
  "about_base": "Alapja",
  "about_wm": "Ablakkezelő",

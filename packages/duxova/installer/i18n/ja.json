@@ -47,6 +47,8 @@
  "slide6_text": "Duxova アプリには、ショートカット、外観、NVIDIA、Steam などがそろっています。",
  "slide7_title": "快適なターミナル",
  "slide7_text": "Ctrl + R で以前のコマンドを検索し、fastfetch でシステムを表示します。",
+ "slide8_title": "毎日使える Dux アプリ",
+ "slide8_text": "Files、Editor、Calendar、Music、Software Depot はインストール済みです。",
  "beta": "これはベータ版です。不具合が起きる可能性があります。先にファイルをバックアップし、メインのコンピューターではまだ使わないでください。",
  "about_base": "ベース",
  "about_wm": "ウィンドウマネージャー",

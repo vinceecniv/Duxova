@@ -1,5 +1,8 @@
 {
  "Calamares::ExecutionViewStep": {
   "Toggle log": "로그"
+ },
+ "ChoicePage": {
+  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "팁: 설치 후에는 보안 칩이 디스크 잠금을 대신 해제할 수 있습니다. Duxova 앱에서 켜세요."
  }
 }

@@ -1,0 +1,5 @@
+<!-- A globe of our own, in the style of the Dux app icons. Not the logo of Firefox: Mozilla does not allow changed versions of it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="body" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F5F0FF"/><stop offset="1" stop-color="#D0BCFF"/></linearGradient></defs>
+<circle cx="32" cy="32" r="24.5" fill="url(#body)" stroke="#9F7AEA" stroke-width="3"/>
+<g fill="none" stroke="#9F7AEA" stroke-width="3"><ellipse cx="32" cy="32" rx="10.5" ry="24.5"/><path d="M9.5 23.5H54.5M9.5 40.5H54.5"/></g>
+</svg>

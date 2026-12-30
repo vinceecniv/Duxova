@@ -47,6 +47,8 @@
  "slide6_text": "Duxova 应用包含快捷键、外观、NVIDIA、Steam 等。",
  "slide7_title": "好用的终端",
  "slide7_text": "Ctrl + R 搜索以前的命令，fastfetch 显示你的系统信息。",
+ "slide8_title": "日常使用的 Dux 应用",
+ "slide8_text": "Files、Editor、Calendar、Music 和 Software Depot 已经安装好。",
  "beta": "这是测试版，仍可能出现问题：请先备份文件，暂时不要在主力电脑上使用。",
  "about_base": "基于",
  "about_wm": "窗口管理器",

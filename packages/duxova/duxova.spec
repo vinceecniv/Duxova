@@ -168,6 +168,8 @@ python3 branding/wallpapers.py > desktop/skel/.local/state/dms/session.json
 cp -r desktop/skel $share/skel
 install -m644 rendered/logo.txt $share/logo.txt
 install -Dm644 desktop/shell.sh %{buildroot}%{_sysconfdir}/profile.d/zz-duxova.sh
+install -Dm755 desktop/vm-cursor %{buildroot}%{_prefix}/lib/systemd/user-environment-generators/60-duxova-vm-cursor
+install -Dm644 desktop/vm-cursor.sh %{buildroot}%{_sysconfdir}/profile.d/duxova-vm-cursor.sh
 install -Dm644 desktop/fastfetch.jsonc %{buildroot}%{_sysconfdir}/xdg/fastfetch/config.jsonc
 install -d %{buildroot}%{_sysconfdir}/skel && cp -r desktop/skel/. %{buildroot}%{_sysconfdir}/skel/
 install -m755 desktop/session-start $libexec/session-start
@@ -344,7 +346,7 @@ done
 %{_datadir}/duxova/firefox-bookmarks.ini
 %{_prefix}/lib/udev/rules.d/60-duxova-ddc.rules
 %{_prefix}/lib/tmpfiles.d/duxova-greeter.conf
-%{_prefix}/local/share/icons/hicolor/scalable/apps/{org.gnome.*,kitty,mpv}.svg
+%{_prefix}/local/share/icons/hicolor/scalable/apps/{org.gnome.*,kitty,mpv,firefox}.svg
 %{_sysconfdir}/skel/.config
 %{_sysconfdir}/skel/.local
 %{_userunitdir}/*
@@ -353,6 +355,8 @@ done
 %config(noreplace) %{_sysconfdir}/xdg/mimeapps.list
 %config(noreplace) %{_sysconfdir}/xdg/fastfetch
 %config(noreplace) %{_sysconfdir}/profile.d/zz-duxova.sh
+%{_sysconfdir}/profile.d/duxova-vm-cursor.sh
+%{_prefix}/lib/systemd/user-environment-generators/60-duxova-vm-cursor
 %{_prefix}/local/share/applications/btop.desktop
 %{_datadir}/duxova/logo.txt
 %{_presetdir}/80-duxova.preset

@@ -47,6 +47,8 @@
  "slide6_text": "The Duxova app has shortcuts, appearance, NVIDIA, Steam and more.",
  "slide7_title": "A pleasant terminal",
  "slide7_text": "Ctrl + R searches earlier commands, and fastfetch shows your system.",
+ "slide8_title": "Dux apps for every day",
+ "slide8_text": "Files, Editor, Calendar, Music and Software Depot are already installed.",
  "beta": "This is a beta. Things may still go wrong: back up your files first, and do not rely on it for your main computer yet.",
  "about_base": "Based on",
  "about_wm": "Window manager",

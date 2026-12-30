@@ -1,5 +1,8 @@
 {
  "Calamares::ExecutionViewStep": {
   "Toggle log": "Napló"
+ },
+ "ChoicePage": {
+  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "Tipp: telepítés után a biztonsági chip feloldhatja helyetted a lemezt. Kapcsold be a Duxova alkalmazásban."
  }
 }

@@ -47,6 +47,8 @@
  "slide6_text": "Duxova 앱에는 단축키, 모양, NVIDIA, Steam 등이 있습니다.",
  "slide7_title": "쾌적한 터미널",
  "slide7_text": "Ctrl + R로 이전 명령을 검색하고 fastfetch로 시스템을 확인하세요.",
+ "slide8_title": "매일 쓰는 Dux 앱",
+ "slide8_text": "Files, Editor, Calendar, Music, Software Depot가 이미 설치되어 있습니다.",
  "beta": "베타 버전입니다. 아직 문제가 생길 수 있으니 먼저 파일을 백업하고, 주로 쓰는 컴퓨터에는 아직 사용하지 마세요.",
  "about_base": "기반",
  "about_wm": "창 관리자",
