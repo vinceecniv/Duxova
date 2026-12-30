@@ -2,9 +2,11 @@
 """duxova: manage window managers, release channels and drivers."""
 import argparse
 import hashlib
+import json
 import os
 import pwd
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -43,7 +45,7 @@ COMPONENTS = {
     },
     "niri": {
         "title": "Niri",
-        "channels": {"stable": [], "latest": ["duxova-niri-latest"], "git": ["duxova-niri-git"]},
+        "channels": {"stable": ["duxova-niri"], "git": ["duxova-niri", "duxova-niri-git"]},
         "packages": ["niri"],
     },
     "hyprland": {
@@ -83,7 +85,8 @@ def dnf(*args, yes=False):
 
 
 def repo_enabled(repo):
-    for path in Path("/etc/yum.repos.d").glob("*.repo"):
+    # Fedora and RPM Fusion keep theirs in /usr/share since Fedora 45; a file in /etc goes before it.
+    for path in (*Path("/etc/yum.repos.d").glob("*.repo"), *Path("/usr/share/dnf5/repos.d").glob("*.repo")):
         section = re.search(rf"^\[{re.escape(repo)}\]$(.*?)(?=^\[|\Z)", path.read_text(), re.M | re.S)
         if section:
             return bool(re.search(r"^enabled\s*=\s*(1|true|yes)", section[1], re.M | re.I))
@@ -232,13 +235,163 @@ def cmd_nvidia(args):
     need_root()
     secure = subprocess.run(["mokutil", "--sb-state"], capture_output=True, text=True, check=False).stdout
     dnf("install", "akmod-nvidia", "libva-nvidia-driver", "xorg-x11-drv-nvidia-cuda-libs", yes=args.yes)
+    code = None
     if "SecureBoot enabled" in secure:
         subprocess.run(["kmodgenca", "-a"], check=False)
-        print("Secure Boot is on. Choose a one-time password; the next boot asks for it (Enroll MOK).")
-        subprocess.run(["mokutil", "--import", "/etc/pki/akmods/certs/public_key.der"], check=False)
+        code = "".join(secrets.choice("123456789") for _ in range(8))
+        with tempfile.NamedTemporaryFile("w") as hashed:
+            hashed.write(subprocess.run(["mokutil", f"--generate-hash={code}"], capture_output=True, text=True, check=True).stdout)
+            hashed.flush()
+            result = subprocess.run(["mokutil", "--import", "/etc/pki/akmods/certs/public_key.der", "--hash-file", hashed.name], check=False)
+        if result.returncode != 0:
+            die("the key for Secure Boot was not accepted; the driver will not load while Secure Boot is on")
     subprocess.run(["akmods", "--force"], check=False)
     subprocess.run(["dracut", "--force"], check=False)
+    if code:
+        print("Secure Boot is on. The next start shows a blue screen: choose Enroll MOK, Continue, Yes, and type this code.")
+        print(f"code: {code}")
     print("Done. Restart to use the NVIDIA driver.")
+
+
+# --- extras of the welcome window ------------------------------------------
+
+GAMING = ["steam", "gamemode", "mangohud"]
+# language: (packages, input method in the profile of Fcitx)
+INPUT = {
+    "zh": (["fcitx5-chinese-addons"], "pinyin"),
+    "ja": (["fcitx5-mozc"], "mozc"),
+    "ko": (["fcitx5-hangul"], "hangul"),
+}
+CMDLINE = Path("/etc/kernel/cmdline")
+CRYPTTAB = Path("/etc/crypttab")
+TPM_DRACUT = Path("/etc/dracut.conf.d/50-duxova-tpm.conf")
+TPM_OPTION = "tpm2-device=auto"
+
+
+def calling_user():
+    if "PKEXEC_UID" in os.environ:
+        return pwd.getpwuid(int(os.environ["PKEXEC_UID"]))
+    name = os.environ.get("SUDO_USER")
+    return pwd.getpwnam(name) if name and name != "root" else None
+
+
+def cmd_gaming(args):
+    need_root()
+    dnf("install", *GAMING, yes=args.yes)
+    print("Done. Steam is in the launcher.")
+
+
+def fcitx_profile(layout, methods):
+    items = [f"keyboard-{layout}", *methods]
+    lines = ["[Groups/0]", "Name=Default", f"Default Layout={layout}", f"DefaultIM={methods[0]}", ""]
+    for number, item in enumerate(items):
+        lines += [f"[Groups/0/Items/{number}]", f"Name={item}", "Layout=", ""]
+    return "\n".join([*lines, "[GroupOrder]", "0=Default", ""])
+
+
+def keyboard_layout():
+    text = subprocess.run(["localectl", "status"], capture_output=True, text=True, check=False).stdout
+    find = lambda key: (re.search(rf"X11 {key}: *([\w-]+)", text) or ["", ""])[1]
+    return "-".join(filter(None, (find("Layout") or "us", find("Variant"))))
+
+
+def cmd_input(args):
+    need_root()
+    packages = [p for language in args.language for p in INPUT[language][0]]
+    dnf("install", "fcitx5", "fcitx5-autostart", "fcitx5-configtool", "fcitx5-gtk", "fcitx5-qt", *packages, yes=args.yes)
+    user = calling_user()
+    if user:
+        write = 'umask 022; mkdir -p "$(dirname "$HOME/$1")" && { [ -e "$HOME/$1" ] && [ -z "$3" ] || printf %s "$2" > "$HOME/$1"; }'
+        methods = [INPUT[language][1] for language in args.language]
+        for path, text, force in ((".config/fcitx5/profile", fcitx_profile(keyboard_layout(), methods), "1"),
+                                  (".config/environment.d/90-fcitx.conf", "XMODIFIERS=@im=fcitx\nQT_IM_MODULES=wayland;fcitx;ibus\n", "")):
+            subprocess.run(["runuser", "-u", user.pw_name, "--", "env", f"HOME={user.pw_dir}", "sh", "-c", write, "sh", path, text, force], check=False)
+    print("Done. Log out and in again; Ctrl+Space switches between typing methods.")
+
+
+def luks_devices():
+    found = []
+    for line in CRYPTTAB.read_text().splitlines() if CRYPTTAB.exists() else []:
+        fields = line.split()
+        if len(fields) > 1 and not line.startswith("#"):
+            found.append(fields[1].replace("UUID=", "/dev/disk/by-uuid/"))
+    return found
+
+
+def crypttab_with(text, enabled):
+    lines = []
+    for line in text.splitlines():
+        fields = line.split()
+        if len(fields) > 1 and not line.startswith("#"):
+            options = [o for o in (fields[3] if len(fields) > 3 else "").split(",") if o and o != TPM_OPTION]
+            options += [TPM_OPTION] if enabled else []
+            line = " ".join([*fields[:2], fields[2] if len(fields) > 2 else "none", ",".join(options)]).rstrip()
+        lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
+def secure_boot():
+    for path in Path("/sys/firmware/efi/efivars").glob("SecureBoot-*"):
+        return path.read_bytes()[-1:] == b"\1"
+    return False
+
+
+def cmd_tpm(args):
+    if args.action == "status":
+        print("on" if TPM_DRACUT.exists() else "off")
+        return
+    need_root()
+    devices = luks_devices()
+    if not devices:
+        die("the disk is not encrypted")
+    if args.action == "off":
+        for device in devices:
+            if subprocess.run(["systemd-cryptenroll", "--wipe-slot=tpm2", device], check=False).returncode != 0:
+                die("the key could not be removed")
+    else:
+        if not Path("/sys/class/tpm/tpm0").exists():
+            die("this computer has no TPM 2.0 chip, or it is turned off in the firmware settings")
+        if not secure_boot():
+            # The chip releases the key to anything that starts the same way; without Secure Boot that is any USB stick.
+            die("turn on Secure Boot in the firmware settings first; without it the chip protects nothing")
+        if sys.stdin.isatty():
+            import getpass
+            passphrase = getpass.getpass("Passphrase of the disk: ")
+        else:
+            passphrase = sys.stdin.readline().rstrip("\n")
+        for device in devices:
+            done = subprocess.run(["systemd-cryptenroll", "--wipe-slot=tpm2", "--tpm2-device=auto", "--tpm2-pcrs=7",
+                                   "--unlock-key-file=/dev/stdin", device], input=passphrase, text=True, check=False)
+            if done.returncode != 0:
+                die("the passphrase is not right, or the chip refused; nothing was changed")
+    enabled = args.action == "on"
+    CRYPTTAB.write_text(crypttab_with(CRYPTTAB.read_text(), enabled))
+    if enabled:
+        TPM_DRACUT.write_text('add_dracutmodules+=" tpm2-tss "\n')
+        TPM_DRACUT.chmod(0o644)
+    else:
+        TPM_DRACUT.unlink(missing_ok=True)
+    if subprocess.run(["dracut", "--force", "--regenerate-all"], check=False).returncode != 0:
+        die("the startup files could not be renewed; the passphrase keeps working")
+    print("Done. " + ("The disk unlocks by itself from the next start. The passphrase keeps working."
+                      if enabled else "The next start asks for the passphrase again."))
+
+
+def cmd_info(_args):
+    """What the welcome window needs to know, without root."""
+    root = subprocess.run(["lsblk", "-nso", "TYPE", subprocess.run(["findmnt", "-nvo", "SOURCE", "/"], capture_output=True, text=True, check=False)
+                           .stdout.split("[")[0].strip()], capture_output=True, text=True, check=False).stdout
+    print(json.dumps({
+        "nvidia": has_nvidia(), "nvidia_done": installed("akmod-nvidia"),
+        "gaming_done": installed("steam"),
+        "gaming": installed("steam") or repo_enabled("rpmfusion-nonfree"),
+        "fonts_done": MS_FONTS_DIR.is_dir(),
+        "input": [language for language, (packages, _) in INPUT.items() if installed(packages[0])],
+        "encrypted": "crypt" in root.split(), "tpm": Path("/sys/class/tpm/tpm0").exists(), "secure_boot": secure_boot(),
+        "tpm_done": TPM_DRACUT.exists(),
+        "backup_done": any(Path(base, "app/org.gnome.World.PikaBackup").exists()
+                           for base in ("/var/lib/flatpak", Path.home() / ".local/share/flatpak")),
+    }))
 
 
 # Microsoft's core fonts for the web. The license allows passing on the original archives only, so
@@ -314,6 +467,14 @@ def main():
     channel.set_defaults(run=cmd_channel)
     sub.add_parser("nvidia", help="install the NVIDIA driver").set_defaults(run=cmd_nvidia)
     sub.add_parser("ms-fonts", help="download Arial, Verdana, Georgia and other Microsoft fonts").set_defaults(run=cmd_ms_fonts)
+    sub.add_parser("gaming", help="install Steam, GameMode and MangoHud").set_defaults(run=cmd_gaming)
+    typing = sub.add_parser("input", help="type Chinese, Japanese or Korean")
+    typing.add_argument("language", nargs="+", choices=list(INPUT))
+    typing.set_defaults(run=cmd_input)
+    tpm = sub.add_parser("tpm", help="unlock the encrypted disk with the security chip of the computer")
+    tpm.add_argument("action", nargs="?", default="status", choices=["status", "on", "off"])
+    tpm.set_defaults(run=cmd_tpm)
+    sub.add_parser("info", help="state of the extras, as JSON").set_defaults(run=cmd_info)
     snapshot = sub.add_parser("snapshot", help="same as duxova-snapshot")
     snapshot.add_argument("rest", nargs=argparse.REMAINDER)
     snapshot.set_defaults(run=lambda a: os.execvp("duxova-snapshot", ["duxova-snapshot", *(a.rest or ["list"])]))

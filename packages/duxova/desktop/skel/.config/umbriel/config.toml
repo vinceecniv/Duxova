@@ -30,6 +30,7 @@ default_floating = true
 "Mod+Return" = { action = "spawn kitty", repeat = false }
 "Mod+T" = { action = "spawn kitty", repeat = false }
 "Mod+E" = { action = "spawn dfiles", repeat = false }
+"Super_L" = { release = "spawn dms ipc call spotlight toggle" }
 "Mod+Space" = { action = "spawn dms ipc call spotlight toggle", repeat = false }
 "Mod+V" = { action = "spawn dms ipc call clipboard toggle", repeat = false }
 "Mod+Period" = { action = "spawn dms ipc call emojiPicker toggle", repeat = false }

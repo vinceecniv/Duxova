@@ -1,4 +1,5 @@
 {
+  "duxova": { "enabled": true },
   "dankSoftwareDepot": { "enabled": true },
   "emojiPicker": { "enabled": true },
   "calculator": { "enabled": true, "calcEngine": "qalc" }

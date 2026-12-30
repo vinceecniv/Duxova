@@ -29,14 +29,15 @@ terminal-font: "Duxova 18"
   scrollbar = false
 }
 
-+ progress_bar {
++ circular_progress {
   id = "__timeout__"
-  left = 50%-160
-  top = 86%
-  width = 320
-  height = 6
-  show_text = false
-  bg_color = "#2B2930"
-  fg_color = "#D0BCFF"
-  border_color = "#2B2930"
+  left = 50%-36
+  top = 84%
+  width = 72
+  height = 72
+  center_bitmap = "ring.png"
+  tick_bitmap = "dot.png"
+  num_ticks = 8
+  ticks_disappear = false
+  start_angle = -64
 }

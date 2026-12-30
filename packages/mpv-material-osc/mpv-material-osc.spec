@@ -2,7 +2,7 @@
 %global sha256 0bad653d36d14d79b7ba385197b1c828137ff8a2937af5bd152f579c7dd08336
 Name:           mpv-material-osc
 Version:        0.0.16
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Material 3 controls for the mpv video player
 License:        GPL-3.0-only AND OFL-1.1 AND Apache-2.0
 URL:            https://github.com/brahmkshatriya/material-osc
@@ -10,6 +10,8 @@ Source0:        %{url}/releases/download/%{version}/material-osc.zip
 BuildArch:      noarch
 BuildRequires:  unzip
 Requires:       mpv
+# Its buttons ask for a file or a link with zenity; that shows the file window of the portal.
+Requires:       zenity
 
 %description
 On-screen controls, menus and a welcome screen for mpv in Material 3 style. For all users;

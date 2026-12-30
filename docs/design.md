@@ -34,7 +34,7 @@ A rollback changes the system, never personal files, logs, Flatpaks, containers 
 |---|---|
 | shell | stable, git (Copr `duxlabs/dms`, `duxlabs/dms-git`) |
 | apps | stable, git (Copr `duxlabs/dux-repo`, `-git` packages) |
-| niri | stable (Fedora), latest and git (Copr `yalter/niri`, `yalter/niri-git`) |
+| niri | stable (Copr `yalter/niri`; Fedora is behind and the config needs 26.12) and git (`yalter/niri-git`) |
 | hyprland | stable, git (Copr `lionheartp/Hyprland`) |
 | umbriel | stable (Copr `lavishdearth/umbriel`), git (Copr `hubleyku/noctalia`, needs x86-64-v3) |
 
@@ -48,7 +48,7 @@ Duxova trusts these outside sources: RPM Fusion, Flathub, and the Coprs above pl
 
 - Permission of Dux Labs for a name that contains "Dux". The logo is our own.
 - Codecs: publish the `CODECS=0` image, or check what may be distributed.
-- A signed package repository (Copr) for the Duxova packages; installed systems now get no updates for them.
+- A signed package repository for the Duxova packages; installed systems now get no updates for them. `copr/setup.sh` and `copr/publish.sh` are ready for a Copr project.
 
 ## Logo
 
@@ -95,6 +95,23 @@ On by default in the installer. KPMcore 26.12 formats LUKS2 with 4096-byte secto
 refuses for a partition whose size is not a multiple of that; patch 0008 rounds it down. Test with a
 disk of 40 GiB (does not fit by itself) and not only with one that happens to fit.
 
+The TPM is opt-in (`duxova tpm on`, or the welcome window). The key is bound to PCR 7, so to the Secure
+Boot state; without Secure Boot it is refused, since the chip would then protect nothing. The passphrase
+keeps working. Somebody who takes the whole computer reaches the login screen without a passphrase.
+
+## Boot menu
+
+Fedora's `menu_auto_hide=1`: GRUB skips the menu when the last start was good, which
+`grub-boot-success.timer` records two minutes after login. After a failed start the menu shows, with a
+countdown of eight dots: GRUB redraws only once a second, so a bar would jump.
+
+## Welcome and snapshots windows
+
+A daemon plugin of Dux Shell in `packages/duxova/shell/plugin`, so they take its widgets and colors.
+`dms ipc call duxova welcome` and `... snapshots` open them. Texts: `shell/i18n`, 16 languages, turned into
+`Words.js` and the launcher entries by `installer/translate.py`. Changes go through `pkexec` to the
+`duxova` and `duxova-snapshot` commands, which do the work and also run in a terminal.
+
 ## Btrfs maintenance
 
 Fedora ships `btrfsmaintenance` with its timers off, while Btrfs Assistant shows its settings as if they
@@ -116,4 +133,10 @@ without scripts.
 
 Colors reach mpv and Btrfs Assistant through matugen templates in `~/.config/matugen/config.toml`,
 which Dux Shell runs on each theme change. Btrfs Assistant runs as root and gets the result as a Qt
-`-stylesheet`. Microsoft's fonts are offered once after installation; their license needs a yes.
+`-stylesheet`. Microsoft's fonts are offered in the welcome window; their license needs a yes.
+The buttons of `mpv-material-osc` call `zenity`, which shows the file window of Dux Files.
+
+Firefox: bookmarks for a new profile come from `distribution.ini`, which Firefox applies once, so the user
+can delete them; the `Bookmarks` policy would put them back at each start. The file belongs to the Firefox
+package, so a file trigger adds our part again after each update. The first start opens the Dux site;
+Mozilla's privacy notice comes as a bar instead of a tab.

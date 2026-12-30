@@ -74,10 +74,31 @@ def snapshots():
             "number": int(entry.name),
             "date": node.findtext("date", ""),
             "type": node.findtext("type", "single"),
+            "cleanup": node.findtext("cleanup", "") or "",
+            "pre": int(node.findtext("pre_num", "") or 0),
             "description": node.findtext("description", "") or "",
             "path": entry / "snapshot",
         })
     return sorted(found, key=lambda s: s["number"], reverse=True)
+
+
+def overview():
+    """For the Snapshots window. The pair around an update counts as one: going back means the first."""
+    found = snapshots()
+    known = {s["number"] for s in found}
+    return {
+        "booted": booted_snapshot(),
+        "snapshots": [
+            {"number": s["number"], "time": utc(s["date"]), "type": s["type"], "cleanup": s["cleanup"], "description": s["description"]}
+            for s in found if s["type"] != "post" or s["pre"] not in known
+        ],
+    }
+
+
+def utc(date):
+    with contextlib.suppress(ValueError):
+        return int(datetime.datetime.strptime(date, "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc).timestamp())
+    return 0
 
 
 def kernels_in(root):
@@ -305,13 +326,16 @@ def dnf_hook(phase):
 def main():
     parser = argparse.ArgumentParser(prog="duxova-snapshot", description="Bootable snapshots of the system.")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("list", help="show the snapshots")
+    show = sub.add_parser("list", help="show the snapshots")
+    show.add_argument("--json", action="store_true")
     sub.add_parser("status", help="print the number of the booted snapshot, if any")
     create = sub.add_parser("create", help="make a snapshot now")
     create.add_argument("description", nargs="?", default="Manual snapshot")
     back = sub.add_parser("rollback", help="make a snapshot the system again")
     back.add_argument("number", type=int, nargs="?", help="default: the snapshot that is booted now")
     back.add_argument("-y", "--yes", action="store_true")
+    gone = sub.add_parser("delete", help="delete a snapshot")
+    gone.add_argument("number", type=int)
     sub.add_parser("sync", help="update the snapshots in the boot menu")
     sub.add_parser("dnf-pre")
     sub.add_parser("dnf-post")
@@ -321,13 +345,23 @@ def main():
         number = booted_snapshot()
         print(number if number else "none")
         raise SystemExit(0 if number else 1)
-    if os.geteuid() != 0:
+    # Members of wheel may look without a password.
+    if os.geteuid() != 0 and not (args.command == "list" and os.access(SNAPSHOTS, os.R_OK | os.X_OK)):
         os.execvp("sudo", ["sudo", sys.argv[0], *sys.argv[1:]])
-    if args.command == "list":
+    if args.command == "list" and args.json:
+        print(json.dumps(overview()))
+    elif args.command == "list":
         for snap in snapshots():
             print(f"{snap['number']:>5}  {menu_title(snap)}")
     elif args.command == "create":
         run("snapper", "-c", "root", "create", "-c", "number", "-d", args.description)
+        sync()
+    elif args.command == "delete":
+        if args.number == booted_snapshot():
+            die("this snapshot is running now")
+        if not any(s["number"] == args.number for s in snapshots()):
+            die(f"snapshot {args.number} does not exist")
+        run("snapper", "-c", "root", "delete", "--sync", str(args.number))
         sync()
     elif args.command == "rollback":
         number = args.number or booted_snapshot()

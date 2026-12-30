@@ -39,10 +39,13 @@ slice() { # slice <name> <fill>
 }
 slice select '#4F378B'
 slice item none  # the same size as select, so that all texts line up
-slice bar '#2B2930'
-slice fill "$ACCENT"
 font=$(fc-match -f '%{file}' 'Google Sans Flex')
 [[ $font == *GoogleSansFlex* ]] || { echo "Google Sans Flex is not installed" >&2; exit 1; }
+# The countdown. GRUB redraws it once a second, so a bar would jump: eight dots that fill up instead.
+# GRUB puts a dot of 12 on a circle with radius 72/2 - 12/2 - 1; the ring below has the same places.
+magick -size 48x48 xc:none -fill "$ACCENT" -draw 'circle 23.5,23.5 23.5,1' -resize 12x12 "PNG32:$out/grub/dot.png"
+ring=(); for i in $(seq 0 7); do ring+=(-draw "$(awk -v i="$i" 'BEGIN { a = i * atan2(0, -1) / 4; x = 144 + 116 * cos(a); y = 144 + 116 * sin(a); printf "circle %.1f,%.1f %.1f,%.1f", x, y, x, y - 22 }')"); done
+magick -size 288x288 xc:none -fill '#2B2930' "${ring[@]}" -resize 72x72 "PNG32:$out/grub/ring.png"
 mkfont=$(command -v grub2-mkfont || command -v grub-mkfont)
 for s in 18 24; do "$mkfont" -s $s -n "Duxova $s" -o "$out/grub/duxova-$s.pf2" "$font"; done
 

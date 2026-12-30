@@ -6,5 +6,6 @@ Comment[nl]=Snapshots, terugzetten en onderhoud van de schijf
 Exec=/usr/libexec/duxova/btrfs-assistant
 Icon=duxova-snapshots
 Terminal=false
+NoDisplay=true
 Categories=System;
 Keywords=snapshot;snapper;restore;rollback;btrfs;

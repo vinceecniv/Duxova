@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration Incorporated//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- The question in plain words. The password is remembered for a few minutes, as with sudo. -->
+<policyconfig>
+  <vendor>Duxova</vendor>
+  <action id="org.duxova.system">
+    <description>Authentication is required to change the system</description>
+    <message>Authentication is required to change the system</message>
+    <message xml:lang="nl">Bevestig met je wachtwoord om het systeem aan te passen</message>
+    <message xml:lang="de">Zum Ändern des Systems ist eine Anmeldung erforderlich</message>
+    <message xml:lang="fr">Une authentification est requise pour modifier le système</message>
+    <message xml:lang="es">Se requiere autenticación para modificar el sistema</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/duxova</annotate>
+  </action>
+  <action id="org.duxova.snapshot">
+    <description>Authentication is required to change the snapshots</description>
+    <message>Authentication is required to change the snapshots</message>
+    <message xml:lang="nl">Bevestig met je wachtwoord om de snapshots aan te passen</message>
+    <message xml:lang="de">Zum Ändern der Snapshots ist eine Anmeldung erforderlich</message>
+    <message xml:lang="fr">Une authentification est requise pour modifier les instantanés</message>
+    <message xml:lang="es">Se requiere autenticación para modificar las instantáneas</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/duxova-snapshot</annotate>
+  </action>
+</policyconfig>

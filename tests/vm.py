@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Drive a QEMU VM for the boot and install tests. Runs in the builder container.
 
-vm.py start --name N [--iso F] [--disk F] [--mem MB]   start in the background
+vm.py start --name N [--iso F] [--disk F] [--mem MB] [--tpm]   start in the background
 vm.py shot  --name N FILE.png                          screenshot
 vm.py key   --name N KEY [KEY ...]                     press keys (ret, spc, meta_l-e, ...)
 vm.py type  --name N TEXT                              type text
@@ -34,10 +34,10 @@ def press(name, combo):
 
 
 p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--disk")
-p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("args", nargs="*"); a = p.parse_args()
+p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--tpm", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("args", nargs="*"); a = p.parse_args()
 if a.action == "start":
     vars_ = RUN / f"{a.name}.vars"
-    if not vars_.exists(): shutil.copy("/usr/share/edk2/ovmf/OVMF_VARS.fd", vars_)
+    if not vars_.exists(): shutil.copy(f"/usr/share/edk2/ovmf/OVMF_VARS{'.secboot' if a.tpm else ''}.fd", vars_)
     cmd = ["qemu-system-x86_64", "-enable-kvm", "-machine", "q35", "-cpu", "host", "-smp", "4", "-m", a.mem,
            "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/edk2/ovmf/OVMF_CODE.fd", "-drive", f"if=pflash,format=raw,file={vars_}",
            *(["-device", "virtio-vga-gl,xres=1280,yres=800", "-display", "gtk,gl=on,show-menubar=off,window-close=on"] if a.window else
@@ -46,6 +46,11 @@ if a.action == "start":
            "-netdev", "user,id=n", "-device", "virtio-net-pci,netdev=n", "-device", "virtio-rng-pci",
            "-serial", f"file:{RUN}/{a.name}.serial", "-qmp", f"unix:{RUN}/{a.name}.qmp,server,nowait",
            "-device", "virtio-serial-pci", "-chardev", f"socket,path={RUN}/{a.name}.ga,server=on,wait=off,id=ga", "-device", "virtserialport,chardev=ga,name=org.qemu.guest_agent.0"]
+    if a.tpm:  # a TPM 2.0 chip and Secure Boot with Microsoft's keys
+        state = RUN / f"{a.name}.tpm"; state.mkdir(exist_ok=True)
+        subprocess.run(["swtpm", "socket", "--tpm2", "--tpmstate", f"dir={state}", "--ctrl", f"type=unixio,path={state}/sock", "--daemon", "--terminate"], check=True)
+        cmd = [c.replace("OVMF_CODE.fd", "OVMF_CODE.secboot.fd") for c in cmd]; cmd[cmd.index("q35")] = "q35,smm=on"
+        cmd += ["-global", "driver=cfi.pflash01,property=secure,value=on", "-chardev", f"socket,id=tpm,path={state}/sock", "-tpmdev", "emulator,id=tpm0,chardev=tpm", "-device", "tpm-crb,tpmdev=tpm0"]
     if a.disk: cmd += ["-drive", f"file={a.disk},if=virtio,format=qcow2,discard=unmap"]
     if a.iso: cmd += ["-drive", f"file={a.iso},media=cdrom,readonly=on,format=raw"]
     subprocess.Popen(cmd, stdout=open(RUN / f"{a.name}.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
@@ -53,12 +58,14 @@ elif a.action == "shot":
     qmp(a.name, {"execute": "screendump", "arguments": {"filename": a.args[0], "format": "png"}})
 elif a.action == "key":
     for k in a.args: press(a.name, k)
-elif a.action in ("click", "move"):  # x y in pixels of a 1280x800 screen
+elif a.action in ("click", "move", "scroll"):  # x y (and the number of steps down) in pixels of a 1280x800 screen
     x, y = (round(int(v) * 32767 / size) for v, size in zip(a.args, (1280, 800)))
     send = lambda *e: qmp(a.name, {"execute": "input-send-event", "arguments": {"events": list(e)}})
     send(*({"type": "abs", "data": {"axis": axis, "value": v}} for axis, v in (("x", x), ("y", y)))); time.sleep(.2)
     for down in (True, False) if a.action == "click" else ():
         send({"type": "btn", "data": {"button": "left", "down": down}}); time.sleep(.1)
+    for down in (True, False) * int(a.args[2]) if a.action == "scroll" else ():
+        send({"type": "btn", "data": {"button": "wheel-down", "down": down}}); time.sleep(.02)
 elif a.action == "type":
     for c in " ".join(a.args):
         press(a.name, KEYS.get(c) or (f"shift-{SHIFT[c]}" if c in SHIFT else f"shift-{c.lower()}" if c.isupper() else c))

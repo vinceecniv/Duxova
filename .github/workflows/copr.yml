@@ -1,0 +1,25 @@
+# Builds the packages in Copr for each version tag. Does nothing until the repository has
+# the variable COPR_PROJECT (owner/project) and the secret COPR_CONFIG (from copr.fedorainfracloud.org/api).
+name: Copr
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: vars.COPR_PROJECT != ''
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - run: dnf -qy install git-core rpm-build rpmdevtools copr-cli curl tar
+      - uses: actions/checkout@v4
+      - name: Build in Copr
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+          PROJECT: ${{ vars.COPR_PROJECT }}
+          IN_CONTAINER: "1"
+        run: |
+          install -d -m 700 ~/.config && (umask 077; printf '%s\n' "$COPR_CONFIG" > ~/.config/copr)
+          copr/publish.sh "$PROJECT"

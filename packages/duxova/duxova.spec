@@ -178,9 +178,14 @@ install -Dm644 desktop/80-duxova.preset %{buildroot}%{_presetdir}/80-duxova.pres
 install -Dm644 desktop/80-duxova-user.preset %{buildroot}%{_userpresetdir}/80-duxova.preset
 install -d %{buildroot}%{_sysconfdir}/xdg/xdg-desktop-portal && install -m644 desktop/portals/* %{buildroot}%{_sysconfdir}/xdg/xdg-desktop-portal/
 install -Dm644 desktop/firefox-policies.json %{buildroot}%{_sysconfdir}/firefox/policies/policies.json
+install -Dm644 desktop/firefox-bookmarks.ini -t "$share"
+install -Dm644 desktop/icons/*.svg -t %{buildroot}%{_prefix}/local/share/icons/hicolor/scalable/apps
 install -Dm644 desktop/flathub.flatpakrepo %{buildroot}%{_sysconfdir}/flatpak/remotes.d/flathub.flatpakrepo
 install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins
 cp -r plugins/* %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/
+install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/duxova
+install -m644 shell/plugin/* translated/Words.js %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/duxova/
+install -d %{buildroot}%{_datadir}/applications && install -m644 translated/duxova-*.desktop %{buildroot}%{_datadir}/applications/
 # The Software Depot in the launcher, as its own "Add" button does it. It looks in the home directory
 # only; a link there stays current with this package and can still be removed in its settings.
 depot=%{_sysconfdir}/xdg/quickshell/dms-plugins/dankSoftwareDepot entry=io.github.vinceecniv.DuxSoftwareDepot.desktop
@@ -196,8 +201,7 @@ install -m755 desktop/btrfs-assistant $libexec/btrfs-assistant
 # /usr/local goes before the entry of the package itself.
 install -Dm644 desktop/btrfs-assistant.desktop %{buildroot}%{_prefix}/local/share/applications/btrfs-assistant.desktop
 install -Dm644 branding/logo/duxova-snapshots.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg
-install -m755 desktop/ms-fonts-offer $libexec/ms-fonts-offer
-install -Dm644 desktop/duxova-ms-fonts-offer.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/duxova-ms-fonts-offer.desktop
+install -Dm644 desktop/org.duxova.policy %{buildroot}%{_datadir}/polkit-1/actions/org.duxova.policy
 install -Dm644 desktop/greeter-niri.kdl %{buildroot}%{_datadir}/greetd/niri_overrides.kdl
 
 # --- tools
@@ -249,6 +253,14 @@ python3 tools/test_duxova.py
 # Refresh the theme on /boot when it is in use there.
 if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. /boot/grub2/themes/duxova/ || :; fi
 
+# Firefox reads the bookmarks for a new profile only from its own file, which every update replaces.
+# (%%{_libdir} is /usr/lib in a noarch package.)
+%transfiletriggerin desktop -- %{_prefix}/lib64/firefox/distribution
+ini=%{_prefix}/lib64/firefox/distribution/distribution.ini
+if [ -f "$ini" ]; then
+  sed -i '/^# Duxova/,$d' "$ini" && cat %{_datadir}/duxova/firefox-bookmarks.ini >> "$ini" || :
+fi
+
 %files release
 %{_prefix}/lib/os-release
 %{_prefix}/lib/fedora-release
@@ -290,6 +302,8 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 %{_datadir}/duxova/greetd.toml
 %{_datadir}/duxova/kernel-args
 %{_datadir}/duxova/default-grub
+%{_datadir}/duxova/firefox-bookmarks.ini
+%{_prefix}/local/share/icons/hicolor/scalable/apps/org.gnome.*.svg
 %{_sysconfdir}/skel/.config
 %{_sysconfdir}/skel/.local
 %{_userunitdir}/*
@@ -311,8 +325,8 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 %{_libexecdir}/duxova/btrfs-assistant
 %{_prefix}/local/share/applications/btrfs-assistant.desktop
 %{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg
-%{_libexecdir}/duxova/ms-fonts-offer
-%{_sysconfdir}/xdg/autostart/duxova-ms-fonts-offer.desktop
+%{_datadir}/applications/duxova-*.desktop
+%{_datadir}/polkit-1/actions/org.duxova.policy
 
 %files tools
 %{_bindir}/duxova

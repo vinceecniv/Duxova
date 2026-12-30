@@ -19,7 +19,7 @@ args="root=live:CDLABEL=$label rd.live.image rd.overlay=1 enforcing=0 $(cat "$ro
 cat > "$iso/EFI/BOOT/grub.cfg" <<CFG
 search --no-floppy --set=root --label $label
 set default=0
-set timeout=5
+set timeout=8
 loadfont (\$root)/boot/grub2/theme/duxova-24.pf2
 loadfont (\$root)/boot/grub2/theme/duxova-18.pf2
 set gfxmode=auto

@@ -28,6 +28,7 @@ bindsym $mod+Return exec $term
 bindsym $mod+t exec $term
 bindsym $mod+e exec dfiles
 bindsym $mod+space $dms spotlight toggle
+bindsym --release Super_L $dms spotlight toggle
 bindsym $mod+v $dms clipboard toggle
 bindsym $mod+period $dms emojiPicker toggle
 bindsym $mod+a $dms control-center toggle

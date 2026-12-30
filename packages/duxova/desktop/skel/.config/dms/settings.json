@@ -123,5 +123,10 @@
   "cursorSettings": {
     "theme": "Bibata-Modern-Classic",
     "size": 24
+  },
+  "launcherPluginVisibility": {
+    "calculator": {
+      "allowWithoutTrigger": false
+    }
   }
 }

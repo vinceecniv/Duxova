@@ -19,10 +19,10 @@ class Repos(unittest.TestCase):
                 for repo in repos: self.assertIn(f"[{repo}]", text)
     def test_toggle_touches_one_repo(self):
         self.assertFalse(cli.repo_enabled("duxova-niri-git")); cli.set_repo("duxova-niri-git", True)
-        self.assertTrue(cli.repo_enabled("duxova-niri-git")); self.assertFalse(cli.repo_enabled("duxova-niri-latest"))
+        self.assertTrue(cli.repo_enabled("duxova-niri-git")); self.assertTrue(cli.repo_enabled("duxova-niri"))
         cli.set_repo("duxova-niri-git", False); self.assertFalse(cli.repo_enabled("duxova-niri-git")); self.assertTrue(cli.repo_enabled("duxova-hyprland"))
     def test_channel_detection(self):
-        self.assertEqual(cli.current_channel("niri"), "stable"); cli.set_repo("duxova-niri-latest", True); self.assertEqual(cli.current_channel("niri"), "latest")
+        self.assertEqual(cli.current_channel("niri"), "stable"); cli.set_repo("duxova-niri-git", True); self.assertEqual(cli.current_channel("niri"), "git")
         self.assertEqual(cli.current_channel("shell"), "stable"); cli.set_repo("duxova-dms-git", True); self.assertEqual(cli.current_channel("shell"), "git")
 
 class DefaultWm(unittest.TestCase):
@@ -32,6 +32,17 @@ class DefaultWm(unittest.TestCase):
             with mock.patch.object(cli, "GREETD", cfg):
                 for wm in cli.WMS:
                     cli.set_default_wm(wm); self.assertEqual(cli.default_wm(), wm)
+
+class Extras(unittest.TestCase):
+    def test_crypttab_keeps_the_rest(self):
+        text = "# note\nluks-1 UUID=1 none discard\nluks-2 UUID=2\n"
+        on = cli.crypttab_with(text, True)
+        self.assertEqual(on, "# note\nluks-1 UUID=1 none discard,tpm2-device=auto\nluks-2 UUID=2 none tpm2-device=auto\n")
+        self.assertEqual(cli.crypttab_with(on, True), on)
+        self.assertEqual(cli.crypttab_with(on, False), "# note\nluks-1 UUID=1 none discard\nluks-2 UUID=2 none\n")
+    def test_fcitx_profile(self):
+        text = cli.fcitx_profile("us-intl", ["pinyin", "mozc"])
+        self.assertIn("[Groups/0/Items/0]\nName=keyboard-us-intl", text); self.assertIn("[Groups/0/Items/2]\nName=mozc", text)
 
 class Cpu(unittest.TestCase):
     def test_v3(self):

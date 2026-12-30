@@ -1,6 +1,21 @@
 {
   "policies": {
+    "NoDefaultBookmarks": true,
+    "DisplayBookmarksToolbar": "always",
+    "OverrideFirstRunPage": "https://duxlabs.dev/",
     "Preferences": {
+      "browser.newtabpage.pinned": {
+        "Value": "[]",
+        "Status": "default"
+      },
+      "browser.startup.homepage": {
+        "Value": "about:home",
+        "Status": "default"
+      },
+      "datareporting.policy.firstRunURL": {
+        "Value": "",
+        "Status": "default"
+      },
       "widget.use-xdg-desktop-portal.file-picker": {
         "Value": 1,
         "Status": "default"

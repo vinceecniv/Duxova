@@ -1,0 +1,9 @@
+[duxova]
+name=Duxova
+baseurl=https://download.copr.fedorainfracloud.org/results/@PROJECT@/fedora-$releasever-$basearch/
+type=rpm-md
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/@PROJECT@/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+priority=80

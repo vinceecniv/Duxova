@@ -10,6 +10,10 @@ binds {
     Mod+T hotkey-overlay-title="Open Terminal" { spawn "kitty"; }
     Mod+Return hotkey-overlay-title="Open Terminal" { spawn "kitty"; }
     Mod+E hotkey-overlay-title="Files" { spawn "dfiles"; }
+    // Mod by itself; combinations keep working. Needs niri 26.12.
+    Mod hotkey-overlay-title=null {
+        release { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    }
     Mod+Space hotkey-overlay-title="Application Launcher" {
         spawn "dms" "ipc" "call" "spotlight" "toggle";
     }

@@ -1,0 +1,14 @@
+{
+  "id": "duxova",
+  "name": "Duxova",
+  "description": "Welcome window and snapshots of Duxova",
+  "version": "1.0.0",
+  "author": "Duxova",
+  "license": "MIT",
+  "type": "daemon",
+  "capabilities": ["system"],
+  "component": "./Main.qml",
+  "icon": "waving_hand",
+  "requires_dms": ">=2.0.0",
+  "permissions": ["process"]
+}

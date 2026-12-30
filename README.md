@@ -18,8 +18,9 @@ A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-she
 | Window managers | Niri (default), Hyprland, MangoWC, Sway, labwc, Scroll, Miracle WM, Umbriel |
 | Boot | GRUB and Plymouth in the Duxova style, with a Material 3 loading shape, Secure Boot through Fedora's signed chain |
 | Disk | btrfs subvolumes, separate `/boot`, optional LUKS2 with a graphical prompt |
-| Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB. Btrfs Assistant as the GUI |
+| Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB (the menu hides after a good start; hold Shift or press Esc). Own window, which also opens Btrfs Assistant |
 | Defaults | RPM Fusion codecs and hardware decoding, Flathub, 10 parallel dnf downloads, zram, fstrim, fwupd, Bibata cursors |
+| Welcome window | Key bindings, look, and one-click extras: NVIDIA, Pika Backup, Microsoft fonts, unlocking the disk with the TPM, gaming, Chinese/Japanese/Korean input |
 | Installer | Calamares in a live session with Dux Shell on labwc, which also starts without 3D |
 
 ## Build
@@ -43,9 +44,12 @@ duxova wm add sway             # another window manager; choose it at login
 duxova wm default hyprland     # also runs the login screen on it
 duxova channel                 # what each component follows
 duxova channel shell git       # Dux Shell from git; "stable" goes back
-duxova channel niri latest     # stable (Fedora), latest (upstream release) or git
+duxova channel niri git        # stable (upstream release) or git
 duxova snapshot                # list; also create and rollback
 duxova nvidia                  # NVIDIA driver, with Secure Boot keys when needed
+duxova tpm on                  # unlock the encrypted disk with the TPM; needs Secure Boot
+duxova gaming                  # Steam, GameMode, MangoHud
+duxova input ja                # type Chinese (zh), Japanese (ja) or Korean (ko)
 duxova ms-fonts                # the real Arial, Verdana, Georgia...; free stand-ins are there already
 ```
 
@@ -60,4 +64,5 @@ Niri and Miracle WM need 3D acceleration. In a VM, turn it on or choose another 
 | `image/` | Package lists of the image |
 | `build/` | Container and build scripts |
 | `scripts/` | Imports from upstream: compositor configs, bar layout, plugins |
+| `copr/`, `build/srpms.sh` | Publishing the packages in Copr; not in use yet |
 | `docs/` | [Design](docs/design.md), [testing](docs/testing.md) |

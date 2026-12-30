@@ -10,3 +10,6 @@ RUN dnf -y --setopt=install_weak_deps=False install \
       qemu-ui-egl-headless qemu-ui-opengl qemu-ui-gtk mesa-dri-drivers edk2-ovmf \
       jq git-core diffutils findutils which \
  && dnf clean all
+# Container images leave out translations and manual pages, and what is installed from here would too.
+RUN rm -f /etc/rpm/macros.image-language-conf && sed -i '/^tsflags=/d' /etc/dnf/dnf.conf \
+ && [ "$(rpm -E %_install_langs)" = all ]

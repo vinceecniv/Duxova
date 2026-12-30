@@ -8,6 +8,22 @@ install -d "$home/.config/labwc"
 echo '/usr/libexec/duxova/start-installer &' >> "$home/.config/labwc/autostart"
 # No menu on the background here: its Exit would end the installation.
 sed -i '/<context name="Root">/ s|<action name="Execute"[^>]*>|<action name="None"/>|' "$home/.config/labwc/rc.xml"
+# Nothing installed here would last, so no Software Depot; that comes with the installation.
+python3 - "$home" <<'PY'
+import json, sys
+from pathlib import Path
+home = Path(sys.argv[1])
+path = home / ".config/dms/plugin_settings.json"
+plugins = json.loads(path.read_text())
+plugins["dankSoftwareDepot"]["enabled"] = False
+path.write_text(json.dumps(plugins))
+path = home / ".config/dms/settings.json"
+settings = json.loads(path.read_text())
+for bar in settings["barConfigs"]:
+    bar["rightWidgets"] = [w for w in bar["rightWidgets"] if w != "dankSoftwareDepot"]
+path.write_text(json.dumps(settings))
+(home / ".local/share/applications/io.github.vinceecniv.DuxSoftwareDepot.desktop").unlink(missing_ok=True)
+PY
 chown -R liveuser:liveuser "$home"
 # Without a layout the installer starts from the first in the list ("custom"), which is not valid.
 install -d /etc/X11/xorg.conf.d
