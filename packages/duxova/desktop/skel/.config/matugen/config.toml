@@ -45,3 +45,7 @@ output_path = "~/.local/share/icons/hicolor/scalable/apps/org.gnome.Loupe.svg"
 [templates."icon-org.gnome.seahorse.Application"]
 input_path = "/usr/share/duxova/matugen/icons/org.gnome.seahorse.Application.svg"
 output_path = "~/.local/share/icons/hicolor/scalable/apps/org.gnome.seahorse.Application.svg"
+
+[templates."icon-org.gnome.World.PikaBackup"]
+input_path = "/usr/share/duxova/matugen/icons/org.gnome.World.PikaBackup.svg"
+output_path = "~/.local/share/icons/hicolor/scalable/apps/org.gnome.World.PikaBackup.svg"
