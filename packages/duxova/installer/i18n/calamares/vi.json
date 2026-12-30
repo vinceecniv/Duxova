@@ -136,5 +136,8 @@
  },
  "WelcomePage": {
   "%1 Support": "Hỗ trợ %1"
+ },
+ "Calamares::ExecutionViewStep": {
+  "Toggle log": "Nhật ký"
  }
 }

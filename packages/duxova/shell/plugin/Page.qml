@@ -46,7 +46,7 @@ DFloatingWindow {
                 id: column
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.min(640, parent.width - Theme.spacingXL * 2)
-                spacing: Theme.spacingS
+                spacing: Theme.spacingXL
             }
         }
 

@@ -2,7 +2,9 @@
  "welcome_title": "Welcome to Duxova",
  "welcome_text": "A few things to get you started. You find this window again as Duxova in the launcher.",
  "keys_title": "Handy keys",
- "key_apps": "Apps, or just Super",
+ "key_launcher": "Launcher: apps, files and more",
+ "key_focus": "Other window",
+ "key_move": "Move window",
  "key_terminal": "Terminal",
  "key_close": "Close window",
  "key_settings": "Settings",
@@ -90,5 +92,9 @@
  "snap_kept": "Is kept",
  "snap_rename": "Name",
  "snap_save": "Save",
- "per_app": "Choose per app"
+ "per_app": "Choose per app",
+ "all_settings_title": "All this and much more in Dux Settings",
+ "all_settings_text": "Bar, dock, launcher, screens, sound, network and everything else.",
+ "wm_preferred": "the Dux default, recommended",
+ "docs": "Dux documentation"
 }

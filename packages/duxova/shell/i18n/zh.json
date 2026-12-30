@@ -2,7 +2,9 @@
  "welcome_title": "欢迎使用 Duxova",
  "welcome_text": "几项入门设置。你可以在启动器中以 Duxova 找到此窗口。",
  "keys_title": "常用按键",
- "key_apps": "应用，或仅按 Super",
+ "key_launcher": "启动器：应用、文件等",
+ "key_focus": "其他窗口",
+ "key_move": "移动窗口",
  "key_terminal": "终端",
  "key_close": "关闭窗口",
  "key_settings": "设置",
@@ -90,5 +92,9 @@
  "snap_kept": "已保留",
  "snap_rename": "命名",
  "snap_save": "保存",
- "per_app": "按应用选择"
+ "per_app": "按应用选择",
+ "all_settings_title": "这些以及更多设置都在 Dux Settings 中",
+ "all_settings_text": "栏、程序坞、启动器、屏幕、声音、网络以及其他一切。",
+ "wm_preferred": "Dux 默认，推荐",
+ "docs": "Dux 文档"
 }

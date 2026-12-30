@@ -4,7 +4,14 @@
   "&Install Now": "Nu &installeren",
   "Go &Back": "&Terug",
   "Cancel the installation process without changing the system.": "De installatie afbreken zonder het systeem te wijzigen.",
-  "Cancel Installation?": "Installatie afbreken?"
+  "Cancel Installation?": "Installatie afbreken?",
+  "&Done": "&Klaar",
+  "&Install": "&Installeren",
+  "The installation is complete. Close the installer.": "Duxova is geïnstalleerd. Sluit het installatieprogramma.",
+  "&Yes": "&Ja",
+  "Installation Failed": "Installeren is mislukt",
+  "The %1 installer is about to make changes to your disk in order to install %2.<br/><strong>You will not be able to undo these changes.</strong>": "Het installatieprogramma gaat nu je schijf aanpassen om %2 te installeren.<br/><strong>Dit kun je niet ongedaan maken.</strong>",
+  "Do you really want to cancel the current install process?\nThe installer will quit and all changes will be lost.": "Wil je het installeren echt afbreken?\nHet installatieprogramma sluit en alle wijzigingen gaan verloren."
  },
  "Calamares::ProcessJob": {
   "Running command %1 in target system…": "Opdracht %1 uitvoeren in het nieuwe systeem…",
@@ -137,5 +144,18 @@
  },
  "WelcomePage": {
   "%1 Support": "Hulp bij %1"
+ },
+ "Calamares::ExecutionViewStep": {
+  "Toggle log": "Log tonen",
+  "Install": "Installeren"
+ },
+ "FinishedViewStep": {
+  "Finish": "Klaar"
+ },
+ "FinishedPage": {
+  "&Restart now": "&Nu opnieuw opstarten",
+  "<h1>All done.</h1><br/>%1 has been installed on your computer.<br/>You may now restart into your new system, or continue using the %2 Live environment.": "<h1>Klaar!</h1><br/>%1 is op je computer geïnstalleerd.<br/>Start opnieuw op om het te gebruiken, of blijf nog even in de live-omgeving van %2.",
+  "<html><head/><body><p>When this box is checked, your system will restart immediately when you click on <span style=\"font-style:italic;\">Done</span> or close the installer.</p></body></html>": "<html><head/><body><p>Met een vinkje start de computer opnieuw op zodra je op <span style=\"font-style:italic;\">Klaar</span> klikt of het installatieprogramma sluit.</p></body></html>",
+  "<h1>Installation Failed</h1><br/>%1 has not been installed on your computer.<br/>The error message was: %2.": "<h1>Installeren is mislukt</h1><br/>%1 is niet op je computer geïnstalleerd.<br/>De foutmelding was: %2."
  }
 }

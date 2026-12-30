@@ -19,6 +19,8 @@ SettingsRow {
     property var openCommand: []
     property string buttonText: words.install
     property string input: ""
+    property string linkText: ""  // a page to read before the button is pressed
+    property string link: ""
     property bool ready: true
     property alias busy: runner.running
     property alias output: runner.output
@@ -70,6 +72,13 @@ SettingsRow {
             font.pixelSize: Theme.fontSizeSmall
             wrapMode: Text.WordWrap
         }
+    }
+
+    DButton {
+        visible: root.link !== "" && !root.done
+        variant: "text"
+        text: root.linkText
+        onClicked: Qt.openUrlExternally(root.link)
     }
 
     DButton {

@@ -2,7 +2,9 @@
  "welcome_title": "Duxova へようこそ",
  "welcome_text": "はじめに役立つ項目です。このウィンドウはランチャーの「Duxova」から開けます。",
  "keys_title": "便利なキー",
- "key_apps": "アプリ（Super だけでも可）",
+ "key_launcher": "ランチャー: アプリ、ファイルなど",
+ "key_focus": "別のウィンドウ",
+ "key_move": "ウィンドウを移動",
  "key_terminal": "ターミナル",
  "key_close": "ウィンドウを閉じる",
  "key_settings": "設定",
@@ -90,5 +92,9 @@
  "snap_kept": "保持中",
  "snap_rename": "名前を付ける",
  "snap_save": "保存",
- "per_app": "アプリごとに選ぶ"
+ "per_app": "アプリごとに選ぶ",
+ "all_settings_title": "これらを含むすべての設定は Dux Settings に",
+ "all_settings_text": "バー、ドック、ランチャー、画面、サウンド、ネットワークなど。",
+ "wm_preferred": "Dux の標準、推奨",
+ "docs": "Dux のドキュメント"
 }

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 22:30:00 +0100
+Subject: [PATCH] Room between the progress bar and the log button, and its text translated
+
+---
+--- a/src/libcalamaresui/viewpages/ExecutionViewStep.cpp	2026-12-30 23:14:51.407511902 +0100
++++ b/src/libcalamaresui/viewpages/ExecutionViewStep.cpp	2026-12-30 23:14:51.426596629 +0100
+@@ -101,10 +101,12 @@
+         Branding::instance()->image(
+             { "utilities-log-viewer", "utilities-terminal", "text-x-log", "text-x-changelog", "preferences-log" },
+             QSize( 32, 32 ) ),
+-        "Toggle log" );
++        tr( "Toggle log", "@button" ) );
+     auto toggleLogButton = dynamic_cast< QToolButton* >( toolBar->widgetForAction( toggleLogAction ) );
++    CALAMARES_RETRANSLATE( toggleLogAction->setText( tr( "Toggle log", "@button" ) ); );
+     connect( toggleLogButton, &QToolButton::clicked, this, &ExecutionViewStep::toggleLog );
+ 
++    barLayout->setSpacing( Calamares::defaultFontHeight() );
+     barLayout->addWidget( m_progressBar );
+     barLayout->addWidget( toolBar );
+ 

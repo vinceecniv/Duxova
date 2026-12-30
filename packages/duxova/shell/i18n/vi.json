@@ -2,7 +2,9 @@
  "welcome_title": "Chào mừng đến với Duxova",
  "welcome_text": "Vài điều để bắt đầu. Bạn có thể tìm lại cửa sổ này với tên Duxova trong trình khởi chạy.",
  "keys_title": "Phím hữu ích",
- "key_apps": "Ứng dụng, hoặc chỉ Super",
+ "key_launcher": "Trình khởi chạy: ứng dụng, tệp và hơn nữa",
+ "key_focus": "Cửa sổ khác",
+ "key_move": "Di chuyển cửa sổ",
  "key_terminal": "Terminal",
  "key_close": "Đóng cửa sổ",
  "key_settings": "Cài đặt",
@@ -90,5 +92,9 @@
  "snap_kept": "Được giữ lại",
  "snap_rename": "Đặt tên",
  "snap_save": "Lưu",
- "per_app": "Chọn theo từng ứng dụng"
+ "per_app": "Chọn theo từng ứng dụng",
+ "all_settings_title": "Những mục này và nhiều hơn nữa trong Dux Settings",
+ "all_settings_text": "Thanh, dock, trình khởi chạy, màn hình, âm thanh, mạng và mọi thứ khác.",
+ "wm_preferred": "mặc định của Dux, khuyên dùng",
+ "docs": "Tài liệu Dux"
 }

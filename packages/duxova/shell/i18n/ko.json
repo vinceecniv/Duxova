@@ -2,7 +2,9 @@
  "welcome_title": "Duxova에 오신 것을 환영합니다",
  "welcome_text": "시작에 도움이 되는 몇 가지입니다. 이 창은 런처에서 Duxova라는 이름으로 찾을 수 있습니다.",
  "keys_title": "유용한 키",
- "key_apps": "앱, 또는 Super만",
+ "key_launcher": "런처: 앱, 파일 등",
+ "key_focus": "다른 창",
+ "key_move": "창 이동",
  "key_terminal": "터미널",
  "key_close": "창 닫기",
  "key_settings": "설정",
@@ -90,5 +92,9 @@
  "snap_kept": "보관됨",
  "snap_rename": "이름 지정",
  "snap_save": "저장",
- "per_app": "앱별로 선택"
+ "per_app": "앱별로 선택",
+ "all_settings_title": "이 설정과 더 많은 설정은 Dux Settings에서",
+ "all_settings_text": "바, 독, 런처, 화면, 소리, 네트워크 등 모든 설정이 있습니다.",
+ "wm_preferred": "Dux 기본값, 권장",
+ "docs": "Dux 문서"
 }

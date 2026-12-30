@@ -2,7 +2,9 @@
  "welcome_title": "Te damos la bienvenida a Duxova",
  "welcome_text": "Algunas cosas para empezar. Encontrarás esta ventana como Duxova en el lanzador.",
  "keys_title": "Teclas útiles",
- "key_apps": "Aplicaciones, o solo Super",
+ "key_launcher": "Lanzador: aplicaciones, archivos y más",
+ "key_focus": "Otra ventana",
+ "key_move": "Mover ventana",
  "key_terminal": "Terminal",
  "key_close": "Cerrar ventana",
  "key_settings": "Ajustes",
@@ -90,5 +92,9 @@
  "snap_kept": "Se conserva",
  "snap_rename": "Poner nombre",
  "snap_save": "Guardar",
- "per_app": "Elegir por aplicación"
+ "per_app": "Elegir por aplicación",
+ "all_settings_title": "Esto y mucho más en Dux Settings",
+ "all_settings_text": "Barra, dock, lanzador, pantallas, sonido, red y todo lo demás.",
+ "wm_preferred": "el predeterminado de Dux, recomendado",
+ "docs": "Documentación de Dux"
 }

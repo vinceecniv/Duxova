@@ -2,7 +2,9 @@
  "welcome_title": "Välkommen till Duxova",
  "welcome_text": "Några saker att börja med. Du hittar fönstret som Duxova i programstartaren.",
  "keys_title": "Praktiska tangenter",
- "key_apps": "Appar, eller bara Super",
+ "key_launcher": "Startaren: appar, filer och mer",
+ "key_focus": "Annat fönster",
+ "key_move": "Flytta fönster",
  "key_terminal": "Terminal",
  "key_close": "Stäng fönster",
  "key_settings": "Inställningar",
@@ -90,5 +92,9 @@
  "snap_kept": "Behålls",
  "snap_rename": "Namnge",
  "snap_save": "Spara",
- "per_app": "Välj per app"
+ "per_app": "Välj per app",
+ "all_settings_title": "Det här och mycket mer i Dux Settings",
+ "all_settings_text": "Fält, docka, startare, skärmar, ljud, nätverk och allt annat.",
+ "wm_preferred": "standard i Dux, rekommenderas",
+ "docs": "Dux-dokumentation"
 }

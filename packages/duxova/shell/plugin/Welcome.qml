@@ -16,6 +16,22 @@ Page {
     property var info: ({})
     readonly property bool known: info.tpm !== undefined
     property bool appsOpen: false
+    readonly property real textStart: Theme.iconSize + Theme.spacingL  // of a row with an icon
+    // What the window manager in use has in its configuration; see desktop/skel.
+    readonly property var shortcuts: [
+        ["E", I18n.tr("Files")],
+        ["T", words.key_terminal],
+        ...(CompositorService.isLabwc ? [] : [["← →", words.key_focus], ["Shift+← →", words.key_move]]),
+        ...(CompositorService.isNiri || CompositorService.isHyprland ? [["O / Tab", I18n.tr("Overview")]]
+            : CompositorService.isMango ? [["O", I18n.tr("Overview")], ["Tab", words.key_focus]]
+            : CompositorService.isUmbriel ? [["D", I18n.tr("Overview")]] : []),
+        ["Q", words.key_close],
+        [",", words.key_settings],
+        ["V", words.key_clipboard],
+        [".", words.key_emoji],
+        ["Ctrl+N", I18n.tr("Notifications")],
+        ["Alt+L", I18n.tr("Lock screen")]
+    ]
     property var languages: []
     signal snapshotsRequested
 
@@ -89,6 +105,33 @@ Page {
                     width: parent.width
                     spacing: Theme.spacingM
 
+                    Row {
+                        spacing: Theme.spacingXS
+                        DKeycap {
+                            visible: !CompositorService.isMiracle  // it has no key by itself
+                            text: "Super"
+                        }
+                        StyledText {
+                            visible: !CompositorService.isMiracle
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: " / "
+                            color: Theme.surfaceVariantText
+                        }
+                        DKeycap {
+                            text: "Super"
+                        }
+                        DKeycap {
+                            text: "␣"
+                        }
+                        StyledText {
+                            leftPadding: Theme.spacingS
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: root.words.key_launcher
+                            font.pixelSize: Theme.fontSizeMedium
+                            color: Theme.surfaceText
+                        }
+                    }
+
                     Grid {
                         id: keys
                         width: parent.width
@@ -97,7 +140,7 @@ Page {
                         rowSpacing: Theme.spacingM
 
                         Repeater {
-                            model: [["␣", root.words.key_apps], ["T", root.words.key_terminal], ["Q", root.words.key_close], [",", root.words.key_settings], ["V", root.words.key_clipboard], [".", root.words.key_emoji], ["Ctrl+N", I18n.tr("Notifications")], ["Alt+L", I18n.tr("Lock screen")]]
+                            model: root.shortcuts
 
                             Row {
                                 id: key
@@ -123,18 +166,33 @@ Page {
                                     text: key.modelData[1]
                                     font.pixelSize: Theme.fontSizeMedium
                                     color: Theme.surfaceText
-                                    elide: Text.ElideRight
+                                    wrapMode: Text.WordWrap
                                 }
                             }
                         }
                     }
 
-                    DButton {
+                    Row {
                         visible: KeybindsService.cheatsheetProvider !== ""
-                        variant: "tonal"
-                        iconName: "keyboard"
-                        text: root.words.all_keys
-                        onClicked: Quickshell.execDetached(["dms", "ipc", "call", "keybinds", "toggle", KeybindsService.cheatsheetProvider])
+                        spacing: Theme.spacingXS
+                        DButton {
+                            variant: "tonal"
+                            iconName: "keyboard"
+                            text: root.words.all_keys
+                            onClicked: Quickshell.execDetached(["dms", "ipc", "call", "keybinds", "toggle", KeybindsService.cheatsheetProvider])
+                        }
+                        Item {
+                            width: Theme.spacingS
+                            height: 1
+                        }
+                        Repeater {
+                            model: CompositorService.isNiri || CompositorService.isHyprland || CompositorService.isMango ? ["Super", "Shift", "/"] : []
+                            DKeycap {
+                                required property string modelData
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData
+                            }
+                        }
                     }
                 }
             }
@@ -230,6 +288,19 @@ Page {
                 }
             }
         }
+
+        SettingsCard {
+            SettingsRow {
+                iconName: "settings"
+                title: root.words.all_settings_title
+                subtitle: root.words.all_settings_text
+                DButton {
+                    variant: "tonal"
+                    text: root.words.open
+                    onClicked: PopoutService.openSettings()
+                }
+            }
+        }
     }
 
     Column {
@@ -275,13 +346,8 @@ Page {
                 done: root.info.fonts_done === true
                 buttonText: root.words.accept
                 command: ["pkexec", "/usr/bin/duxova", "--yes", "ms-fonts"]
-
-                body: DButton {
-                    visible: root.info.fonts_done !== true
-                    variant: "text"
-                    text: root.words.license
-                    onClicked: Qt.openUrlExternally("https://corefonts.sourceforge.net/eula.htm")
-                }
+                linkText: root.words.license
+                link: "https://corefonts.sourceforge.net/eula.htm"
             }
 
             Extra {
@@ -299,16 +365,19 @@ Page {
                 doneText: root.words.restart_note
                 onFinished: passphrase.text = ""
 
-                body: DTextField {
-                    id: passphrase
+                body: Item {
                     visible: !tpm.done && root.info.secure_boot === true
-                    height: visible ? implicitHeight : 0
                     width: parent.width
-                    placeholderText: root.words.passphrase
-                    echoMode: TextInput.Password
-                    showPasswordToggle: true
-                    leftIconName: "key"
-                    onAccepted: tpm.run()
+                    height: visible ? passphrase.implicitHeight : 0
+                    DTextField {
+                        id: passphrase
+                        x: root.textStart
+                        width: Math.min(320, parent.width - x)
+                        placeholderText: root.words.passphrase
+                        echoMode: TextInput.Password
+                        showPasswordToggle: true
+                        onAccepted: tpm.run()
+                    }
                 }
             }
 
@@ -335,6 +404,7 @@ Page {
 
                 body: Row {
                     spacing: Theme.spacingS
+                    leftPadding: root.textStart
                     visible: (root.info.input ?? []).length === 0
                     height: visible ? implicitHeight : 0
                     Repeater {
@@ -421,7 +491,14 @@ Page {
                     readonly property var wm: root.info.wms?.[modelData] ?? ({})
                     page: root
                     once: false
-                    title: wm.title ?? ""
+                    leading: Image {  // the logos that Dux Shell has for its launcher button
+                        width: 32
+                        height: 32
+                        sourceSize: Qt.size(64, 64)
+                        fillMode: Image.PreserveAspectFit
+                        source: "file://" + Theme.shellDir + "/assets/" + ({mango: "mango.png", labwc: "labwc.png", scroll: "sway.svg", miracle: "miraclewm.svg"}[modelData] ?? modelData + ".svg")
+                    }
+                    title: (wm.title ?? "") + (modelData === "niri" ? "  ·  " + root.words.wm_preferred : "")
                     subtitle: root.words["wm_" + modelData] + (["niri", "miracle"].includes(modelData) ? " " + root.words.needs_3d : "")
                     done: wm.default === true
                     ready: root.jobs === 0
@@ -506,7 +583,7 @@ Page {
                     GreeterQuickLink {
                         width: (parent.width - Theme.spacingS) / 2
                         iconName: "menu_book"
-                        title: I18n.tr("Docs", "greeter documentation link")
+                        title: root.words.docs
                         isExternal: true
                         onClicked: Qt.openUrlExternally("https://duxlabs.dev/docs/")
                     }

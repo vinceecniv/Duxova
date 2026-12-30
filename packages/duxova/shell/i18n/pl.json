@@ -2,7 +2,9 @@
  "welcome_title": "Witamy w Duxova",
  "welcome_text": "Kilka rzeczy na początek. To okno znajdziesz jako Duxova w programie uruchamiającym.",
  "keys_title": "Przydatne klawisze",
- "key_apps": "Aplikacje, lub samo Super",
+ "key_launcher": "Launcher: aplikacje, pliki i więcej",
+ "key_focus": "Inne okno",
+ "key_move": "Przenieś okno",
  "key_terminal": "Terminal",
  "key_close": "Zamknij okno",
  "key_settings": "Ustawienia",
@@ -90,5 +92,9 @@
  "snap_kept": "Zachowana",
  "snap_rename": "Nazwij",
  "snap_save": "Zapisz",
- "per_app": "Wybierz dla każdej aplikacji"
+ "per_app": "Wybierz dla każdej aplikacji",
+ "all_settings_title": "To i wiele więcej w Dux Settings",
+ "all_settings_text": "Pasek, dok, launcher, ekrany, dźwięk, sieć i cała reszta.",
+ "wm_preferred": "domyślny w Dux, zalecany",
+ "docs": "Dokumentacja Dux"
 }

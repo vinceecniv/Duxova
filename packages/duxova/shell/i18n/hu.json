@@ -2,7 +2,9 @@
  "welcome_title": "Üdvözöl a Duxova",
  "welcome_text": "Néhány dolog kezdésnek. Ezt az ablakot Duxova néven találod az indítóban.",
  "keys_title": "Hasznos billentyűk",
- "key_apps": "Alkalmazások, vagy csak Super",
+ "key_launcher": "Indító: alkalmazások, fájlok és más",
+ "key_focus": "Másik ablak",
+ "key_move": "Ablak mozgatása",
  "key_terminal": "Terminál",
  "key_close": "Ablak bezárása",
  "key_settings": "Beállítások",
@@ -90,5 +92,9 @@
  "snap_kept": "Megőrizve",
  "snap_rename": "Elnevezés",
  "snap_save": "Mentés",
- "per_app": "Választás alkalmazásonként"
+ "per_app": "Választás alkalmazásonként",
+ "all_settings_title": "Mindez és még sok más a Dux Settingsben",
+ "all_settings_text": "Sáv, dokk, indító, képernyők, hang, hálózat és minden egyéb.",
+ "wm_preferred": "a Dux alapértelmezése, ajánlott",
+ "docs": "Dux-dokumentáció"
 }
