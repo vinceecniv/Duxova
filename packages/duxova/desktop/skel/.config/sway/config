@@ -1,6 +1,6 @@
 # Duxova defaults for sway. The keys follow the stock Dux Shell binds.
 set $mod Mod4
-set $term ghostty
+set $term kitty
 set $dms exec dms ipc call
 
 exec /usr/libexec/duxova/session-start sway

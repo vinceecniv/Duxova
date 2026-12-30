@@ -1,27 +1,22 @@
 #!/usr/bin/env bash
-# Render every Duxova image from the logo SVG. Usage: render.sh <output dir>
+# Render every Duxova image from the logo files. Usage: render.sh <output dir>
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); out=${1:?output dir}
-logo=$here/icons/duxova-logo.svg
+logo=$here/logo/duxova-logo.svg
 BG=#141218 ACCENT=#D0BCFF
 mkdir -p "$out"/{plymouth,grub/icons,backgrounds,icons,installer}
 
 rsvg-convert -h 512 "$logo" -o "$out/icons/duxova-logo.png"
 for s in 48 128 256; do rsvg-convert -w $s -h $s "$logo" -o "$out/icons/duxova-logo-$s.png"; done
 
-# Wallpaper: two soft glows on the surface color, no logo.
-magick -size 1920x1080 xc:"$BG" \
-  \( -size 1920x1080 -define gradient:center=300,1000 -define gradient:radii=1500,1100 radial-gradient:'#4F378B'-black \) -compose screen -composite \
-  \( -size 1920x1080 -define gradient:center=1750,60 -define gradient:radii=1100,800 radial-gradient:'#5B3A4E'-black \) -compose screen -composite \
-  -resize 3840x2160 -attenuate 0.04 +noise Gaussian -quality 92 "$out/backgrounds/duxova.jpg"
+# Wallpaper: the default background of Dux Shell with our logo.
+wallpaper=$(mktemp); python3 "$here/wallpaper.py" > "$wallpaper"
+rsvg-convert -w 3840 -h 2160 "$wallpaper" | magick - -sampling-factor 4:4:4 -quality 94 "$out/backgrounds/duxova.jpg"; rm "$wallpaper"
 
-# Plymouth (two-step): logo as watermark, arc spinner as throbber.
-rsvg-convert -h 180 "$logo" -o "$out/plymouth/watermark.png"
-for i in $(seq 0 35); do
-  n=$(printf '%04d' $((i + 1)))
-  printf '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="19" fill="none" stroke="#2B2930" stroke-width="4"/><g transform="rotate(%d 24 24)"><path d="M24 5 A19 19 0 0 1 43 24" fill="none" stroke="%s" stroke-width="4" stroke-linecap="round"/></g></svg>' $((i * 10)) "$ACCENT" \
-    | rsvg-convert -o "$out/plymouth/throbber-$n.png"
-done
+# Plymouth (two-step): logo as watermark, a turning Material 3 sunny shape as throbber.
+rsvg-convert -h 170 "$logo" -o "$out/plymouth/watermark.png"
+frames=$(mktemp -d); python3 "$here/logo.py" spinner "$frames"
+for f in "$frames"/*.svg; do rsvg-convert "$f" -o "$out/plymouth/$(basename "${f%.svg}").png"; done; rm -r "$frames"
 cp "$out/plymouth/throbber-0001.png" "$out/plymouth/animation-0001.png"
 svg() { rsvg-convert -o "$out/plymouth/$1.png"; }
 echo '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="48"><rect x="1" y="1" width="318" height="46" rx="23" fill="#211F26" stroke="#D0BCFF" stroke-width="2"/></svg>' | svg entry
@@ -31,7 +26,7 @@ echo '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><path d="M1
 echo '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="20"><rect x="1" y="1" width="26" height="18" rx="4" fill="none" stroke="#CAC4D0" stroke-width="2"/><path d="M6 7h16M6 12h16" stroke="#CAC4D0" stroke-width="2" stroke-dasharray="3 2"/></svg>' | svg keyboard
 
 # GRUB: flat background with the logo, rounded selection as a 9-slice.
-magick -size 1920x1080 xc:"$BG" \( "$out/icons/duxova-logo.png" -resize x190 \) -gravity north -geometry +0+150 -composite -depth 8 "PNG24:$out/grub/background.png"
+magick -size 1920x1080 xc:"$BG" \( "$out/icons/duxova-logo.png" -resize x170 \) -gravity north -geometry +0+160 -composite -depth 8 "PNG24:$out/grub/background.png"
 slice() { # slice <name> <fill>
   magick -size 30x30 xc:none -fill "$2" -draw 'roundrectangle 0,0 29,29 10,10' "$out/grub/$1.png"
   local x y; declare -A X=([w]=0 [c]=10 [e]=20) Y=([n]=0 [c]=10 [s]=20)
@@ -44,7 +39,8 @@ slice select '#4F378B'
 slice item none  # the same size as select, so that all texts line up
 slice bar '#2B2930'
 slice fill "$ACCENT"
-font=$(fc-match -f '%{file}' 'Inter:style=Regular')
+font=$(fc-match -f '%{file}' 'Google Sans Flex')
+[[ $font == *GoogleSansFlex* ]] || { echo "Google Sans Flex is not installed" >&2; exit 1; }
 mkfont=$(command -v grub2-mkfont || command -v grub-mkfont)
 for s in 18 24; do "$mkfont" -s $s -n "Duxova $s" -o "$out/grub/duxova-$s.pf2" "$font"; done
 
@@ -65,5 +61,8 @@ open(sys.argv[2], "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:x
 P
 
 # Installer.
+python3 "$here/wm-art.py" "$out/installer"
+for f in "$out"/installer/wm-*.svg; do rsvg-convert -w 1200 "$f" -o "${f%.svg}.png"; done
 cp "$out/icons/duxova-logo-256.png" "$out/installer/logo.png"
-magick -size 900x360 xc:none \( "$out/icons/duxova-logo.png" -resize x300 \) -gravity center -composite "$out/installer/welcome.png"
+rsvg-convert -h 120 "$here/logo/duxova-wordmark-dark.svg" -o "$out/installer/wordmark.png"
+magick -size 900x360 xc:none "$out/installer/wordmark.png" -gravity center -composite "$out/installer/welcome.png"

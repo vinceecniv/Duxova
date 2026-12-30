@@ -21,6 +21,8 @@ WMS = {
     "labwc": ("labwc", "duxova-wm-labwc", "labwc", "labwc", "labwc"),
     "scroll": ("Scroll", "duxova-wm-scroll", "scroll", "scroll", "scroll"),
     "miracle": ("Miracle WM", "duxova-wm-miracle", "miracle-wm", "miracle-wm", "miracle-wm"),
+    # The login screen has no support for Umbriel and runs on labwc.
+    "umbriel": ("Umbriel", "duxova-wm-umbriel", "labwc", "umbriel", "umbriel"),
 }
 
 # channel: repositories to turn on, packages the channel installs. The other
@@ -45,6 +47,12 @@ COMPONENTS = {
         "title": "Hyprland",
         "channels": {"stable": ["duxova-hyprland"], "git": ["duxova-hyprland"]},
         "swap": [("hyprland", "hyprland-git"), ("hyprland-uwsm", "hyprland-git-uwsm")],
+    },
+    "umbriel": {
+        "title": "Umbriel",
+        "channels": {"stable": ["duxova-umbriel"], "git": ["duxova-umbriel", "duxova-umbriel-git"]},
+        "packages": ["umbriel", "xdg-desktop-portal-umbriel"],
+        "needs_v3": ["git"],
     },
 }
 
@@ -92,7 +100,11 @@ def set_repo(repo, enabled):
 # --- window managers -------------------------------------------------------
 
 def default_wm():
-    match = re.search(r"--command\s+(\S+?)[\"\s]", GREETD.read_text()) if GREETD.exists() else None
+    text = GREETD.read_text() if GREETD.exists() else ""
+    chosen = re.search(r"(?m)^# duxova-wm: (\S+)$", text)
+    if chosen and chosen[1] in WMS:
+        return chosen[1]
+    match = re.search(r"--command\s+(\S+?)[\"\s]", text)
     return next((k for k, v in WMS.items() if match and v[2] == match[1]), None)
 
 
@@ -100,6 +112,7 @@ def set_default_wm(wm):
     """The compositor the login screen runs on, and the preselected session."""
     text = GREETD.read_text()
     new = re.sub(r"(--command\s+)[^\s\"]+", rf"\g<1>{WMS[wm][2]}", text)
+    new = re.sub(r"(?m)^# duxova-wm:.*\n?", "", new).rstrip("\n") + f"\n# duxova-wm: {wm}\n"
     GREETD.write_text(new)
 
 
@@ -151,6 +164,11 @@ def current_channel(component):
     return "stable"
 
 
+def cpu_v3(cpuinfo="/proc/cpuinfo"):
+    flags = re.search(r"(?m)^flags\s*:(.*)$", Path(cpuinfo).read_text())
+    return bool(flags) and {"avx2", "bmi1", "bmi2", "fma", "movbe", "f16c"} <= set(flags[1].split())
+
+
 def cmd_channel(args):
     if not args.component:
         for key, spec in COMPONENTS.items():
@@ -162,6 +180,8 @@ def cmd_channel(args):
         return
     if args.channel not in spec["channels"]:
         die(f"{args.component} has these channels: {', '.join(spec['channels'])}")
+    if args.channel in spec.get("needs_v3", ()) and not cpu_v3():
+        die(f"the {args.channel} packages of {spec['title']} need a processor with x86-64-v3 (AVX2)")
     need_root()
     wanted = spec["channels"][args.channel]
     every = {repo for repos in spec["channels"].values() for repo in repos}

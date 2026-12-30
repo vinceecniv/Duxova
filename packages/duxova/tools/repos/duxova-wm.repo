@@ -34,3 +34,26 @@ enabled=1
 priority=95
 includepkgs=hypr*,aquamarine*,glaze*,xdg-desktop-portal-hyprland*
 
+[duxova-umbriel]
+name=Copr lavishdearth/umbriel
+baseurl=https://download.copr.fedorainfracloud.org/results/lavishdearth/umbriel/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/lavishdearth/umbriel/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+priority=95
+includepkgs=umbriel*,xdg-desktop-portal-umbriel*
+
+[duxova-umbriel-git]
+name=Copr hubleyku/noctalia
+baseurl=https://download.copr.fedorainfracloud.org/results/hubleyku/noctalia/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/hubleyku/noctalia/pubkey.gpg
+repo_gpgcheck=0
+enabled=0
+priority=85
+includepkgs=umbriel*,xdg-desktop-portal-umbriel*

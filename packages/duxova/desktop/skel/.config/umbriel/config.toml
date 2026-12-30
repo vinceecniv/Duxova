@@ -1,0 +1,111 @@
+# Duxova defaults for Umbriel. The keys follow the stock Dux Shell binds.
+# Reference: https://docs.noctalia.dev/umbriel/  Check edits with: umbriel config validate
+
+# Dux Shell writes these files from its settings.
+[include.optional]
+files = ["dms/layout.toml", "dms/cursor.toml", "dms/windowrules.toml"]
+
+[general]
+show_cheatsheet = false
+
+[input.keyboard]
+numlock_toggle = true
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+
+[layout]
+extent_presets = [0.333, 0.5, 0.667]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+
+[[window_rule]]
+match.app_id = '^dev\.duxlabs\.(shell|files\.chooser)$'
+default_floating = true
+
+[keybinds]
+# Applications and shell
+"Mod+Return" = { action = "spawn kitty", repeat = false }
+"Mod+T" = { action = "spawn kitty", repeat = false }
+"Mod+E" = { action = "spawn dfiles", repeat = false }
+"Mod+Space" = { action = "spawn dms ipc call spotlight toggle", repeat = false }
+"Mod+V" = { action = "spawn dms ipc call clipboard toggle", repeat = false }
+"Mod+Period" = { action = "spawn dms ipc call emojiPicker toggle", repeat = false }
+"Mod+A" = { action = "spawn dms ipc call control-center toggle", repeat = false }
+"Mod+Comma" = { action = "spawn dms ipc call settings focusOrToggle", repeat = false }
+"Mod+N" = { action = "spawn dms ipc call notepad toggle", repeat = false }
+"Mod+Ctrl+N" = { action = "spawn dms ipc call notifications toggle", repeat = false }
+"Mod+Y" = { action = "spawn dms ipc call dash toggle wallpaper", repeat = false }
+"Mod+X" = { action = "spawn dms ipc call powermenu toggle", repeat = false }
+"Mod+Alt+L" = { action = "spawn dms ipc call lock lock", repeat = false }
+"Ctrl+Alt+Delete" = { action = "spawn dms ipc call processlist focusOrToggle", repeat = false }
+"Print" = { action = "spawn dms screenshot", repeat = false }
+"XF86AudioRaiseVolume" = { action = "spawn dms ipc call audio increment 3", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn dms ipc call audio decrement 3", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn dms ipc call audio mute", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn dms ipc call audio micmute", allow_when_locked = true }
+"XF86AudioPlay" = { action = "spawn dms ipc call mpris playPause", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn dms ipc call mpris next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn dms ipc call mpris previous", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn dms ipc call brightness increment 5 ''", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn dms ipc call brightness decrement 5 ''", allow_when_locked = true }
+
+# Windows
+"Mod+Q" = { action = "window-close", repeat = false }
+"Alt+F4" = { action = "window-close", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Shift+T" = { action = "window-toggle-floating", repeat = false }
+"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+D" = { action = "overview-toggle", repeat = false }
+"Mod+Shift+E" = { action = "session-quit", repeat = false }
+"Mod+Shift+R" = { action = "config-reload", repeat = false }
+"Mod+H" = "window-focus-left"
+"Mod+Shift+H" = "column-move-left"
+"Mod+Left" = "window-focus-left"
+"Mod+Shift+Left" = "column-move-left"
+"Mod+J" = "window-focus-down"
+"Mod+Shift+J" = "window-move-down"
+"Mod+Down" = "window-focus-down"
+"Mod+Shift+Down" = "window-move-down"
+"Mod+K" = "window-focus-up"
+"Mod+Shift+K" = "window-move-up"
+"Mod+Up" = "window-focus-up"
+"Mod+Shift+Up" = "window-move-up"
+"Mod+L" = "window-focus-right"
+"Mod+Shift+L" = "column-move-right"
+"Mod+Right" = "window-focus-right"
+"Mod+Shift+Right" = "column-move-right"
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+"Mod+BracketLeft" = "window-consume-left"
+"Mod+BracketRight" = "window-consume-right"
+"Mod+U" = "workspace-next"
+"Mod+I" = "workspace-previous"
+"Mod+WheelUp" = "workspace-previous"
+"Mod+WheelDown" = "workspace-next"
+"Alt+Tab" = "window-focus-next"
+"Alt+Shift+Tab" = "window-focus-previous"
+"Mod+1" = "workspace-switch --index 1"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"

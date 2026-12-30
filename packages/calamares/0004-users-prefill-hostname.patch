@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 12:00:00 +0100
+Subject: [PATCH] Fill in the computer name at once
+
+Fill in the computer name at once if the template needs no user name.
+---
+diff -ru c/src/modules/users/Config.cpp d/src/modules/users/Config.cpp
+--- c/src/modules/users/Config.cpp	2026-12-30 17:07:31.326955647 +0100
++++ d/src/modules/users/Config.cpp	2026-12-30 17:07:57.086601248 +0100
+@@ -1011,6 +1011,10 @@
+         m_forbiddenHostNames = Calamares::getStringList( hostnameSettings, "forbidden_names" );
+         m_forbiddenHostNames << alwaysForbiddenHostNames();
+         tidy( m_forbiddenHostNames );
++
++        // Show a name that does not depend on the user right away.
++        setHostName( makeHostnameSuggestion( m_hostnameTemplate, QStringList(), QString() ) );
++        m_customHostName = false;
+     }
+ 
+     setConfigurationDefaultGroups( configurationMap, m_defaultGroups );

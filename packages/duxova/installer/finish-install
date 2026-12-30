@@ -3,7 +3,7 @@
 # target, from Calamares or from the install test. Usage: finish-install <wm>
 set -euo pipefail
 wm=${1:-niri}
-declare -A greeter=([niri]=niri [hyprland]=hyprland [mango]=mango [sway]=sway [labwc]=labwc [scroll]=scroll [miracle]=miracle-wm)
+declare -A greeter=([niri]=niri [hyprland]=hyprland [mango]=mango [sway]=sway [labwc]=labwc [scroll]=scroll [miracle]=miracle-wm [umbriel]=labwc)
 [ -n "${greeter[$wm]-}" ] || { echo "unknown window manager: $wm" >&2; exit 1; }
 step() { echo "== $*"; }
 
@@ -17,6 +17,14 @@ rm -rf /etc/greetd/config.toml /var/cache/dms-greeter/*
 
 step "Login screen"
 sed "s/@COMPOSITOR@/${greeter[$wm]}/" /usr/share/duxova/greetd.toml > /etc/greetd/config.toml
+echo "# duxova-wm: $wm" >> /etc/greetd/config.toml
+# With one account it is already chosen the first time.
+mapfile -t people < <(awk -F: '$3 >= 1000 && $3 < 60000 {print $1}' /etc/passwd)
+if [ ${#people[@]} -eq 1 ]; then
+  install -d -o greeter -g greeter /var/cache/dms-greeter/.local /var/cache/dms-greeter/.local/state
+  echo "{\"lastSuccessfulUser\": \"${people[0]}\"}" > /var/cache/dms-greeter/.local/state/memory.json
+  chown greeter:greeter /var/cache/dms-greeter/.local/state/memory.json
+fi
 # Compositors that do not ask systemd-localed read the layout from here.
 if [ -f /etc/X11/xorg.conf.d/00-keyboard.conf ]; then
   xkb() { sed -n "s/^ *Option \"$1\" \"\(.*\)\"/\1/p" /etc/X11/xorg.conf.d/00-keyboard.conf | head -1; }

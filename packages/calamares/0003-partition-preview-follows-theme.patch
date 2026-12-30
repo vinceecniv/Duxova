@@ -1,0 +1,87 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 12:00:00 +0100
+Subject: [PATCH] Disk preview follows the theme
+
+Disk preview: text in the colours of the theme instead of black, softer bars.
+---
+diff -ru b/src/modules/partition/core/ColorUtils.cpp c/src/modules/partition/core/ColorUtils.cpp
+--- b/src/modules/partition/core/ColorUtils.cpp	2026-12-30 17:07:31.253353295 +0100
++++ c/src/modules/partition/core/ColorUtils.cpp	2026-12-30 17:07:31.335111824 +0100
+@@ -32,21 +32,21 @@
+ static const int NUM_NEW_PARTITION_COLORS = 4;
+ //Let's try to use the Breeze palette
+ static const QColor PARTITION_COLORS[ NUM_PARTITION_COLORS ] = {
+-    "#2980b9",  //Dark Plasma Blue
+-    "#27ae60",  //Dark Icon Green
+-    "#c9ce3b",  //Dirty Yellow
+-    "#3daee9",  //Plasma Blue
+-    "#9b59b6",  //Purple
++    "#a8c7fa",  //Dark Plasma Blue
++    "#a6d5a8",  //Dark Icon Green
++    "#e6d38a",  //Dirty Yellow
++    "#8fd8e0",  //Plasma Blue
++    "#c9b6e8",  //Purple
+ };
+ static const QColor NEW_PARTITION_COLORS[ NUM_NEW_PARTITION_COLORS ] = {
+-    "#c0392b",  //Dark Icon Red
+-    "#f39c1f",  //Dark Icon Yellow
+-    "#f1b7bc",  //Light Salmon
+-    "#fed999",  //Light Orange
++    "#efb8c8",  //Dark Icon Red
++    "#ffd8a8",  //Dark Icon Yellow
++    "#d0bcff",  //Light Salmon
++    "#b5e3c4",  //Light Orange
+ };
+-static QColor FREE_SPACE_COLOR = "#777777";
++static QColor FREE_SPACE_COLOR = "#605d66";
+ static QColor EXTENDED_COLOR = "#aaaaaa";
+-static QColor UNKNOWN_DISKLABEL_COLOR = "#4d4151";
++static QColor UNKNOWN_DISKLABEL_COLOR = "#49454f";
+ 
+ static QMap< QString, QColor > s_partitionColorsCache;
+ 
+diff -ru b/src/modules/partition/gui/PartitionBarsView.cpp c/src/modules/partition/gui/PartitionBarsView.cpp
+--- b/src/modules/partition/gui/PartitionBarsView.cpp	2026-12-30 17:07:31.253685002 +0100
++++ c/src/modules/partition/gui/PartitionBarsView.cpp	2026-12-30 17:07:31.335043850 +0100
+@@ -142,7 +142,7 @@
+     QLinearGradient gradient( 0, 0, 0, height / 2 );
+ 
+     qreal c = isFreeSpace ? 0 : 1;
+-    gradient.setColorAt( 0, QColor::fromRgbF( c, c, c, 0.3 ) );
++    gradient.setColorAt( 0, QColor::fromRgbF( c, c, c, 0.08 ) );
+     gradient.setColorAt( 1, QColor::fromRgbF( c, c, c, 0 ) );
+ 
+     painter->setPen( Qt::NoPen );
+diff -ru b/src/modules/partition/gui/PartitionLabelsView.cpp c/src/modules/partition/gui/PartitionLabelsView.cpp
+--- b/src/modules/partition/gui/PartitionLabelsView.cpp	2026-12-30 17:07:31.253710639 +0100
++++ c/src/modules/partition/gui/PartitionLabelsView.cpp	2026-12-30 17:07:31.334952954 +0100
+@@ -360,7 +360,7 @@
+                                 const QPoint& pos,
+                                 bool selected )
+ {
+-    painter->setPen( Qt::black );
++    painter->setPen( palette().color( QPalette::Text ) );
+     int vertOffset = 0;
+     int width = 0;
+     for ( const QString& textLine : text )
+@@ -369,7 +369,9 @@
+         painter->drawText(
+             pos.x() + LABEL_PARTITION_SQUARE_MARGIN, pos.y() + vertOffset + textSize.height() / 2, textLine );
+         vertOffset += textSize.height();
+-        painter->setPen( Qt::gray );
++        QColor detail = palette().color( QPalette::Text );
++        detail.setAlphaF( 0.7f );
++        painter->setPen( detail );
+         width = qMax( width, textSize.width() );
+     }
+ 
+@@ -382,7 +384,7 @@
+         drawSelectionSquare( painter, partitionSquareRect.adjusted( 2, 2, -2, -2 ), color );
+     }
+ 
+-    painter->setPen( Qt::black );
++    painter->setPen( palette().color( QPalette::Text ) );
+ }
+ 
+ QModelIndex

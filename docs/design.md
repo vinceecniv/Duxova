@@ -36,15 +36,55 @@ A rollback changes the system, never personal files, logs, Flatpaks, containers 
 | apps | stable, git (Copr `duxlabs/dux-repo`, `-git` packages) |
 | niri | stable (Fedora), latest and git (Copr `yalter/niri`, `yalter/niri-git`) |
 | hyprland | stable, git (Copr `lionheartp/Hyprland`) |
+| umbriel | stable (Copr `lavishdearth/umbriel`), git (Copr `hubleyku/noctalia`, needs x86-64-v3) |
 
 Fedora 45 forbids vendor changes by default. `duxova channel` allows them for its own transaction only.
 
 ## Third parties
 
-Duxova trusts these outside sources: RPM Fusion, Flathub, and the Coprs above plus `peterwu/rendezvous` (Bibata). The Hyprland, Niri and Bibata repositories are limited to their own packages with `includepkgs`, so they cannot replace anything else.
+Duxova trusts these outside sources: RPM Fusion, Flathub, and the Coprs above plus `peterwu/rendezvous` (Bibata). The Hyprland, Niri, Umbriel and Bibata repositories are limited to their own packages with `includepkgs`, so they cannot replace anything else.
 
 ## Before a public release
 
-- Permission of Dux Labs for the name and the logo.
+- Permission of Dux Labs for a name that contains "Dux". The logo is our own.
 - Codecs: publish the `CODECS=0` image, or check what may be distributed.
 - A signed package repository (Copr) for the Duxova packages; installed systems now get no updates for them.
+
+## Logo
+
+A D with a new star (*nova*) in it, with the round corners of Material 3. The files are in `packages/duxova/branding/logo`:
+
+| File | Use |
+|---|---|
+| `duxova-logo.svg`, `-light` | The mark, on dark and on light |
+| `duxova-wordmark-dark.svg`, `-light` | The mark with the name |
+| `duxova-icon.svg` | App icon and avatar |
+| `duxova-logo-mono.svg`, `-symbolic` | One colour; the symbolic one follows the theme of the desktop |
+
+`branding/logo.py pack` draws them again. `branding/logo.py spinner` draws the loading shape of the boot screen. Installed copies are in `/usr/share/duxova/logo`.
+
+## Installer texts
+
+All texts of our own in the installer are in `packages/duxova/installer/i18n/<language>.json`, in the
+sixteen languages of the Software Depot. `translate.py` puts them in the module configuration, the
+slideshow, the launcher and the About card, and stops the build when a language misses a text.
+Calamares brings its own translations for the rest.
+
+## Background
+
+`branding/wallpaper.py` draws the default background of Dux Shell (its "dank" composition) with the
+Duxova logo in place of that of Dux Shell. Shapes come from dux-qml-common (MIT), the contour lines
+are "Topography" of Hero Patterns (CC BY 4.0).
+
+## About page
+
+Dux Shell has no place for distribution info. `duxova-shell-dir` runs before `dms.service`, makes a
+hard-linked copy of the unpacked interface with one extra card on Settings > About, and points
+`DMS_SHELL_DIR` at it. When the page no longer has the expected shape, or anything else fails, Dux
+Shell starts with its own interface.
+
+## Snapshots
+
+`tests/rollback.sh` starts a snapshot from the boot menu, makes it the system and checks files in
+the system and in /home. The menu file is read through `${prefix}`: a GRUB submenu does not see
+variables that are not exported.

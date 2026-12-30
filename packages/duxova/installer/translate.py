@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Put the texts of i18n/<language>.json in the installer files.
+
+Usage: translate.py <output dir>
+Writes modules/{welcome,packagechooser_wm,shellprocess_finish}.conf, strings.js
+(for show.qml), calamares.desktop and DuxovaAbout.qml. JSON is valid YAML, so quoting is safe.
+"""
+import html, json, sys
+from pathlib import Path
+
+here, out = Path(__file__).parent, Path(sys.argv[1])
+texts = {f.stem: json.loads(f.read_text()) for f in sorted((here / "i18n").glob("*.json"))}
+en = texts.pop("en")
+for language, t in texts.items():
+    if t.keys() != en.keys(): sys.exit(f"{language}: differs from en in {sorted(t.keys() ^ en.keys())}")
+NAMES = {"niri": "Niri", "hyprland": "Hyprland", "mango": "MangoWC", "sway": "Sway", "labwc": "labwc", "scroll": "Scroll",
+         "miracle": "Miracle WM", "umbriel": "Umbriel"}
+NEEDS_3D = {"niri", "miracle"}  # measured with tests/no-3d.sh
+
+
+def translated(key, make, indent):
+    lines = [f"{key}: {json.dumps(make(en), ensure_ascii=False)}"]
+    lines += [f'"{key}[{language}]": {json.dumps(make(t), ensure_ascii=False)}' for language, t in texts.items()]
+    return "".join(f"{' ' * indent}{line}\n" for line in lines)
+
+
+def description(wm):
+    mark, key = ("⚠", "needs_3d") if wm in NEEDS_3D else ("✓", "works_without_3d")
+    return lambda t: (f"<p>{t[wm + '_about']}</p><p><b>{t['for']}</b> {t[wm + '_for']}</p><p>{t['keys']}</p><p>{mark} {t[key]}</p>")
+
+
+def introduction(t):
+    cell = lambda k: f'<td width="50%"><b>{html.escape(t[k + "_title"])}</b><br>{html.escape(t[k + "_text"])}</td>'
+    return (f"<p>{html.escape(t['intro'])}</p><table cellspacing='0' cellpadding='6' width='100%'><tr>{cell('apps')}{cell('wm')}</tr>"
+            f"<tr>{cell('back')}{cell('ready')}</tr></table><p style='color:#EFB8C8'>⚠ {html.escape(t['beta'])}</p>")
+
+
+def write(name, text):
+    (out / name).parent.mkdir(parents=True, exist_ok=True); (out / name).write_text(text)
+
+
+def fill(name, marker, text):
+    source = (here / "modules" / name).read_text()
+    if source.count(marker) != 1: sys.exit(f"{name}: no {marker}")
+    write(f"modules/{name}", source.replace(marker, text))
+
+
+items = "".join(f"  - id: {wm}\n" + translated("name", lambda t: f"{name} {t['recommended']}" if wm == "niri" else name, 4)
+                + translated("description", description(wm), 4)
+                + f'    screenshot: "/usr/share/calamares/branding/duxova/wm-{wm}.png"\n' for wm, name in NAMES.items())
+fill("packagechooser_wm.conf", "# @LABELS@\n", translated("step", lambda t: t["step"], 2))
+source = (out / "modules/packagechooser_wm.conf").read_text(); write("modules/packagechooser_wm.conf", source.replace("# @ITEMS@\n", items))
+fill("shellprocess_finish.conf", "# @NAME@\n", translated("name", lambda t: t["finishing"], 2))
+fill("welcome.conf", "# @INTRODUCTION@\n", translated("introduction", introduction, 0))
+slides = {language: [[t[f"slide{i}_title"], t[f"slide{i}_text"]] for i in range(1, 6)] for language, t in {"en": en, **texts}.items()}
+write("strings.js", ".pragma library\nvar slides = " + json.dumps(slides, ensure_ascii=False) + ";\n")
+desktop = (here.parent / "live/calamares.desktop").read_text()
+for field, key in (("Name", "app_name"), ("Comment", "app_comment")):
+    desktop = desktop.replace(f"{field}={en[key]}\n", f"{field}={en[key]}\n" + "".join(f"{field}[{language}]={t[key]}\n" for language, t in texts.items()))
+write("calamares.desktop", desktop)
+# The card on Settings > About of Dux Shell.
+words = {language: {"intro": t["intro"], "base": t["about_base"], "wm": t["about_wm"], "website": t["about_website"]} for language, t in {"en": en, **texts}.items()}
+write("DuxovaAbout.qml", (here.parent / "shell/DuxovaAbout.qml").read_text().replace("@WORDS@", "(" + json.dumps(words, ensure_ascii=False) + ")"))

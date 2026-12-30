@@ -6,7 +6,12 @@ passwd -d liveuser > /dev/null
 home=/home/liveuser
 install -d "$home/.config/labwc"
 echo '/usr/libexec/duxova/start-installer &' >> "$home/.config/labwc/autostart"
+# No menu on the background here: its Exit would end the installation.
+sed -i '/<context name="Root">/ s|<action name="Execute"[^>]*>|<action name="None"/>|' "$home/.config/labwc/rc.xml"
 chown -R liveuser:liveuser "$home"
+# Without a layout the installer starts from the first in the list ("custom"), which is not valid.
+install -d /etc/X11/xorg.conf.d
+printf '%s\n' 'Section "InputClass"' '  Identifier "system-keyboard"' '  MatchIsKeyboard "on"' '  Option "XkbLayout" "us"' '  Option "XkbModel" "pc105"' 'EndSection' > /etc/X11/xorg.conf.d/00-keyboard.conf
 # The pristine root, without what this live session changes.
 install -d /run/duxova/rootfs
 for candidate in /run/rootfsbase /run/initramfs/squashfs; do

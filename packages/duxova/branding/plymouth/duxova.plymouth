@@ -1,11 +1,11 @@
 [Plymouth Theme]
 Name=Duxova
-Description=Dux logo with a round spinner
+Description=Duxova logo with a turning sunny shape
 ModuleName=two-step
 
 [two-step]
-Font=Inter 12
-TitleFont=Inter 22
+Font=Google Sans Flex 12
+TitleFont=Google Sans Flex 22
 ImageDir=/usr/share/plymouth/themes/duxova
 DialogHorizontalAlignment=.5
 DialogVerticalAlignment=.72

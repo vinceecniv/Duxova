@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+# Give Settings > About of Dux Shell a Duxova card. Runs before dms.service.
+# Dux Shell unpacks its interface in the runtime directory and accepts another one in
+# DMS_SHELL_DIR. This makes that other one: hard links to the unpacked files, with one
+# page changed. Whatever goes wrong here, Dux Shell starts with its own interface.
+set -u
+run=${XDG_RUNTIME_DIR:?} card=/usr/share/duxova/shell/DuxovaAbout.qml env=$run/duxova-shell.env
+rm -f "$env"
+unset DMS_SHELL_DIR
+timeout 20 dms ipc show &> /dev/null  # unpacks when nothing runs yet
+from=$(ls -dt "$run"/dms-shell/*/ 2> /dev/null | head -1); from=${from%/}
+page=Modules/Settings/AboutTab.qml
+[ -f "$from/shell.qml" ] && [ -f "$from/$page" ] && [ -f "$card" ] || exit 0
+to=$run/duxova-shell/$(basename "$from")-$(stat -c %Y "$card")
+if [ ! -f "$to/.done" ]; then
+  new=$to.new
+  chmod -R u+w "$run/duxova-shell" 2> /dev/null; rm -rf "$run/duxova-shell"; mkdir -p "$run/duxova-shell"
+  cp -rl "$from" "$new" && chmod u+w "$new" "$new/Modules/Settings" || exit 0
+  # In front of the first card after the banner.
+  awk '/^    SettingsPage \{/ { page = 1 }
+       page && !done && /^        SettingsDeferred \{/ { print "        SettingsDeferred {\n            DuxovaAbout {}\n        }\n"; done = 1 }
+       { print } END { exit !done }' "$from/$page" > "$run/duxova-shell/page" || exit 0
+  rm -f "$new/$page"; mv "$run/duxova-shell/page" "$new/$page"; cp "$card" "$new/Modules/Settings/DuxovaAbout.qml"
+  touch "$new/.done"; mv "$new" "$to" || exit 0
+fi
+echo "DMS_SHELL_DIR=$to" > "$env"

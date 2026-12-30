@@ -3,7 +3,7 @@
 # Usage: scripts/import-dms-configs.sh <dux-shell checkout> [terminal]
 set -euo pipefail
 src=${1:?path to a dux-shell checkout}/core/internal/config/embedded
-term=${2:-ghostty}
+term=${2:-kitty}
 skel=$(cd "$(dirname "$0")/.." && pwd)/packages/duxova/desktop/skel/.config
 put() { # put <template> <target>
   install -d "$(dirname "$skel/$2")"
@@ -17,7 +17,20 @@ put mango.conf mango/config.conf
 for f in animations binds colors layout; do put mango-$f.conf mango/dms/$f.conf; done
 for f in outputs windowrules; do : > "$skel/niri/dms/$f.kdl"; done
 for f in input outputs windowrules; do : > "$skel/mango/dms/$f.conf"; done
-put ghostty.conf ghostty/config
+put kitty.conf kitty/kitty.conf
+sed -i '1a font_family FiraCode Nerd Font Mono' "$skel/kitty/kitty.conf"
+# Start colours; Dux Shell replaces both with those of the wallpaper.
+put kitty-theme.conf kitty/dank-theme.conf
+put kitty-tabs.conf kitty/dank-tabs.conf
+cat >> "$skel/kitty/kitty.conf" <<'K'
+
+# Duxova: cursor effects. The cursor leaves a trail when it jumps and fades while it blinks.
+# Off: cursor_trail 0
+cursor_trail 1
+cursor_trail_decay 0.1 0.4
+cursor_trail_start_threshold 2
+cursor_blink_interval -1 ease-in-out
+K
 # DMS runs as a systemd user service in Duxova, not from the compositor config.
 sed -i 's/^exec_once=dms run$/# dms.service is started by mango-session.target (see duxova-desktop)/' "$skel/mango/config.conf"
 
@@ -30,6 +43,11 @@ emoji='dms ipc call emojiPicker toggle'
 sed -i 's|^    Mod+Period { expel-window-from-column; }|    Mod+Shift+Period { expel-window-from-column; }\n    Mod+Period hotkey-overlay-title="Emoji Picker" { spawn "dms" "ipc" "call" "emojiPicker" "toggle"; }|' "$skel/niri/dms/binds.kdl"
 printf 'hl.bind("SUPER + period", hl.dsp.exec_cmd("%s"))\n' "$emoji" >> "$skel/hypr/dms/binds-user.lua"
 printf '# Emoji Picker\nbind=SUPER,period,spawn,%s\n' "$emoji" >> "$skel/mango/dms/binds.conf"
+
+# Mod+E: Dux Files. The stock configs leave the key free.
+sed -i '0,/^    Mod+Return .*/s||&\n    Mod+E hotkey-overlay-title="Files" { spawn "dfiles"; }|' "$skel/niri/dms/binds.kdl"
+printf 'hl.bind("SUPER + E", hl.dsp.exec_cmd("dfiles"))\n' >> "$skel/hypr/dms/binds-user.lua"
+printf '# Files\nbind=SUPER,e,spawn,dfiles\n' >> "$skel/mango/dms/binds.conf"
 
 # File dialogs of Dux Files float, as its documentation recommends.
 printf '\nwindow-rule {\n    match app-id=r#"^dev\\.duxlabs\\.files\\.chooser$"#\n    open-floating true\n}\n' >> "$skel/niri/config.kdl"

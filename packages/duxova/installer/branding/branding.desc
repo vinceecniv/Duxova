@@ -2,7 +2,7 @@
 componentName: duxova
 welcomeStyleCalamares: false
 welcomeExpandingLogo: false
-windowExpanding: normal
+windowExpanding: noexpand
 windowSize: 1080px,720px
 windowPlacement: center
 sidebar: qml

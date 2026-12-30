@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <282027516+vinceecniv@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 12:00:00 +0000
+Subject: [PATCH] [keyboard] Suggest US international for the Netherlands
+
+Keyboards sold there have US keys; dead keys make the accents.
+---
+ src/modules/keyboard/Config.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/src/modules/keyboard/Config.cpp
++++ b/src/modules/keyboard/Config.cpp
+@@ -722,6 +722,7 @@
+         { "ig_NG", "igbo_NG" }, /* Igbo in Nigeria */
+         { "ha_NG", "hausa_NG" }, /* Hausa */
+         { "en_IN", "us" }, /* India, US English keyboards are common in India */
++        { "nl_NL", "intl_us" }, /* Netherlands: US keyboards with dead keys */
+     } );
+ 
+     // Try to preselect a layout, depending on language and locale

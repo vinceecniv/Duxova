@@ -54,9 +54,10 @@ Rectangle {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: display
+                        // The model does not announce a change of language; the button labels do.
+                        text: (ViewManager.nextLabel, ViewManager.data(ViewManager.index(index, 0), Qt.DisplayRole))
                         elide: Text.ElideRight
-                        font { family: "Inter"; pixelSize: 14; weight: parent.parent.current ? Font.DemiBold : Font.Medium }
+                        font { family: "Google Sans Flex"; pixelSize: 14; weight: parent.parent.current ? Font.DemiBold : Font.Medium }
                         color: parent.parent.ink
                     }
                 }

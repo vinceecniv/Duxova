@@ -10,7 +10,7 @@ URL:            https://github.com/vinceecniv/duxova
 Source0:        duxova.tar.gz
 Source1:        plugins.tar.gz
 BuildArch:      noarch
-BuildRequires:  ImageMagick librsvg2-tools grub2-tools-extra rsms-inter-fonts fontconfig
+BuildRequires:  ImageMagick librsvg2-tools grub2-tools-extra google-sans-flex-fonts fontconfig
 BuildRequires:  systemd-rpm-macros desktop-file-utils python3
 
 %description
@@ -28,7 +28,7 @@ Identifies the system as Duxova and sets the package manager defaults.
 
 %package branding
 Summary:        Logos, wallpaper, boot splash and boot menu theme of Duxova
-Requires:       plymouth-plugin-two-step rsms-inter-fonts generic-logos
+Requires:       plymouth-plugin-two-step google-sans-flex-fonts firacode-nerd-fonts generic-logos
 Provides:       plymouth(system-theme) = 1
 %description branding
 %{summary}.
@@ -40,8 +40,8 @@ Requires:       dms greetd dux-icons dux-search dux-gop dux-music
 Requires:       (dux-qt-runtime or dux-qt-runtime-git)
 Requires:       (dux-greeter or dux-greeter-git) (dux-files or dux-files-git)
 Requires:       (dux-calendar or dux-calendar-git) (dux-edit or dux-edit-git)
-Requires:       bibata-cursor-themes ghostty matugen cava python3-libdnf5 wtype wl-clipboard libnotify
-Requires:       xdg-desktop-portal-gtk xdg-user-dirs gnome-keyring adw-gtk3-theme
+Requires:       bibata-cursor-themes kitty matugen cava python3-libdnf5 wtype wl-clipboard libnotify
+Requires:       xdg-desktop-portal-gtk xdg-user-dirs oo7-daemon oo7-portal pam_oo7 adw-gtk3-theme
 Requires:       qt6-qtmultimedia i2c-tools fprintd-pam cups-pk-helper acl accountsservice
 %description desktop
 %{summary}. Includes the Software Depot and Emoji Picker plugins.
@@ -106,11 +106,19 @@ Requires:       duxova-desktop miracle-wm xdg-desktop-portal-wlr
 %description wm-miracle
 %{summary}.
 
+%package wm-umbriel
+Summary:        Umbriel for Duxova
+# The login screen cannot run on Umbriel yet; it uses labwc.
+Requires:       duxova-desktop umbriel xdg-desktop-portal-umbriel labwc
+%description wm-umbriel
+%{summary}.
+
 %prep
 %autosetup -c -a 1
 
 %build
 ./branding/render.sh rendered
+python3 installer/translate.py translated
 
 %install
 share=%{buildroot}%{_datadir}/duxova
@@ -138,7 +146,9 @@ theme=%{buildroot}%{_datadir}/plymouth/themes/duxova
 install -d $theme && install -m644 rendered/plymouth/* branding/plymouth/duxova.plymouth $theme/
 install -d $share/grub-theme && install -m644 rendered/grub/*.* branding/grub/theme.txt $share/grub-theme/
 install -Dm644 rendered/backgrounds/duxova.jpg %{buildroot}%{_datadir}/backgrounds/duxova/duxova.jpg
-install -Dm644 branding/icons/duxova-logo.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/duxova-logo.svg
+install -Dm644 branding/logo/duxova-logo.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/duxova-logo.svg
+install -Dm644 branding/logo/duxova-logo-symbolic.svg %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/duxova-logo-symbolic.svg
+install -d $share/logo && install -m644 branding/logo/*.svg $share/logo/
 install -Dm644 rendered/icons/duxova-logo-256.png %{buildroot}%{_datadir}/pixmaps/duxova-logo.png
 install -m644 branding/plymouthd.conf $share/plymouthd.conf
 install -Dm644 branding/dracut.conf %{buildroot}%{_prefix}/lib/dracut/dracut.conf.d/50-duxova.conf
@@ -148,12 +158,13 @@ cp -r desktop/skel $share/skel
 install -d %{buildroot}%{_sysconfdir}/skel && cp -r desktop/skel/. %{buildroot}%{_sysconfdir}/skel/
 install -m755 desktop/session-start $libexec/session-start
 install -d %{buildroot}%{_userunitdir} && install -m644 desktop/units/* %{buildroot}%{_userunitdir}/
-for unit in niri.service hyprland-session.target mango-session.target miracle-wm-session.target duxova-session.target; do
+for unit in niri.service hyprland-session.target mango-session.target miracle-wm-session.target umbriel.service duxova-session.target; do
   install -d %{buildroot}%{_userunitdir}/$unit.wants
   ln -s ../dms.service %{buildroot}%{_userunitdir}/$unit.wants/dms.service
 done
 install -m644 desktop/greetd.toml desktop/kernel-args desktop/default-grub $share/
 install -Dm644 desktop/labwc.desktop %{buildroot}%{_datadir}/wayland-sessions/labwc.desktop
+install -Dm644 desktop/56-duxova.conf %{buildroot}%{_sysconfdir}/fonts/conf.d/56-duxova.conf
 install -Dm644 desktop/90-duxova.conf %{buildroot}%{_prefix}/lib/environment.d/90-duxova.conf
 install -Dm644 desktop/90_duxova.gschema.override %{buildroot}%{_datadir}/glib-2.0/schemas/90_duxova.gschema.override
 install -Dm644 desktop/mimeapps.list %{buildroot}%{_sysconfdir}/xdg/mimeapps.list
@@ -179,17 +190,24 @@ install -Dm755 snapshots/42_duxova_snapshots %{buildroot}%{_sysconfdir}/grub.d/4
 install -Dm755 snapshots/99-duxova-snapshots.install %{buildroot}%{_prefix}/lib/kernel/install.d/99-duxova-snapshots.install
 install -d %{buildroot}%{_unitdir} && install -m644 snapshots/*.service snapshots/*.path %{buildroot}%{_unitdir}/
 
+# --- the Duxova card on the About page of Dux Shell
+install -Dm644 translated/DuxovaAbout.qml $share/shell/DuxovaAbout.qml
+install -m755 shell/duxova-shell-dir $libexec/duxova-shell-dir
+install -Dm644 shell/dms-duxova.conf %{buildroot}%{_userunitdir}/dms.service.d/50-duxova.conf
+
 # --- installer and live session
 install -d %{buildroot}%{_sysconfdir}/calamares/modules %{buildroot}%{_datadir}/calamares/branding/duxova
 install -m644 installer/settings.conf %{buildroot}%{_sysconfdir}/calamares/settings.conf
 install -m644 installer/modules/*.conf %{buildroot}%{_sysconfdir}/calamares/modules/
-install -m644 installer/branding/* rendered/installer/*.png %{buildroot}%{_datadir}/calamares/branding/duxova/
+install -m644 translated/modules/*.conf %{buildroot}%{_sysconfdir}/calamares/modules/
+install -m644 installer/branding/* translated/strings.js rendered/installer/*.png %{buildroot}%{_datadir}/calamares/branding/duxova/
+ln -s %{_datadir}/fonts/material-symbols/MaterialSymbolsRounded.ttf %{buildroot}%{_datadir}/calamares/branding/duxova/symbols.ttf
 install -m755 installer/finish-install live/live-setup live/live-session live/has-3d live/start-installer $libexec/
 install -Dm644 live/duxova-live.service %{buildroot}%{_unitdir}/duxova-live.service
 install -m644 live/greetd-live.toml $share/greetd-live.toml
 install -Dm440 live/sudoers %{buildroot}%{_sysconfdir}/sudoers.d/duxova-live
 # Calamares owns its launcher and icon in /usr/share; on the live image ours go before them.
-install -Dm644 live/calamares.desktop %{buildroot}/usr/local/share/applications/calamares.desktop
+install -Dm644 translated/calamares.desktop %{buildroot}/usr/local/share/applications/calamares.desktop
 install -Dm644 rendered/installer/calamares.svg %{buildroot}/usr/local/share/icons/hicolor/scalable/apps/calamares.svg
 
 %check
@@ -231,6 +249,8 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 %{_datadir}/plymouth/themes/duxova
 %{_datadir}/backgrounds/duxova
 %{_datadir}/icons/hicolor/scalable/apps/duxova-logo.svg
+%{_datadir}/icons/hicolor/symbolic/apps/duxova-logo-symbolic.svg
+%{_datadir}/duxova/logo
 %{_datadir}/pixmaps/duxova-logo.png
 %{_datadir}/duxova/plymouthd.conf
 %{_prefix}/lib/dracut/dracut.conf.d/50-duxova.conf
@@ -238,7 +258,10 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 %files desktop
 %dir %{_libexecdir}/duxova
 %{_libexecdir}/duxova/session-start
+%{_libexecdir}/duxova/duxova-shell-dir
+%{_datadir}/duxova/shell
 %{_datadir}/duxova/skel
+%config(noreplace) %{_sysconfdir}/fonts/conf.d/56-duxova.conf
 %{_datadir}/duxova/greetd.toml
 %{_datadir}/duxova/kernel-args
 %{_datadir}/duxova/default-grub
@@ -294,3 +317,4 @@ if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. 
 %{_datadir}/wayland-sessions/labwc.desktop
 %files wm-scroll
 %files wm-miracle
+%files wm-umbriel

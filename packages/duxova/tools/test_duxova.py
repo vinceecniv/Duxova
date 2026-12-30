@@ -33,4 +33,11 @@ class DefaultWm(unittest.TestCase):
                 for wm in cli.WMS:
                     cli.set_default_wm(wm); self.assertEqual(cli.default_wm(), wm)
 
+class Cpu(unittest.TestCase):
+    def test_v3(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = RealPath(d) / "c"
+            f.write_text("flags\t\t: sse2 avx2 bmi1 bmi2 fma movbe f16c\n"); self.assertTrue(cli.cpu_v3(f))
+            f.write_text("flags\t\t: sse2 ssse3\n"); self.assertFalse(cli.cpu_v3(f))
+
 unittest.main()

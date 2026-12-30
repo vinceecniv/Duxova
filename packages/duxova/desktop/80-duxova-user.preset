@@ -2,3 +2,4 @@ enable dfiles.service
 enable dsearch.service
 enable dcal.service
 enable duxova-greeter-sync.service
+enable oo7-daemon.service

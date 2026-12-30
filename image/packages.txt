@@ -46,8 +46,8 @@ pciutils
 mokutil
 efibootmgr
 # Fonts
-rsms-inter-fonts
-jetbrains-mono-fonts
+google-sans-flex-fonts
+firacode-nerd-fonts
 default-fonts-core-emoji
 default-fonts-cjk
 material-symbols-fonts
@@ -69,10 +69,6 @@ gnome-calculator
 gnome-disk-utility
 seahorse
 system-config-printer
-libreoffice-writer
-libreoffice-calc
-libreoffice-impress
-libreoffice-gtk3
 toolbox
 gvfs-smb
 gvfs-mtp
@@ -100,9 +96,12 @@ duxova-wm-sway
 duxova-wm-labwc
 duxova-wm-scroll
 duxova-wm-miracle
+duxova-wm-umbriel
 # Never
 -dux-*-git
--kitty
+-ghostty
+-foot
+-foot-terminfo
 -alacritty
 -fedora-release
 -fedora-release-common
@@ -110,6 +109,8 @@ duxova-wm-miracle
 -fedora-logos
 -dracut-config-rescue
 -gdm
+-gnome-keyring
+-libreoffice-*
 -gnome-shell
 -kmscon
 -waybar

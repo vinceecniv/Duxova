@@ -53,6 +53,12 @@ elif a.action == "shot":
     qmp(a.name, {"execute": "screendump", "arguments": {"filename": a.args[0], "format": "png"}})
 elif a.action == "key":
     for k in a.args: press(a.name, k)
+elif a.action in ("click", "move"):  # x y in pixels of a 1280x800 screen
+    x, y = (round(int(v) * 32767 / size) for v, size in zip(a.args, (1280, 800)))
+    send = lambda *e: qmp(a.name, {"execute": "input-send-event", "arguments": {"events": list(e)}})
+    send(*({"type": "abs", "data": {"axis": axis, "value": v}} for axis, v in (("x", x), ("y", y)))); time.sleep(.2)
+    for down in (True, False) if a.action == "click" else ():
+        send({"type": "btn", "data": {"button": "left", "down": down}}); time.sleep(.1)
 elif a.action == "type":
     for c in " ".join(a.args):
         press(a.name, KEYS.get(c) or (f"shift-{SHIFT[c]}" if c in SHIFT else f"shift-{c.lower()}" if c.isupper() else c))
@@ -62,7 +68,10 @@ elif a.action == "exec":  # through the guest agent
     s = socket.socket(socket.AF_UNIX); s.settimeout(20); s.connect(str(RUN / f"{a.name}.ga")); f = s.makefile("rw")
     def call(cmd, **kw):
         f.write(json.dumps({"execute": cmd, "arguments": kw}) + "\n"); f.flush(); return json.loads(f.readline())
-    import base64
+    import base64, random
+    # Drop a late answer to an earlier client that gave up.
+    token = random.randrange(1 << 30); f.write(json.dumps({"execute": "guest-sync", "arguments": {"id": token}}) + "\n"); f.flush()
+    while json.loads(f.readline()).get("return") != token: pass
     pid = call("guest-exec", path="/usr/bin/bash", arg=["-c", " ".join(a.args)], **{"capture-output": True})
     if "return" not in pid: sys.exit(str(pid))
     for _ in range(600):

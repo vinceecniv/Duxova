@@ -1,4 +1,7 @@
-# Duxova
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="packages/duxova/branding/logo/duxova-wordmark-dark.svg">
+  <img alt="Duxova" src="packages/duxova/branding/logo/duxova-wordmark-light.svg" height="72">
+</picture>
 
 A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-shell) on a clean Fedora 45 base. Regular packages and dnf, not atomic. x86_64 with UEFI only.
 
@@ -10,9 +13,10 @@ A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-she
 |---|---|
 | Base | The Fedora 45 Workstation package groups, without GNOME |
 | Shell and apps | Dux Shell, Greeter, Files, Calendar, Edit, Icons, Search, GOP, Dux Music |
+| Terminal | kitty with its cursor trail on, in the colours of Dux Shell |
 | Plugins | Dux Software Depot (in the main bar), Emoji Picker (`Mod+.`) |
-| Window managers | Niri (default), Hyprland, MangoWC, Sway, labwc, Scroll, Miracle WM |
-| Boot | GRUB with a Dux theme, Plymouth with the Dux logo, Secure Boot through Fedora's signed chain |
+| Window managers | Niri (default), Hyprland, MangoWC, Sway, labwc, Scroll, Miracle WM, Umbriel |
+| Boot | GRUB and Plymouth in the Duxova style, with a Material 3 loading shape, Secure Boot through Fedora's signed chain |
 | Disk | btrfs subvolumes, separate `/boot`, optional LUKS2 with a graphical prompt |
 | Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB. Btrfs Assistant as the GUI |
 | Defaults | RPM Fusion codecs and hardware decoding, Flathub, 10 parallel dnf downloads, zram, fstrim, fwupd, Bibata cursors |
@@ -44,7 +48,7 @@ duxova snapshot                # list; also create and rollback
 duxova nvidia                  # NVIDIA driver, with Secure Boot keys when needed
 ```
 
-Niri needs 3D acceleration. In a VM, turn it on or choose another window manager.
+Niri and Miracle WM need 3D acceleration. In a VM, turn it on or choose another window manager. The other five also run without it; `tests/no-3d.sh` checks this.
 
 ## Layout of this repository
 

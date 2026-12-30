@@ -5,6 +5,8 @@ if ! /usr/libexec/duxova/has-3d; then
   export WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1 LIBGL_ALWAYS_SOFTWARE=1
   systemctl --user import-environment LIBGL_ALWAYS_SOFTWARE
 fi
+# Virtual machines with 3D can show the hardware cursor upside down (QEMU, virgl).
+systemd-detect-virt -qv && export WLR_NO_HARDWARE_CURSORS=1
 export XDG_CURRENT_DESKTOP='labwc:wlroots' XDG_SESSION_TYPE=wayland
 systemctl --user import-environment XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
 exec labwc

@@ -9,3 +9,4 @@ window.inactive.label.text.color: #938F99
 window.active.button.unpressed.image.color: #CAC4D0
 window.inactive.button.unpressed.image.color: #79747E
 window.titlebar.padding.height: 6
+window.titlebar.padding.width: 10

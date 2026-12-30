@@ -32,7 +32,7 @@ class Menu(Base):
         self.kernel("7.3.9-300"); self.kernel("7.3.11-300"); self.snapshot(1, "7.3.9-300", "7.3.8-300"); self.snapshot(2, "7.3.9-300", "7.3.11-300")
         menu = self.menu(); first, second = menu.split("menuentry")[1:]
         self.assertIn("vmlinuz-7.3.11-300", first); self.assertIn("vmlinuz-7.3.9-300", second)
-        self.assertIn("rootflags=subvol=snapshots/2/snapshot ro rd.overlay=1 duxova.snapshot=2", first)
+        self.assertIn("rootflags=subvol=snapshots/2/snapshot ro rd.overlay=1 systemd.mask=systemd-remount-fs.service duxova.snapshot=2", first)
         self.assertNotIn("subvol=root", menu); self.assertIn("rd.luks.uuid=cd", menu); self.assertNotIn("tuned_initrd", menu)
     def test_snapshot_without_kernel_is_hidden(self):
         self.kernel("7.3.11-300"); self.snapshot(1, "7.0.1-300"); self.assertIn("No bootable", self.menu())

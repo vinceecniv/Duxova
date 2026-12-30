@@ -1,0 +1,131 @@
+From 77eb84aa09efcf56997a2fbcabbe305227b81c0a Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 17:52:27 +0100
+Subject: [PATCH] Welcome page: an introduction from the module configuration
+
+---
+ src/modules/welcome/Config.cpp          |  6 ++++++
+ src/modules/welcome/Config.h            |  4 ++++
+ src/modules/welcome/WelcomePage.cpp     | 11 +++++++++++
+ src/modules/welcome/WelcomePage.h       |  2 ++
+ src/modules/welcome/welcome.schema.yaml |  2 ++
+ 5 files changed, 25 insertions(+)
+
+diff --git a/src/modules/welcome/Config.cpp b/src/modules/welcome/Config.cpp
+index ad5e2d8..2ca2008 100644
+--- a/src/modules/welcome/Config.cpp
++++ b/src/modules/welcome/Config.cpp
+@@ -422,6 +422,12 @@ Config::setConfigurationMap( const QVariantMap& configurationMap )
+     setReleaseNotesUrl( jobOrBrandingSetting( Branding::ReleaseNotesUrl, configurationMap, "showReleaseNotesUrl" ) );
+     setDonateUrl( jobOrBrandingSetting( Branding::DonateUrl, configurationMap, "showDonateUrl" ) );
+ 
++    if ( configurationMap.contains( "introduction" ) )
++    {
++        m_introduction
++            = std::make_unique< Calamares::Locale::TranslatedString >( configurationMap, QStringLiteral( "introduction" ) );
++    }
++
+     ::setLanguageIcon( this, configurationMap );
+     ::setGeoIP( this, configurationMap );
+ 
+diff --git a/src/modules/welcome/Config.h b/src/modules/welcome/Config.h
+index 276f0cc..981b1c9 100644
+--- a/src/modules/welcome/Config.h
++++ b/src/modules/welcome/Config.h
+@@ -11,6 +11,7 @@
+ #define WELCOME_CONFIG_H
+ 
+ #include "checker/GeneralRequirements.h"
++#include "locale/TranslatableConfiguration.h"
+ #include "locale/TranslationsModel.h"
+ #include "modulesystem/RequirementsModel.h"
+ 
+@@ -93,6 +94,8 @@ public:
+     QString aboutMessage() const;
+     QString genericWelcomeMessage() const;
+     QString warningMessage() const;
++    /// What the distribution offers, from *introduction* in the module configuration
++    QString introduction() const { return m_introduction ? m_introduction->get() : QString(); }
+ 
+ public slots:
+     Calamares::Locale::TranslationsModel* languagesModel() const;
+@@ -133,6 +136,7 @@ private:
+ 
+     QString m_genericWelcomeMessage;
+     QString m_warningMessage;
++    std::unique_ptr< Calamares::Locale::TranslatedString > m_introduction;
+ 
+     QString m_supportUrl;
+     QString m_knownIssuesUrl;
+diff --git a/src/modules/welcome/WelcomePage.cpp b/src/modules/welcome/WelcomePage.cpp
+index 30e3d6b..df93927 100644
+--- a/src/modules/welcome/WelcomePage.cpp
++++ b/src/modules/welcome/WelcomePage.cpp
+@@ -40,6 +40,7 @@ WelcomePage::WelcomePage( Config* config, QWidget* parent )
+     : QWidget( parent )
+     , ui( new Ui::WelcomePage )
+     , m_checkingWidget( new CheckerContainer( config, this ) )
++    , m_introduction( new QLabel( this ) )
+     , m_languages( nullptr )
+     , m_conf( config )
+ {
+@@ -52,6 +53,13 @@ WelcomePage::WelcomePage( Config* config, QWidget* parent )
+     const int welcome_text_idx = ui->verticalLayout->indexOf( ui->mainText );
+     ui->verticalLayout->insertWidget( welcome_text_idx + 1, m_checkingWidget );
+ 
++    // and what the distribution offers above it
++    m_introduction->setObjectName( QStringLiteral( "introduction" ) );
++    m_introduction->setTextFormat( Qt::RichText );
++    m_introduction->setWordWrap( true );
++    m_introduction->hide();
++    ui->verticalLayout->insertWidget( welcome_text_idx + 1, m_introduction );
++
+     // insert optional logo banner image above welcome text
+     QString bannerPath = Branding::instance()->imagePath( Branding::ProductBanner );
+     if ( !bannerPath.isEmpty() )
+@@ -209,6 +217,9 @@ WelcomePage::retranslate()
+ 
+     ui->mainText->setText( message.arg( Calamares::Branding::instance()->versionedName() ) );
+     ui->retranslateUi( this );
++    const QString introduction = m_conf->introduction();
++    m_introduction->setText( introduction );
++    m_introduction->setVisible( !introduction.isEmpty() );
+     ui->supportButton->setText(
+         tr( "%1 Support", "@action" ).arg( Calamares::Branding::instance()->shortProductName() ) );
+ }
+diff --git a/src/modules/welcome/WelcomePage.h b/src/modules/welcome/WelcomePage.h
+index 163d13e..7fac6b2 100644
+--- a/src/modules/welcome/WelcomePage.h
++++ b/src/modules/welcome/WelcomePage.h
+@@ -22,6 +22,7 @@ class WelcomePage;
+ }  // namespace Ui
+ 
+ class CheckerContainer;
++class QLabel;
+ class Config;
+ class WelcomePage : public QWidget
+ {
+@@ -63,6 +64,7 @@ private:
+ 
+     Ui::WelcomePage* ui;
+     CheckerContainer* m_checkingWidget;
++    QLabel* m_introduction;
+     Calamares::Locale::TranslationsModel* m_languages;
+ 
+     Config* m_conf;
+diff --git a/src/modules/welcome/welcome.schema.yaml b/src/modules/welcome/welcome.schema.yaml
+index 30b3e48..f56d1b6 100644
+--- a/src/modules/welcome/welcome.schema.yaml
++++ b/src/modules/welcome/welcome.schema.yaml
+@@ -12,6 +12,8 @@ properties:
+     showReleaseNotesUrl: { anyOf: [ { type: boolean, default: true }, { type: string } ] }
+     showDonateUrl: { anyOf: [ { type: boolean, default: true }, { type: string } ] }
+ 
++    introduction: { type: string }  # Also introduction[nl] and so on; HTML
++
+     requirements:
+         additionalProperties: false
+         type: object
+-- 
+2.56.1
+

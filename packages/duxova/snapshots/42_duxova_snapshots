@@ -1,9 +1,9 @@
 #!/usr/bin/sh
 # The list itself is kept up to date by `duxova-snapshot sync`.
 cat <<'EOF'
-if [ -s ${config_directory}/duxova-snapshots.cfg ]; then
+if [ -s ${prefix}/duxova-snapshots.cfg ]; then
   submenu 'Snapshots' --class duxova --id duxova-snapshots {
-    source ${config_directory}/duxova-snapshots.cfg
+    source ${prefix}/duxova-snapshots.cfg
   }
 fi
 EOF

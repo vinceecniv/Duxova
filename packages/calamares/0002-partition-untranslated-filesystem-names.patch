@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Wed, 30 Dec 2026 12:00:00 +0100
+Subject: [PATCH] Look filesystems up by their untranslated names
+
+Look filesystems up by their untranslated names. KPMcore 26.12 renamed "btrfs"
+to "Btrfs" for display, after which Calamares silently used ext4. As upstream.
+---
+diff -ru a/src/libcalamares/partition/FileSystem.cpp b/src/libcalamares/partition/FileSystem.cpp
+--- a/src/libcalamares/partition/FileSystem.cpp	2026-12-30 17:07:31.231187415 +0100
++++ b/src/libcalamares/partition/FileSystem.cpp	2026-12-30 17:07:31.274064802 +0100
+@@ -78,7 +78,7 @@
+     case FileSystem::Type::ReiserFS:
+         return QStringLiteral( "reiserfs" );
+     default:
+-        return FileSystem::nameForType( t, { QStringLiteral( "C" ) } );
++        return FileSystem::untranslatedNameForType( t );
+     }
+     QT_WARNING_POP
+ }
+diff -ru a/src/modules/partition/core/PartUtils.cpp b/src/modules/partition/core/PartUtils.cpp
+--- a/src/modules/partition/core/PartUtils.cpp	2026-12-30 17:07:31.235567466 +0100
++++ b/src/modules/partition/core/PartUtils.cpp	2026-12-30 17:07:31.273673494 +0100
+@@ -587,9 +587,7 @@
+         return QStringLiteral( "ext4" );
+     }
+ 
+-    QStringList fsLanguage { QLatin1String( "C" ) };  // Required language list to turn off localization
+-
+-    if ( ( type = FileSystem::typeForName( fsName, fsLanguage ) ) != FileSystem::Unknown )
++    if ( ( type = FileSystem::typeForUntranslatedName( fsName ) ) != FileSystem::Unknown )
+     {
+         return fsName;
+     }
+@@ -598,13 +596,10 @@
+     const auto fstypes = FileSystem::types();
+     for ( FileSystem::Type t : fstypes )
+     {
+-        if ( 0 == QString::compare( fsName, FileSystem::nameForType( t, fsLanguage ), Qt::CaseInsensitive ) )
++        if ( 0 == QString::compare( fsName, FileSystem::untranslatedNameForType( t ), Qt::CaseInsensitive ) )
+         {
+-            QString fsRealName = FileSystem::nameForType( t, fsLanguage );
+-            if ( fsType )
+-            {
+-                *fsType = t;
+-            }
++            QString fsRealName = FileSystem::untranslatedNameForType( t );
++            type = t;
+             return fsRealName;
+         }
+     }
+@@ -625,7 +620,7 @@
+         d << "Available types (" << fstypes.count() << ')';
+         for ( FileSystem::Type t : fstypes )
+         {
+-            d << TR( static_cast< int >( t ), FileSystem::nameForType( t, fsLanguage ) );
++            d << TR( static_cast< int >( t ), FileSystem::untranslatedNameForType( t ) );
+         }
+     }
+ #endif
+diff -ru a/src/modules/partition/gui/ChoicePage.cpp b/src/modules/partition/gui/ChoicePage.cpp
+--- a/src/modules/partition/gui/ChoicePage.cpp	2026-12-30 17:07:31.235689522 +0100
++++ b/src/modules/partition/gui/ChoicePage.cpp	2026-12-30 17:07:31.274014872 +0100
+@@ -463,11 +463,11 @@
+     {
+         if ( m_config->installChoice() == InstallChoice::Erase && m_eraseFsTypesChoiceComboBox )
+         {
+-            m_encryptWidget->setFilesystem( FileSystem::typeForName( m_eraseFsTypesChoiceComboBox->currentText() ) );
++            m_encryptWidget->setFilesystem( FileSystem::typeForUntranslatedName( m_eraseFsTypesChoiceComboBox->currentText() ) );
+         }
+         else if ( m_config->installChoice() == InstallChoice::Replace && m_replaceFsTypesChoiceComboBox )
+         {
+-            m_encryptWidget->setFilesystem( FileSystem::typeForName( m_replaceFsTypesChoiceComboBox->currentText() ) );
++            m_encryptWidget->setFilesystem( FileSystem::typeForUntranslatedName( m_replaceFsTypesChoiceComboBox->currentText() ) );
+         }
+     }
+ 

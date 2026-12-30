@@ -1,13 +1,13 @@
 <?xml version="1.0"?>
 <labwc_config>
   <core><gap>5</gap></core>
-  <theme><cornerRadius>12</cornerRadius><font><name>Inter</name><size>10</size></font></theme>
+  <theme><cornerRadius>12</cornerRadius><font><name>Google Sans Flex</name><size>10</size></font></theme>
   <desktops number="4"/>
   <keyboard>
     <numlock>on</numlock>
     <default/>
-    <keybind key="W-Return"><action name="Execute" command="ghostty"/></keybind>
-    <keybind key="W-t"><action name="Execute" command="ghostty"/></keybind>
+    <keybind key="W-Return"><action name="Execute" command="kitty"/></keybind>
+    <keybind key="W-t"><action name="Execute" command="kitty"/></keybind>
     <keybind key="W-e"><action name="Execute" command="dfiles"/></keybind>
     <keybind key="W-space"><action name="Execute" command="dms ipc call spotlight toggle"/></keybind>
     <keybind key="W-v"><action name="Execute" command="dms ipc call clipboard toggle"/></keybind>
@@ -47,6 +47,9 @@
     <keybind key="W-4"><action name="GoToDesktop" to="4"/></keybind>
     <keybind key="W-S-4"><action name="SendToDesktop" to="4"/></keybind>
   </keyboard>
-  <mouse><default/></mouse>
+  <mouse>
+    <default/>
+    <context name="Root"><mousebind button="Right" action="Press"><action name="Execute" command="dms ipc call spotlight toggle"/></mousebind></context>
+  </mouse>
   <libinput><device category="touchpad"><tap>yes</tap><naturalScroll>yes</naturalScroll></device></libinput>
 </labwc_config>

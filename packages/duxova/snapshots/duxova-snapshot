@@ -115,7 +115,7 @@ def grub_quote(text):
 def snapshot_options(options, number):
     kept = [o for o in options.split() if not re.match(r"(rootflags=|ro$|rw$|\$)", o)]
     return " ".join(kept + [
-        f"rootflags=subvol={SNAP_SUBVOL}/{number}/snapshot", "ro", "rd.overlay=1", f"duxova.snapshot={number}",
+        f"rootflags=subvol={SNAP_SUBVOL}/{number}/snapshot", "ro", "rd.overlay=1", "systemd.mask=systemd-remount-fs.service", f"duxova.snapshot={number}",
     ])
 
 

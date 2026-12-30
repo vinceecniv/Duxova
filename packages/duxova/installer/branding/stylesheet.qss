@@ -1,5 +1,5 @@
 /* Material 3, dark. Qt drops a radius above half the height, so heights are fixed where the shape is a pill. */
-* { font-family: "Inter"; font-size: 14px; color: #E6E0E9; }
+* { font-family: "Google Sans Flex"; font-size: 14px; color: #E6E0E9; }
 QWidget { background-color: #141218; }
 QLabel, QCheckBox, QRadioButton { background: transparent; }
 QToolTip { background-color: #E6E0E9; color: #322F35; border: none; padding: 6px 8px; }
@@ -23,6 +23,8 @@ QListView, QTreeView, QTextEdit, QAbstractItemView { background-color: #211F26; 
 QListView::item { padding: 10px 12px; border-radius: 12px; }
 QListView::item:hover { background-color: #2B2930; }
 QListView::item:selected, QTreeView::item:selected, QAbstractItemView::item:selected { background-color: #4F378B; color: #EADDFF; }
+/* Calamares draws these itself and does not count a frame or padding. */
+PartitionBarsView, PartitionLabelsView { background: transparent; border: none; border-radius: 0; padding: 0; }
 QHeaderView::section { background-color: #211F26; color: #CAC4D0; border: none; padding: 8px; }
 QGroupBox { background-color: #211F26; border: none; border-radius: 16px; padding: 16px; }
 
@@ -40,3 +42,21 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 
 #summaryItemTitle { font-size: 16px; font-weight: 600; color: #D0BCFF; }
 #summaryItemBody { background-color: #211F26; border-radius: 16px; padding: 12px; }
+
+/* Dialogs: a raised surface, own icons, no pictures on the buttons. */
+QMessageBox, QMessageBox QLabel, QMessageBox QDialogButtonBox { background-color: #2B2930; }
+QMessageBox {
+  messagebox-question-icon: url("/usr/share/calamares/branding/duxova/dialog-question.svg");
+  messagebox-warning-icon: url("/usr/share/calamares/branding/duxova/dialog-warning.svg");
+  messagebox-critical-icon: url("/usr/share/calamares/branding/duxova/dialog-error.svg");
+  messagebox-information-icon: url("/usr/share/calamares/branding/duxova/dialog-information.svg");
+}
+QMessageBox QLabel#qt_msgbox_label { font-size: 15px; padding: 8px 12px 12px 4px; min-width: 340px; }
+QMessageBox QLabel#qt_msgboxex_icon_label { padding: 8px 4px 8px 12px; }
+QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; }
+QMessageBox QPushButton { background-color: transparent; color: #D0BCFF; min-width: 48px; margin: 4px; }
+QMessageBox QPushButton:hover { background-color: #3B3743; }
+QMessageBox QPushButton:default { background-color: #D0BCFF; color: #381E72; }
+
+/* Welcome page: what Duxova offers. */
+QLabel#introduction { font-size: 14px; color: #CAC4D0; padding: 4px 24px 8px 24px; }

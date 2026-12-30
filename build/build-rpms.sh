@@ -1,10 +1,23 @@
 #!/usr/bin/env bash
 # Build one or all packages in containers and collect them in out/repo.
-# Usage: build/build-rpms.sh [duxova|scroll|dux-music ...]
+# Usage: build/build-rpms.sh [duxova|dux-fonts|scroll|dux-music|calamares ...]
 set -euo pipefail
 cd "$(dirname "$0")/.."; root=$PWD
-names=("$@"); [ $# -gt 0 ] || names=(duxova scroll dux-music)
+names=("$@"); [ $# -gt 0 ] || { "$0" dux-fonts > /dev/null; names=(duxova scroll dux-music calamares); }
 mkdir -p out/repo out/sources
+# Fedora's Calamares plus our patches. Only the live image uses it.
+calamares() {
+  podman run --rm -v "$root/packages/calamares:/patches:ro" -v "$root/out/repo:/repo" duxova-builder bash -euc '
+    mkdir /build; cd /build; dnf -qy download --srpm --enablerepo=fedora-source,updates-source calamares
+    rpm2cpio calamares-*.src.rpm | cpio -idm --quiet; cp /patches/*.patch .
+    n=9000; for p in /patches/*.patch; do sed -i "0,/^Patch/s||Patch$((++n)): $(basename "$p")\\nPatch|" calamares.spec; done
+    sed -i "s/^\(Release: *[0-9]*\)%/\1.1%/" calamares.spec; grep -E "^(Release|Patch)" calamares.spec
+    dnf -qy builddep calamares.spec > /dev/null
+    rpmbuild -bb --define "_sourcedir /build" --define "_rpmdir /tmp/rpms" --define "_smp_build_ncpus 6" calamares.spec
+    rm -f /repo/calamares-*.rpm
+    find /tmp/rpms -name "*.rpm" ! -name "*debug*" ! -name "*devel*" -exec cp {} /repo/ \;' > out/build-calamares.log 2>&1 \
+    && echo "built calamares" || { echo "FAILED calamares, see out/build-calamares.log"; return 1; }
+}
 build() {
   local name=$1 src=out/sources/$1; rm -rf "$src"; mkdir -p "$src"
   cp "packages/$name/$name.spec" "$src/"
@@ -14,14 +27,14 @@ build() {
   fi
   podman run --rm -v "$root/$src:/src:ro" -v "$root/out/repo:/repo" duxova-builder bash -euc '
     cp -r /src /build; cd /build
-    dnf -q -y builddep '"$name"'.spec >/dev/null
+    dnf -q -y builddep --repofrompath=duxova-local,/repo --setopt=duxova-local.gpgcheck=0 '"$name"'.spec >/dev/null
     spectool -g -C . '"$name"'.spec >/dev/null
     rpmbuild -bb --define "_sourcedir /build" --define "_rpmdir /tmp/rpms" --define "build_number '"$(date +%Y%m%d%H%M)"'" '"$name"'.spec
     rm -f /repo/'"$name"'-[0-9]*.rpm; [ '"$name"' != duxova ] || rm -f /repo/duxova-*.rpm
     find /tmp/rpms -name "*.rpm" ! -name "*debug*" -exec cp {} /repo/ \;' > "out/build-$name.log" 2>&1 \
     && echo "built $name" || { echo "FAILED $name, see out/build-$name.log"; return 1; }
 }
-pids=(); for n in "${names[@]}"; do build "$n" & pids+=($!); done
+pids=(); for n in "${names[@]}"; do { if [ "$n" = calamares ]; then calamares; else build "$n"; fi; } & pids+=($!); done
 status=0; for p in "${pids[@]}"; do wait "$p" || status=1; done
 [ $status = 0 ] || exit 1
 podman run --rm -v "$root/out/repo:/repo" duxova-builder createrepo_c -q /repo

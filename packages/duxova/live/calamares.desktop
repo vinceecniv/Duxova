@@ -1,9 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Install Duxova
-Name[nl]=Duxova installeren
 Comment=Install the system on this computer
-Comment[nl]=Installeer het systeem op deze computer
 Exec=/usr/libexec/duxova/start-installer
 Icon=calamares
 StartupWMClass=io.calamares.calamares

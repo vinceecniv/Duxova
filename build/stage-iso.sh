@@ -40,7 +40,8 @@ cp "$(pick grub2 grubx64.efi)" "$iso/EFI/BOOT/grubx64.efi"
 truncate -s 16M /work/efi.img; mkfs.vfat -n EFIBOOT /work/efi.img > /dev/null
 mcopy -s -i /work/efi.img "$iso/EFI" ::/
 name=Duxova-45-x86_64.iso
-xorriso -as mkisofs -quiet -V "$label" -iso-level 3 -R -J -joliet-long -o "/out/$name" \
+xorriso -as mkisofs -quiet -V "$label" -iso-level 3 -R -J -joliet-long -o "/out/$name.new" \
   -append_partition 2 0xef /work/efi.img -appended_part_as_gpt -partition_offset 16 \
   -eltorito-alt-boot -e --interval:appended_partition_2:all:: -no-emul-boot "$iso"
+mv "/out/$name.new" "/out/$name"  # a VM may still read the old one
 (cd /out && sha256sum "$name" > "$name.sha256"); ls -lh "/out/$name"

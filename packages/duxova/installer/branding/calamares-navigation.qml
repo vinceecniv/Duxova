@@ -21,6 +21,13 @@ Rectangle {
         color: enabled ? fill : fill.a > 0 ? "#2B2930" : "transparent"
         activeFocusOnTab: enabled
         border { width: activeFocus ? 2 : 0; color: "#EADDFF" }
+        // Alt with the marked letter of the label, as on ordinary buttons.
+        Shortcut {
+            readonly property var letter: pill.label.match(/&([^&])/)
+            sequence: letter ? "Alt+" + letter[1].toUpperCase() : ""
+            enabled: pill.enabled && pill.visible
+            onActivated: pill.clicked()
+        }
         Keys.onReturnPressed: clicked()
         Keys.onSpacePressed: clicked()
         Rectangle {
@@ -33,7 +40,7 @@ Rectangle {
             id: text
             anchors.centerIn: parent
             text: pill.label.replace(/&/g, "")
-            font { family: "Inter"; pixelSize: 14; weight: Font.DemiBold }
+            font { family: "Google Sans Flex"; pixelSize: 14; weight: Font.DemiBold }
             color: pill.enabled ? pill.ink : "#79747E"
         }
         MouseArea {

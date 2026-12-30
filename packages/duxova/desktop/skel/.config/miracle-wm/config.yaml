@@ -1,6 +1,6 @@
 # Duxova defaults for Miracle WM. dms.service is started by miracle-wm-session.target.
 action_key: meta
-terminal: ghostty
+terminal: kitty
 inner_gaps:
   x: 5
   y: 5
