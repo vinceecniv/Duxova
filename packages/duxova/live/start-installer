@@ -1,0 +1,7 @@
+#!/usr/bin/sh
+# Calamares needs root and the Wayland socket of the live user.
+exec sudo -n env XDG_RUNTIME_DIR=/run/duxova-installer \
+    WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" QT_QPA_PLATFORM=wayland \
+    XCURSOR_THEME=Bibata-Modern-Classic XCURSOR_SIZE=24 QT_WAYLAND_DISABLE_WINDOWDECORATION=1 \
+    DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket \
+    sh -c 'install -d -m 700 "$XDG_RUNTIME_DIR"; exec calamares'

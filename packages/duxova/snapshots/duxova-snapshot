@@ -1,0 +1,347 @@
+#!/usr/bin/python3
+"""Bootable btrfs snapshots for Duxova.
+
+Layout: the top level of the btrfs volume holds the subvolumes `root`, `home`,
+`snapshots` (mounted at /.snapshots, managed by snapper) and a few under /var.
+/boot is a separate ext4 partition, so GRUB can always read it and an encrypted
+root needs only one, graphical, password prompt.
+
+The price of a separate /boot is that a snapshot can only boot a kernel that is
+still installed there. `sync` therefore pairs every snapshot with the newest
+kernel both have, and hides snapshots without one.
+"""
+import argparse
+import contextlib
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+SNAPSHOTS = Path(os.environ.get("DUXOVA_SNAPSHOTS", "/.snapshots"))
+BOOT = Path(os.environ.get("DUXOVA_BOOT", "/boot"))
+STATE = Path("/run/duxova")
+MENU_LIMIT = 15
+ROOT_SUBVOL = "root"
+SNAP_SUBVOL = "snapshots"
+NESTED = ("var/lib/machines", "var/lib/portables")
+
+
+def run(*cmd, **kw):
+    return subprocess.run(cmd, check=True, text=True, **kw)
+
+
+def output(*cmd):
+    return run(*cmd, stdout=subprocess.PIPE).stdout.strip()
+
+
+def die(message):
+    print(f"duxova-snapshot: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def version_key(version):
+    """Sort kernel versions: digits numerically, the rest as text."""
+    return [(1, int(p), "") if p.isdigit() else (0, 0, p) for p in re.findall(r"\d+|[a-zA-Z]+", version)]
+
+
+# --- reading state ---------------------------------------------------------
+
+def booted_snapshot():
+    match = re.search(r"\bduxova\.snapshot=(\d+)", Path("/proc/cmdline").read_text())
+    return int(match[1]) if match else None
+
+
+def snapshots():
+    """All snapper snapshots, newest first."""
+    found = []
+    if not SNAPSHOTS.is_dir():
+        return found
+    for entry in SNAPSHOTS.iterdir():
+        info = entry / "info.xml"
+        if not entry.name.isdigit() or not info.is_file() or not (entry / "snapshot").is_dir():
+            continue
+        try:
+            node = ET.parse(info).getroot()
+        except ET.ParseError:
+            continue
+        found.append({
+            "number": int(entry.name),
+            "date": node.findtext("date", ""),
+            "type": node.findtext("type", "single"),
+            "description": node.findtext("description", "") or "",
+            "path": entry / "snapshot",
+        })
+    return sorted(found, key=lambda s: s["number"], reverse=True)
+
+
+def kernels_in(root):
+    modules = Path(root) / "usr/lib/modules"
+    if not modules.is_dir():
+        return set()
+    return {d.name for d in modules.iterdir() if (d / "modules.dep").is_file()}
+
+
+def boot_entries(directory):
+    """Parse the boot loader entries (BLS) in a directory."""
+    entries = []
+    if not directory.is_dir():
+        return entries
+    for path in directory.glob("*.conf"):
+        fields = {}
+        for line in path.read_text().splitlines():
+            key, _, value = line.strip().partition(" ")
+            if key and not key.startswith("#"):
+                fields[key] = value.strip()
+        if "version" in fields and "linux" in fields and "rescue" not in fields["version"] \
+                and "rescue" not in path.name:
+            entries.append({"path": path, **fields})
+    return sorted(entries, key=lambda e: version_key(e["version"]), reverse=True)
+
+
+# --- the GRUB submenu ------------------------------------------------------
+
+def grub_quote(text):
+    """A GRUB single-quoted string; GRUB knows no escapes inside one."""
+    text = "".join(c for c in text if c.isprintable())
+    return "'" + text.replace("'", "\u2019") + "'"
+
+
+def snapshot_options(options, number):
+    kept = [o for o in options.split() if not re.match(r"(rootflags=|ro$|rw$|\$)", o)]
+    return " ".join(kept + [
+        f"rootflags=subvol={SNAP_SUBVOL}/{number}/snapshot", "ro", "rd.overlay=1", f"duxova.snapshot={number}",
+    ])
+
+
+def menu_title(snap):
+    when = snap["date"]
+    with contextlib.suppress(ValueError):
+        parsed = datetime.datetime.strptime(when, "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc)
+        when = parsed.astimezone().strftime("%d-%m-%Y %H:%M")
+    text = snap["description"] or snap["type"]
+    return f"{when}  {text[:46]}"
+
+
+def render_menu(snaps, entries, limit=MENU_LIMIT):
+    lines, shown = [], 0
+    for snap in snaps:
+        if shown >= limit:
+            break
+        available = kernels_in(snap["path"])
+        entry = next((e for e in entries if e["version"] in available), None)
+        if not entry:
+            continue
+        shown += 1
+        lines += [
+            f"menuentry {grub_quote(menu_title(snap))} --class duxova --id duxova-snapshot-{snap['number']} {{",
+            "  set gfxpayload=keep",
+            f"  linux {entry['linux']} {snapshot_options(entry.get('options', ''), snap['number'])}",
+            f"  initrd {entry['initrd'].split()[0]}",
+            "}",
+        ]
+    if not lines:
+        lines = ["menuentry 'No bootable snapshots yet' { true }"]
+    return "\n".join(lines) + "\n"
+
+
+def write_atomic(path, content):
+    if path.exists() and path.read_text() == content:
+        return False
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    with os.fdopen(fd, "w") as handle:
+        handle.write(content)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+    return True
+
+
+def reconcile_entries(root):
+    """Hide boot entries whose modules the root lacks, and bring back others.
+
+    Needed after a rollback, also one made in Btrfs Assistant: /boot is not part
+    of the snapshot and may offer kernels the restored system does not have.
+    """
+    active, parked = BOOT / "loader/entries", BOOT / "loader/entries.parked"
+    available = kernels_in(root)
+    if not available:
+        return
+    # Never leave the menu empty: a kernel without modules beats no kernel.
+    known = boot_entries(active) + boot_entries(parked)
+    if not any(e["version"] in available for e in known):
+        print("warning: no boot entry matches the kernels of the root", file=sys.stderr)
+        return
+    for entry in boot_entries(active):
+        if entry["version"] not in available:
+            parked.mkdir(mode=0o700, exist_ok=True)
+            os.replace(entry["path"], parked / entry["path"].name)
+            print(f"parked kernel {entry['version']}")
+    for entry in boot_entries(parked):
+        image = BOOT / entry["linux"].lstrip("/")
+        if entry["version"] in available and image.exists():
+            os.replace(entry["path"], active / entry["path"].name)
+            print(f"restored kernel {entry['version']}")
+        elif not image.exists():
+            entry["path"].unlink()
+
+
+# --- top level access and rollback -----------------------------------------
+
+def btrfs_device():
+    source = output("findmnt", "-nvo", "SOURCE", "-M", str(SNAPSHOTS))
+    if not source:
+        die(f"{SNAPSHOTS} is not mounted")
+    return source.split("[")[0]
+
+
+@contextlib.contextmanager
+def top_level():
+    STATE.mkdir(mode=0o700, exist_ok=True)
+    mount = Path(tempfile.mkdtemp(dir=STATE, prefix="top."))
+    run("mount", "-o", "subvolid=5", btrfs_device(), str(mount))
+    try:
+        yield mount
+    finally:
+        run("umount", str(mount))
+        mount.rmdir()
+
+
+def sync():
+    with top_level() as top:
+        reconcile_entries(top / ROOT_SUBVOL)
+    menu = BOOT / "grub2/duxova-snapshots.cfg"
+    if write_atomic(menu, render_menu(snapshots(), boot_entries(BOOT / "loader/entries"))):
+        print(f"updated {menu}")
+
+
+def rebuild_kernel(root, version):
+    """Put a kernel of the restored root back on /boot."""
+    mounts = [("--rbind", "/dev", "dev"), ("--rbind", "/sys", "sys"), ("--bind", "/proc", "proc"), ("--bind", str(BOOT), "boot")]
+    done = []
+    try:
+        for flag, source, target in mounts:
+            run("mount", flag, "--make-rslave", source, str(root / target))
+            done.append(root / target)
+        run("chroot", str(root), "kernel-install", "add", version, f"/usr/lib/modules/{version}/vmlinuz")
+    finally:
+        for target in reversed(done):
+            run("umount", "-R", str(target))
+
+
+def rollback(number, assume_yes):
+    snap = next((s for s in snapshots() if s["number"] == number), None)
+    if not snap:
+        die(f"snapshot {number} does not exist")
+    print(f"Snapshot {number}: {menu_title(snap)}")
+    print("The system goes back to this state at the next boot. Files in /home are not touched.")
+    if not assume_yes and input("Continue? [y/N] ").strip().lower() not in ("y", "yes", "j", "ja"):
+        die("cancelled")
+    if not booted_snapshot():
+        run("snapper", "-c", "root", "create", "-c", "number", "-d", f"Before rollback to {number}")
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    with top_level() as top:
+        current, fresh = top / ROOT_SUBVOL, top / f"{ROOT_SUBVOL}.new"
+        old = top / f"{ROOT_SUBVOL}.old-{stamp}"
+        if fresh.exists():
+            run("btrfs", "subvolume", "delete", str(fresh))
+        run("btrfs", "subvolume", "snapshot", str(top / SNAP_SUBVOL / str(number) / "snapshot"), str(fresh))
+        available = kernels_in(fresh)
+        entries = boot_entries(BOOT / "loader/entries") + boot_entries(BOOT / "loader/entries.parked")
+        if available and not any(e["version"] in available for e in entries):
+            rebuild_kernel(fresh, max(available, key=version_key))
+        os.rename(current, old)
+        try:
+            os.rename(fresh, current)
+        except OSError:
+            os.rename(old, current)
+            raise
+        # Subvolumes nested in the root do not follow a snapshot; move them along.
+        for nested in NESTED:
+            source, target = old / nested, current / nested
+            if source.is_dir() and any(source.iterdir()) and target.is_dir() and not any(target.iterdir()):
+                target.rmdir()
+                os.rename(source, target)
+        # Keep only the root that was just replaced.
+        for stale in top.glob(f"{ROOT_SUBVOL}.old-*"):
+            if stale != old and str(stale) not in output("findmnt", "-nro", "FSROOT"):
+                subprocess.run(["btrfs", "subvolume", "delete", str(stale)], check=False)
+    sync()
+    print("Done. Restart to use the restored system.")
+
+
+# --- dnf -------------------------------------------------------------------
+
+def dnf_hook(phase):
+    """Called by libdnf5 before and after a transaction. Never blocks dnf."""
+    marker = STATE / "dnf-pre"
+    if booted_snapshot() or not Path("/etc/snapper/configs/root").exists():
+        return
+    try:
+        STATE.mkdir(mode=0o700, exist_ok=True)
+        if phase == "pre":
+            command = "dnf"
+            with contextlib.suppress(OSError):
+                raw = Path(f"/proc/{os.environ.get('DUXOVA_PID', '')}/cmdline").read_bytes()
+                parts = [p.decode(errors="replace") for p in raw.split(b"\0") if p]
+                command = " ".join([Path(parts[0]).name, *parts[1:]])[:80] if parts else "dnf"
+            number = output("snapper", "-c", "root", "create", "-t", "pre", "-c", "number", "-p", "-d", command)
+            marker.write_text(json.dumps({"number": number, "command": command}))
+        elif marker.exists():
+            data = json.loads(marker.read_text())
+            marker.unlink()
+            run("snapper", "-c", "root", "create", "-t", "post", "--pre-number", data["number"],
+                "-c", "number", "-d", data["command"])
+    except (subprocess.CalledProcessError, OSError, ValueError) as error:
+        print(f"duxova-snapshot: no snapshot made: {error}", file=sys.stderr)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="duxova-snapshot", description="Bootable snapshots of the system.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("list", help="show the snapshots")
+    sub.add_parser("status", help="print the number of the booted snapshot, if any")
+    create = sub.add_parser("create", help="make a snapshot now")
+    create.add_argument("description", nargs="?", default="Manual snapshot")
+    back = sub.add_parser("rollback", help="make a snapshot the system again")
+    back.add_argument("number", type=int, nargs="?", help="default: the snapshot that is booted now")
+    back.add_argument("-y", "--yes", action="store_true")
+    sub.add_parser("sync", help="update the snapshots in the boot menu")
+    sub.add_parser("dnf-pre")
+    sub.add_parser("dnf-post")
+    args = parser.parse_args()
+
+    if args.command == "status":
+        number = booted_snapshot()
+        print(number if number else "none")
+        raise SystemExit(0 if number else 1)
+    if os.geteuid() != 0:
+        os.execvp("sudo", ["sudo", sys.argv[0], *sys.argv[1:]])
+    if args.command == "list":
+        for snap in snapshots():
+            print(f"{snap['number']:>5}  {menu_title(snap)}")
+    elif args.command == "create":
+        run("snapper", "-c", "root", "create", "-c", "number", "-d", args.description)
+        sync()
+    elif args.command == "rollback":
+        number = args.number or booted_snapshot()
+        if not number:
+            die("give a snapshot number, see `duxova-snapshot list`")
+        rollback(number, args.yes)
+    elif args.command == "sync":
+        sync()
+    else:
+        dnf_hook(args.command.removeprefix("dnf-"))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        die(f"{error.cmd[0]} failed with status {error.returncode}")

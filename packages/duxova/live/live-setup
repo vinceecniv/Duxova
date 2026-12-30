@@ -1,0 +1,23 @@
+#!/usr/bin/bash
+# Make the live user and show the read-only image to the installer.
+set -eu
+id liveuser &>/dev/null || useradd -m -c "Duxova" -G wheel liveuser
+passwd -d liveuser > /dev/null
+home=/home/liveuser
+install -d -o liveuser -g liveuser "$home/.config/niri"
+cat >> "$home/.config/niri/config.kdl" <<'K'
+
+// Live session: open the installer.
+spawn-at-startup "/usr/libexec/duxova/start-installer"
+window-rule {
+    match app-id="calamares"
+    open-floating true
+}
+K
+touch "$home/.config/dms/.firstlaunch"
+chown -R liveuser:liveuser "$home"
+# The pristine root, without what this live session changes.
+install -d /run/duxova/rootfs
+for candidate in /run/rootfsbase /run/initramfs/squashfs; do
+  if [ -d "$candidate/usr" ]; then mount --bind -o ro "$candidate" /run/duxova/rootfs; break; fi
+done

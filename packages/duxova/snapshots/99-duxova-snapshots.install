@@ -1,0 +1,5 @@
+#!/usr/bin/sh
+# kernel-install: refresh the snapshot menu when kernels change.
+[ -d /run/systemd/system ] || exit 0
+[ -d /.snapshots ] || exit 0
+systemctl --no-block start duxova-snapshot-sync.service || :

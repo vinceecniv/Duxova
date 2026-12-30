@@ -1,0 +1,36 @@
+[duxova-niri-latest]
+name=Copr yalter/niri
+baseurl=https://download.copr.fedorainfracloud.org/results/yalter/niri/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/yalter/niri/pubkey.gpg
+repo_gpgcheck=0
+enabled=0
+priority=80
+includepkgs=niri*
+
+[duxova-niri-git]
+name=Copr yalter/niri-git
+baseurl=https://download.copr.fedorainfracloud.org/results/yalter/niri-git/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/yalter/niri-git/pubkey.gpg
+repo_gpgcheck=0
+enabled=0
+priority=70
+includepkgs=niri*
+
+[duxova-hyprland]
+name=Copr lionheartp/Hyprland
+baseurl=https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/lionheartp/Hyprland/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+priority=95
+includepkgs=hypr*,aquamarine*,glaze*,xdg-desktop-portal-hyprland*
+

@@ -1,0 +1,12 @@
+[Unit]
+Description=Prepare the Duxova live session
+Before=greetd.service display-manager.service
+ConditionKernelCommandLine=rd.live.image
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/duxova/live-setup
+
+[Install]
+WantedBy=multi-user.target

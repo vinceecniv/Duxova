@@ -1,0 +1,10 @@
+[Unit]
+Description=Update the snapshots in the boot menu
+RequiresMountsFor=/boot /.snapshots
+ConditionKernelCommandLine=!duxova.snapshot
+
+[Service]
+Type=oneshot
+# Snapper writes info.xml just after it makes the directory.
+ExecStartPre=/usr/bin/sleep 3
+ExecStart=/usr/bin/duxova-snapshot sync

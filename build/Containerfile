@@ -1,0 +1,11 @@
+# Build and test environment for Duxova. Everything runs rootless in podman.
+FROM registry.fedoraproject.org/fedora:45
+RUN dnf -y --setopt=install_weak_deps=False install \
+      dnf5-plugins rpm-build rpmdevtools createrepo_c systemd-rpm-macros \
+      erofs-utils xorriso mtools dosfstools cpio \
+      btrfs-progs snapper policycoreutils \
+      ImageMagick librsvg2-tools \
+      ShellCheck python3-pyyaml python3-jsonschema desktop-file-utils \
+      qemu-system-x86-core qemu-img qemu-device-display-virtio-vga qemu-device-display-virtio-gpu edk2-ovmf \
+      jq git-core diffutils findutils which \
+ && dnf clean all

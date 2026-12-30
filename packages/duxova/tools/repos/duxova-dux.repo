@@ -1,0 +1,33 @@
+[duxova-dux]
+name=Copr duxlabs/dux-repo
+baseurl=https://download.copr.fedorainfracloud.org/results/duxlabs/dux-repo/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/duxlabs/dux-repo/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+priority=90
+
+[duxova-dms]
+name=Copr duxlabs/dms
+baseurl=https://download.copr.fedorainfracloud.org/results/duxlabs/dms/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/duxlabs/dms/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+priority=90
+
+[duxova-dms-git]
+name=Copr duxlabs/dms-git
+baseurl=https://download.copr.fedorainfracloud.org/results/duxlabs/dms-git/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/duxlabs/dms-git/pubkey.gpg
+repo_gpgcheck=0
+enabled=0
+priority=80
+

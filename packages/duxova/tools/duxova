@@ -1,0 +1,253 @@
+#!/usr/bin/python3
+"""duxova: manage window managers, release channels and drivers."""
+import argparse
+import os
+import pwd
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SKEL = Path("/usr/share/duxova/skel")
+GREETD = Path("/etc/greetd/config.toml")
+
+# id: (title, metapackage, command for the greeter, config directory, session file)
+WMS = {
+    "niri": ("Niri", "duxova-wm-niri", "niri", "niri", "niri"),
+    "hyprland": ("Hyprland", "duxova-wm-hyprland", "hyprland", "hypr", "hyprland"),
+    "mango": ("MangoWC", "duxova-wm-mango", "mango", "mango", "mango"),
+    "sway": ("Sway", "duxova-wm-sway", "sway", "sway", "sway"),
+    "labwc": ("labwc", "duxova-wm-labwc", "labwc", "labwc", "labwc"),
+    "scroll": ("Scroll", "duxova-wm-scroll", "scroll", "scroll", "scroll"),
+    "miracle": ("Miracle WM", "duxova-wm-miracle", "miracle-wm", "miracle-wm", "miracle-wm"),
+}
+
+# channel: repositories to turn on, packages the channel installs. The other
+# repositories of the component are turned off. "swap" lists (stable, git) names.
+COMPONENTS = {
+    "shell": {
+        "title": "Dux Shell",
+        "channels": {"stable": ["duxova-dms"], "git": ["duxova-dms", "duxova-dms-git"]},
+        "packages": ["dms", "dms-cli"],
+    },
+    "apps": {
+        "title": "Dux apps (greeter, files, calendar, edit, Qt runtime)",
+        "channels": {"stable": ["duxova-dux"], "git": ["duxova-dux"]},
+        "swap": [(n, f"{n}-git") for n in ("dux-qt-runtime", "dux-greeter", "dux-files", "dux-calendar", "dux-edit")],
+    },
+    "niri": {
+        "title": "Niri",
+        "channels": {"stable": [], "latest": ["duxova-niri-latest"], "git": ["duxova-niri-git"]},
+        "packages": ["niri"],
+    },
+    "hyprland": {
+        "title": "Hyprland",
+        "channels": {"stable": ["duxova-hyprland"], "git": ["duxova-hyprland"]},
+        "swap": [("hyprland", "hyprland-git"), ("hyprland-uwsm", "hyprland-git-uwsm")],
+    },
+}
+
+
+def die(message):
+    print(f"duxova: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def need_root():
+    if os.geteuid() != 0:
+        os.execvp("sudo", ["sudo", sys.argv[0], *sys.argv[1:]])
+
+
+def installed(package):
+    return subprocess.run(["rpm", "-q", "--quiet", package], check=False).returncode == 0
+
+
+def dnf(*args, yes=False):
+    # Channels switch between vendors on purpose; Fedora forbids that by default.
+    command = ["dnf", *(["-y"] if yes else []), "--setopt=allow_vendor_change=True", *args]
+    print("+", " ".join(command))
+    if subprocess.run(command, check=False).returncode != 0:
+        die("dnf did not finish; nothing else was changed")
+
+
+def repo_enabled(repo):
+    for path in Path("/etc/yum.repos.d").glob("*.repo"):
+        section = re.search(rf"^\[{re.escape(repo)}\]$(.*?)(?=^\[|\Z)", path.read_text(), re.M | re.S)
+        if section:
+            return bool(re.search(r"^enabled\s*=\s*(1|true|yes)", section[1], re.M | re.I))
+    return False
+
+
+def set_repo(repo, enabled):
+    """Edit the repo file itself, so other tools see the same state."""
+    for path in Path("/etc/yum.repos.d").glob("*.repo"):
+        text = path.read_text()
+        new = re.sub(rf"(^\[{re.escape(repo)}\]$(?:(?!^\[).)*?^enabled\s*=\s*)\w+",
+                     rf"\g<1>{int(enabled)}", text, flags=re.M | re.S)
+        if new != text:
+            path.write_text(new)
+
+
+# --- window managers -------------------------------------------------------
+
+def default_wm():
+    match = re.search(r"--command\s+(\S+?)[\"\s]", GREETD.read_text()) if GREETD.exists() else None
+    return next((k for k, v in WMS.items() if match and v[2] == match[1]), None)
+
+
+def set_default_wm(wm):
+    """The compositor the login screen runs on, and the preselected session."""
+    text = GREETD.read_text()
+    new = re.sub(r"(--command\s+)[^\s\"]+", rf"\g<1>{WMS[wm][2]}", text)
+    GREETD.write_text(new)
+
+
+def copy_config(wm):
+    """Give the calling user the Duxova config of a window manager they lack."""
+    name = os.environ.get("SUDO_USER") or (pwd.getpwuid(int(os.environ["PKEXEC_UID"])).pw_name if "PKEXEC_UID" in os.environ else None)
+    source = SKEL / ".config" / WMS[wm][3]
+    if not name or name == "root" or not source.is_dir():
+        return
+    script = '[ -e "$HOME/.config/$1" ] || { mkdir -p "$HOME/.config" && cp -r --no-preserve=mode "$2" "$HOME/.config/$1"; }'
+    subprocess.run(["runuser", "-u", name, "--", "sh", "-c", f"cd; export HOME=~; {script}", "sh", WMS[wm][3], str(source)], check=False)
+
+
+def cmd_wm(args):
+    if args.action == "list":
+        current = default_wm()
+        for key, (title, package, *_) in WMS.items():
+            state = "default" if key == current else "installed" if installed(package) else "-"
+            print(f"  {key:<10}{title:<13}{state}")
+        return
+    if not args.name:
+        die("name a window manager: " + ", ".join(WMS))
+    need_root()
+    title, package, *_ = WMS[args.name]
+    if args.action in ("add", "default"):
+        if not installed(package):
+            dnf("install", package, yes=args.yes)
+        copy_config(args.name)
+        if args.action == "default":
+            set_default_wm(args.name)
+        print(f"{title} is ready. Choose it on the login screen after logging out.")
+    elif args.action == "remove":
+        if args.name == default_wm():
+            die(f"{title} is the default; first run `duxova wm default <other>`")
+        dnf("remove", package, yes=args.yes)
+
+
+# --- channels --------------------------------------------------------------
+
+def current_channel(component):
+    spec = COMPONENTS[component]
+    if "swap" in spec:
+        return "git" if any(installed(git) for _, git in spec["swap"]) else "stable"
+    base = set(spec["channels"]["stable"])
+    for channel, repos in reversed(spec["channels"].items()):
+        extra = set(repos) - base
+        if extra and all(repo_enabled(r) for r in extra):
+            return channel
+    return "stable"
+
+
+def cmd_channel(args):
+    if not args.component:
+        for key, spec in COMPONENTS.items():
+            print(f"  {key:<10}{current_channel(key):<8}(choose: {', '.join(spec['channels'])})  {spec['title']}")
+        return
+    spec = COMPONENTS[args.component]
+    if not args.channel:
+        print(current_channel(args.component))
+        return
+    if args.channel not in spec["channels"]:
+        die(f"{args.component} has these channels: {', '.join(spec['channels'])}")
+    need_root()
+    wanted = spec["channels"][args.channel]
+    every = {repo for repos in spec["channels"].values() for repo in repos}
+    before = {repo: repo_enabled(repo) for repo in every}
+    for repo in every:
+        set_repo(repo, repo in wanted)
+    try:
+        if "swap" in spec:
+            to_git = args.channel == "git"
+            remove, add = [], []
+            for stable, git in spec["swap"]:
+                old, new = (stable, git) if to_git else (git, stable)
+                if installed(old):
+                    remove.append(old)
+                    add.append(new)
+            if add:
+                dnf("do", "--action=remove", *remove, "--action=install", *add, yes=args.yes)
+        else:
+            present = [p for p in spec["packages"] if installed(p)]
+            if present:
+                # distro-sync also goes back to an older version.
+                dnf("distro-sync", "--refresh", *present, yes=args.yes)
+    except SystemExit:
+        for repo, state in before.items():
+            set_repo(repo, state)
+        raise
+    print(f"{spec['title']} now follows {args.channel}. Log out and in again to use it.")
+
+
+# --- nvidia ----------------------------------------------------------------
+
+def has_nvidia():
+    for device in Path("/sys/bus/pci/devices").glob("*"):
+        try:
+            if (device / "vendor").read_text().strip() == "0x10de" and (device / "class").read_text().startswith("0x03"):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def cmd_nvidia(args):
+    if not has_nvidia():
+        die("no NVIDIA graphics card found")
+    need_root()
+    secure = subprocess.run(["mokutil", "--sb-state"], capture_output=True, text=True, check=False).stdout
+    dnf("install", "akmod-nvidia", "libva-nvidia-driver", "xorg-x11-drv-nvidia-cuda-libs", yes=args.yes)
+    if "SecureBoot enabled" in secure:
+        subprocess.run(["kmodgenca", "-a"], check=False)
+        print("Secure Boot is on. Choose a one-time password; the next boot asks for it (Enroll MOK).")
+        subprocess.run(["mokutil", "--import", "/etc/pki/akmods/certs/public_key.der"], check=False)
+    subprocess.run(["akmods", "--force"], check=False)
+    subprocess.run(["dracut", "--force"], check=False)
+    print("Done. Restart to use the NVIDIA driver.")
+
+
+def cmd_status(_args):
+    for line in Path("/etc/os-release").read_text().splitlines():
+        if line.startswith("PRETTY_NAME="):
+            print(line.split("=", 1)[1].strip('"'))
+    print("\nWindow managers")
+    cmd_wm(argparse.Namespace(action="list", name=None))
+    print("\nChannels")
+    cmd_channel(argparse.Namespace(component=None, channel=None))
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="duxova", description=__doc__)
+    parser.add_argument("-y", "--yes", action="store_true", help="do not ask for confirmation")
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("status", help="overview (default)").set_defaults(run=cmd_status)
+    wm = sub.add_parser("wm", help="add, remove or choose window managers")
+    wm.add_argument("action", nargs="?", default="list", choices=["list", "add", "remove", "default"])
+    wm.add_argument("name", nargs="?", choices=list(WMS))
+    wm.set_defaults(run=cmd_wm)
+    channel = sub.add_parser("channel", help="show or change release channels")
+    channel.add_argument("component", nargs="?", choices=list(COMPONENTS))
+    channel.add_argument("channel", nargs="?")
+    channel.set_defaults(run=cmd_channel)
+    sub.add_parser("nvidia", help="install the NVIDIA driver").set_defaults(run=cmd_nvidia)
+    snapshot = sub.add_parser("snapshot", help="same as duxova-snapshot")
+    snapshot.add_argument("rest", nargs=argparse.REMAINDER)
+    snapshot.set_defaults(run=lambda a: os.execvp("duxova-snapshot", ["duxova-snapshot", *(a.rest or ["list"])]))
+    args = parser.parse_args()
+    getattr(args, "run", cmd_status)(args)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,10 @@
+#!/usr/bin/sh
+# Start the Duxova user session for compositors without systemd integration.
+export XDG_CURRENT_DESKTOP="${1:-${XDG_CURRENT_DESKTOP:-wlroots}}"
+export XCURSOR_THEME="${XCURSOR_THEME:-Bibata-Modern-Classic}" XCURSOR_SIZE="${XCURSOR_SIZE:-24}"
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP \
+    XDG_SESSION_TYPE SWAYSOCK SCROLLSOCK MIRACLESOCK I3SOCK LABWC_PID XCURSOR_THEME XCURSOR_SIZE
+# A previous session of the same user may have left the target running.
+systemctl --user stop duxova-session.target graphical-session.target 2>/dev/null
+systemctl --user reset-failed 2>/dev/null
+exec systemctl --user start duxova-session.target

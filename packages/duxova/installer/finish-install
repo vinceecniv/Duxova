@@ -1,0 +1,101 @@
+#!/usr/bin/bash
+# Turn the unpacked live image into an installed system. Runs in a chroot of the
+# target, from Calamares or from the install test. Usage: finish-install <wm>
+set -euo pipefail
+wm=${1:-niri}
+declare -A greeter=([niri]=niri [hyprland]=hyprland [mango]=mango [sway]=sway [labwc]=labwc [scroll]=scroll [miracle]=miracle-wm)
+[ -n "${greeter[$wm]-}" ] || { echo "unknown window manager: $wm" >&2; exit 1; }
+step() { echo "== $*"; }
+
+step "Keep $wm, remove the other window managers and the live system"
+remove=(duxova-live duxova-installer calamares)
+for other in "${!greeter[@]}"; do [ "$other" = "$wm" ] || remove+=("duxova-wm-$other"); done
+present=(); for p in "${remove[@]}"; do ! rpm -q --quiet "$p" || present+=("$p"); done
+[ ${#present[@]} -eq 0 ] || dnf -y --disableplugin='*' remove "${present[@]}"
+if id liveuser &>/dev/null; then userdel -rf liveuser || :; fi
+rm -rf /etc/greetd/config.toml /var/cache/dms-greeter/*
+
+step "Login screen"
+sed "s/@COMPOSITOR@/${greeter[$wm]}/" /usr/share/duxova/greetd.toml > /etc/greetd/config.toml
+# Compositors that do not ask systemd-localed read the layout from here.
+if [ -f /etc/X11/xorg.conf.d/00-keyboard.conf ]; then
+  xkb() { sed -n "s/^ *Option \"$1\" \"\(.*\)\"/\1/p" /etc/X11/xorg.conf.d/00-keyboard.conf | head -1; }
+  { echo "XKB_DEFAULT_LAYOUT=$(xkb XkbLayout)"; echo "XKB_DEFAULT_VARIANT=$(xkb XkbVariant)"; } | grep -v '=$' >> /etc/environment || :
+fi
+
+step "Kernel command line"
+root_uuid=$(findmnt -no UUID /)
+sed -i -E '/[[:space:]]\/[[:space:]]+btrfs/ s/subvol=[^, ]+,?//' /etc/fstab
+luks=""
+if [ -s /etc/crypttab ]; then
+  while read -r _ device _; do
+    case $device in UUID=*) luks+=" rd.luks.uuid=${device#UUID=}";; esac
+  done < <(grep -v '^#' /etc/crypttab)
+fi
+install -d /etc/kernel
+cmdline="root=UUID=$root_uuid ro rootflags=subvol=root,compress=zstd:1,noatime$luks $(cat /usr/share/duxova/kernel-args)"
+echo "$cmdline" > /etc/kernel/cmdline
+sed "s|@CMDLINE@|${cmdline#root=* ro }|" /usr/share/duxova/default-grub > /etc/default/grub
+
+step "Kernel and initramfs"
+rm -rf /boot/loader/entries/* /boot/vmlinuz-* /boot/initramfs-*
+[ -s /etc/machine-id ] || systemd-machine-id-setup
+for dir in /usr/lib/modules/*/; do
+  version=$(basename "$dir")
+  [ -f "$dir/vmlinuz" ] || continue
+  kernel-install add "$version" "$dir/vmlinuz"
+done
+compgen -G '/boot/loader/entries/*.conf' > /dev/null || { echo "no boot entry was made" >&2; exit 1; }
+
+step "GRUB"
+install -d /boot/grub2 /boot/grub2/fonts
+cp -r /usr/share/duxova/grub-theme /boot/grub2/themes-duxova.new
+rm -rf /boot/grub2/themes/duxova; install -d /boot/grub2/themes
+mv /boot/grub2/themes-duxova.new /boot/grub2/themes/duxova
+[ -f /boot/grub2/grubenv ] || grub2-editenv /boot/grub2/grubenv create
+grub2-mkconfig -o /boot/grub2/grub.cfg
+# The live image has no real ESP, so put the signed loaders in place now.
+for package in shim grub2; do
+  dir=$(find "/usr/lib/efi/$package" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+  cp -r --no-preserve=mode,ownership "$dir/EFI" /boot/efi/
+done
+boot_uuid=$(findmnt -no UUID /boot)
+cat > /boot/efi/EFI/fedora/grub.cfg <<CFG
+search --no-floppy --root-dev-only --fs-uuid --set=dev $boot_uuid
+set prefix=(\$dev)/grub2
+export \$prefix
+configfile \$prefix/grub.cfg
+CFG
+if [ -d /sys/firmware/efi/efivars ] && [ -z "${DUXOVA_NO_NVRAM-}" ]; then
+  esp=$(findmnt -no SOURCE /boot/efi)
+  disk=/dev/$(lsblk -no PKNAME "$esp" | head -1)
+  part=$(cat "/sys/class/block/$(basename "$esp")/partition")
+  efibootmgr | sed -n 's/^Boot\([0-9A-F]*\)\*\? Duxova\b.*/\1/p' | while read -r n; do efibootmgr -q -b "$n" -B; done
+  # Without an entry the firmware still finds the fallback loader in EFI/BOOT.
+  efibootmgr -q -c -d "$disk" -p "$part" -L Duxova -l '\EFI\fedora\shimx64.efi' || echo "warning: no firmware boot entry" >&2
+fi
+
+step "Snapshots"
+if mountpoint -q /.snapshots; then
+  chmod 750 /.snapshots; chown root:wheel /.snapshots
+  install -Dm640 /usr/share/duxova/snapper-root /etc/snapper/configs/root
+  sed -i 's/^SNAPPER_CONFIGS=.*/SNAPPER_CONFIGS="root"/' /etc/sysconfig/snapper
+  fs_uuid=$root_uuid
+  grep -q '^root = ' /etc/btrfs-assistant.conf || echo "root = \"snapshots,root,$fs_uuid\"" >> /etc/btrfs-assistant.conf
+  # systemd would make these as subvolumes, which a rollback cannot carry along.
+  install -d -m 700 /var/lib/machines /var/lib/portables
+  systemctl enable duxova-snapshot-sync.path duxova-boot-sync.service snapper-timeline.timer snapper-cleanup.timer
+fi
+
+step "Clean up and label"
+rm -f /etc/systemd/system/multi-user.target.wants/duxova-live* /etc/sudoers.d/duxova-live
+systemctl set-default graphical.target
+context=/etc/selinux/targeted/contexts/files/file_contexts
+for fs in / /home /boot /var/log /var/cache /var/tmp /var/lib/flatpak /var/lib/containers /var/lib/libvirt/images; do
+  setfiles -F -e /proc -e /sys -e /dev -e /run -e /boot/efi "$context" "$fs" > /dev/null || :
+done
+if mountpoint -q /.snapshots; then
+  snapper --no-dbus -c root create -c important -d "Fresh installation"
+  duxova-snapshot sync
+fi
+echo "== Done"

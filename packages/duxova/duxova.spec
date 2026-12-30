@@ -1,0 +1,293 @@
+%global debug_package %{nil}
+%global fedora_release 45
+
+Name:           duxova
+Version:        45.0.1
+Release:        %{?build_number}%{!?build_number:1}%{?dist}
+Summary:        Duxova, a desktop distribution around Dux Shell
+License:        MIT AND GPL-3.0-or-later
+URL:            https://github.com/vinceecniv/duxova
+Source0:        duxova.tar.gz
+Source1:        plugins.tar.gz
+BuildArch:      noarch
+BuildRequires:  ImageMagick librsvg2-tools grub2-tools-extra rsms-inter-fonts fontconfig
+BuildRequires:  systemd-rpm-macros desktop-file-utils python3
+
+%description
+%{summary}.
+
+%package release
+Summary:        Duxova release files
+Provides:       system-release = %{fedora_release}
+Provides:       system-release(%{fedora_release})
+Provides:       generic-release-variant = %{fedora_release}
+Conflicts:      fedora-release fedora-release-common fedora-release-identity generic-release generic-release-common
+Requires:       fedora-repos(%{fedora_release}) distribution-systemd-presets duxova-branding
+%description release
+Identifies the system as Duxova and sets the package manager defaults.
+
+%package branding
+Summary:        Logos, wallpaper, boot splash and boot menu theme of Duxova
+Requires:       plymouth-plugin-two-step rsms-inter-fonts generic-logos
+Provides:       plymouth(system-theme) = 1
+%description branding
+%{summary}.
+
+%package desktop
+Summary:        The Duxova desktop: Dux Shell with all Dux apps
+Requires:       duxova-release duxova-branding duxova-tools
+Requires:       dms greetd dux-icons dux-search dux-gop dux-music
+Requires:       (dux-qt-runtime or dux-qt-runtime-git)
+Requires:       (dux-greeter or dux-greeter-git) (dux-files or dux-files-git)
+Requires:       (dux-calendar or dux-calendar-git) (dux-edit or dux-edit-git)
+Requires:       bibata-cursor-themes ghostty matugen cava python3-libdnf5 wtype wl-clipboard libnotify
+Requires:       xdg-desktop-portal-gtk xdg-user-dirs gnome-keyring adw-gtk3-theme
+Requires:       qt6-qtmultimedia i2c-tools fprintd-pam cups-pk-helper acl accountsservice
+%description desktop
+%{summary}. Includes the Software Depot and Emoji Picker plugins.
+
+%package tools
+Summary:        The duxova command and the package repositories of Duxova
+Requires:       python3 dnf5 rpm sudo
+%description tools
+Switch window managers and release channels, install drivers.
+
+%package snapshots
+Summary:        Automatic btrfs snapshots that boot from the GRUB menu
+Requires:       snapper btrfs-assistant btrfs-progs libdnf5-plugin-actions grub2-tools dracut python3 libnotify
+%description snapshots
+%{summary}.
+
+%package installer
+Summary:        The graphical installer of Duxova
+Requires:       calamares rsync efibootmgr grub2-tools-extra shim-x64 grub2-efi-x64 cryptsetup dosfstools e2fsprogs
+%description installer
+%{summary}. Only on the live image.
+
+%package live
+Summary:        The Duxova live session
+Requires:       duxova-installer duxova-wm-niri
+%description live
+%{summary}. Only on the live image.
+
+%package wm-niri
+Summary:        Niri for Duxova
+Requires:       duxova-desktop niri xwayland-satellite xdg-desktop-portal-gnome
+%description wm-niri
+%{summary}.
+%package wm-hyprland
+Summary:        Hyprland for Duxova
+Requires:       duxova-desktop (hyprland or hyprland-git) xdg-desktop-portal-hyprland
+%description wm-hyprland
+%{summary}.
+%package wm-mango
+Summary:        MangoWC for Duxova
+Requires:       duxova-desktop mango xdg-desktop-portal-wlr
+%description wm-mango
+%{summary}.
+%package wm-sway
+Summary:        Sway for Duxova
+Requires:       duxova-desktop sway sway-config xdg-desktop-portal-wlr
+%description wm-sway
+%{summary}.
+%package wm-labwc
+Summary:        labwc for Duxova
+Requires:       duxova-desktop labwc xdg-desktop-portal-wlr
+%description wm-labwc
+%{summary}.
+%package wm-scroll
+Summary:        Scroll for Duxova
+Requires:       duxova-desktop scroll xdg-desktop-portal-wlr
+%description wm-scroll
+%{summary}.
+%package wm-miracle
+Summary:        Miracle WM for Duxova
+Requires:       duxova-desktop miracle-wm xdg-desktop-portal-wlr
+%description wm-miracle
+%{summary}.
+
+%prep
+%autosetup -c -a 1
+
+%build
+./branding/render.sh rendered
+
+%install
+share=%{buildroot}%{_datadir}/duxova
+libexec=%{buildroot}%{_libexecdir}/duxova
+install -d $share $libexec
+
+# --- release: Fedora's common files with our identity
+install -Dm644 release/os-release %{buildroot}%{_prefix}/lib/os-release
+install -d %{buildroot}%{_sysconfdir}/dnf
+ln -s ../usr/lib/os-release %{buildroot}%{_sysconfdir}/os-release
+echo "Duxova release %{fedora_release}" > %{buildroot}%{_prefix}/lib/fedora-release
+echo "cpe:/o:duxova:duxova:%{fedora_release}" > %{buildroot}%{_prefix}/lib/system-release-cpe
+printf 'Duxova %{fedora_release}\nKernel \\r on \\m (\\l)\n\n' > %{buildroot}%{_prefix}/lib/issue
+cp %{buildroot}%{_prefix}/lib/issue %{buildroot}%{_prefix}/lib/issue.net
+for l in fedora-release redhat-release system-release; do ln -s ../usr/lib/fedora-release %{buildroot}%{_sysconfdir}/$l; done
+for l in issue issue.net system-release-cpe; do ln -s ../usr/lib/$l %{buildroot}%{_sysconfdir}/$l; done
+install -Dpm644 %{_prefix}/lib/rpm/macros.d/macros.dist %{buildroot}%{_prefix}/lib/rpm/macros.d/macros.dist
+install -Dpm644 release/copr.vendor.conf %{buildroot}%{_datadir}/dnf/plugins/copr.vendor.conf
+install -Dpm644 release/20-defaults.conf %{buildroot}%{_datadir}/dnf5/libdnf.conf.d/20-defaults.conf
+install -Dpm644 release/allow-cmdline.conf %{buildroot}%{_datadir}/dnf5/vendors.d/allow-cmdline.conf
+install -Dm644 release/30-duxova.conf %{buildroot}%{_datadir}/dnf5/libdnf.conf.d/30-duxova.conf
+
+# --- branding
+theme=%{buildroot}%{_datadir}/plymouth/themes/duxova
+install -d $theme && install -m644 rendered/plymouth/* branding/plymouth/duxova.plymouth $theme/
+install -d $share/grub-theme && install -m644 rendered/grub/*.* branding/grub/theme.txt $share/grub-theme/
+install -Dm644 rendered/backgrounds/duxova.jpg %{buildroot}%{_datadir}/backgrounds/duxova/duxova.jpg
+install -Dm644 branding/icons/duxova-logo.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/duxova-logo.svg
+install -Dm644 rendered/icons/duxova-logo-256.png %{buildroot}%{_datadir}/pixmaps/duxova-logo.png
+install -Dm644 branding/plymouthd.defaults %{buildroot}%{_sysconfdir}/plymouth/plymouthd.conf
+install -Dm644 branding/dracut.conf %{buildroot}%{_prefix}/lib/dracut/dracut.conf.d/50-duxova.conf
+
+# --- desktop
+cp -r desktop/skel $share/skel
+install -d %{buildroot}%{_sysconfdir}/skel && cp -r desktop/skel/. %{buildroot}%{_sysconfdir}/skel/
+install -m755 desktop/session-start $libexec/session-start
+install -d %{buildroot}%{_userunitdir} && install -m644 desktop/units/* %{buildroot}%{_userunitdir}/
+for unit in niri.service hyprland-session.target mango-session.target miracle-wm-session.target duxova-session.target; do
+  install -d %{buildroot}%{_userunitdir}/$unit.wants
+  ln -s ../dms.service %{buildroot}%{_userunitdir}/$unit.wants/dms.service
+done
+install -m644 desktop/greetd.toml desktop/kernel-args desktop/default-grub $share/
+install -Dm644 desktop/labwc.desktop %{buildroot}%{_datadir}/wayland-sessions/labwc.desktop
+install -Dm644 desktop/cursor-index.theme %{buildroot}%{_datadir}/icons/default/index.theme
+install -Dm644 desktop/90-duxova.conf %{buildroot}%{_prefix}/lib/environment.d/90-duxova.conf
+install -Dm644 desktop/90_duxova.gschema.override %{buildroot}%{_datadir}/glib-2.0/schemas/90_duxova.gschema.override
+install -Dm644 desktop/mimeapps.list %{buildroot}%{_datadir}/applications/mimeapps.list
+install -Dm644 desktop/80-duxova.preset %{buildroot}%{_presetdir}/80-duxova.preset
+install -Dm644 desktop/80-duxova-user.preset %{buildroot}%{_userpresetdir}/80-duxova.preset
+install -d %{buildroot}%{_sysconfdir}/xdg/xdg-desktop-portal && install -m644 desktop/portals/* %{buildroot}%{_sysconfdir}/xdg/xdg-desktop-portal/
+install -Dm644 desktop/firefox-policies.json %{buildroot}%{_sysconfdir}/firefox/policies/policies.json
+install -Dm644 desktop/flathub.flatpakrepo %{buildroot}%{_sysconfdir}/flatpak/remotes.d/flathub.flatpakrepo
+install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins
+cp -r plugins/* %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/
+
+# --- tools
+install -Dm755 tools/duxova %{buildroot}%{_bindir}/duxova
+install -d %{buildroot}%{_sysconfdir}/yum.repos.d && install -m644 tools/repos/*.repo %{buildroot}%{_sysconfdir}/yum.repos.d/
+
+# --- snapshots
+install -Dm755 snapshots/duxova-snapshot %{buildroot}%{_bindir}/duxova-snapshot
+install -m755 snapshots/duxova-snapshot-notify $libexec/snapshot-notify
+install -Dm644 snapshots/duxova-snapshot-notify.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/duxova-snapshot-notify.desktop
+install -Dm644 snapshots/duxova.actions %{buildroot}%{_sysconfdir}/dnf/libdnf5-plugins/actions.d/duxova.actions
+install -m644 snapshots/snapper-root $share/snapper-root
+install -Dm755 snapshots/42_duxova_snapshots %{buildroot}%{_sysconfdir}/grub.d/42_duxova_snapshots
+install -Dm755 snapshots/99-duxova-snapshots.install %{buildroot}%{_prefix}/lib/kernel/install.d/99-duxova-snapshots.install
+install -d %{buildroot}%{_unitdir} && install -m644 snapshots/*.service snapshots/*.path %{buildroot}%{_unitdir}/
+
+# --- installer and live session
+install -d %{buildroot}%{_sysconfdir}/calamares/modules %{buildroot}%{_datadir}/calamares/branding/duxova
+install -m644 installer/settings.conf %{buildroot}%{_sysconfdir}/calamares/settings.conf
+install -m644 installer/modules/*.conf %{buildroot}%{_sysconfdir}/calamares/modules/
+install -m644 installer/branding/* rendered/installer/*.png %{buildroot}%{_datadir}/calamares/branding/duxova/
+install -m755 installer/finish-install live/live-setup live/start-installer $libexec/
+install -Dm644 live/duxova-live.service %{buildroot}%{_unitdir}/duxova-live.service
+install -m644 live/greetd-live.toml $share/greetd-live.toml
+install -Dm440 live/sudoers %{buildroot}%{_sysconfdir}/sudoers.d/duxova-live
+install -Dm644 live/duxova-installer.desktop %{buildroot}%{_datadir}/applications/duxova-installer.desktop
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/duxova-installer.desktop
+python3 snapshots/test_snapshot.py
+python3 tools/test_duxova.py
+
+%post snapshots
+%systemd_post duxova-snapshot-sync.path duxova-boot-sync.service
+%preun snapshots
+%systemd_preun duxova-snapshot-sync.path duxova-boot-sync.service
+
+%post branding
+# Refresh the theme on /boot when it is in use there.
+if [ -d /boot/grub2/themes/duxova ]; then cp -r %{_datadir}/duxova/grub-theme/. /boot/grub2/themes/duxova/ || :; fi
+
+%files release
+%{_prefix}/lib/os-release
+%{_prefix}/lib/fedora-release
+%{_prefix}/lib/system-release-cpe
+%{_prefix}/lib/issue
+%{_prefix}/lib/issue.net
+%{_sysconfdir}/os-release
+%{_sysconfdir}/fedora-release
+%{_sysconfdir}/redhat-release
+%{_sysconfdir}/system-release
+%{_sysconfdir}/system-release-cpe
+%config(noreplace) %{_sysconfdir}/issue
+%config(noreplace) %{_sysconfdir}/issue.net
+%{_prefix}/lib/rpm/macros.d/macros.dist
+%{_datadir}/dnf/plugins/copr.vendor.conf
+%{_datadir}/dnf5/libdnf.conf.d/*.conf
+%{_datadir}/dnf5/vendors.d/allow-cmdline.conf
+
+%files branding
+%license branding/LICENSE.dux-shell
+%dir %{_datadir}/duxova
+%{_datadir}/duxova/grub-theme
+%{_datadir}/plymouth/themes/duxova
+%{_datadir}/backgrounds/duxova
+%{_datadir}/icons/hicolor/scalable/apps/duxova-logo.svg
+%{_datadir}/pixmaps/duxova-logo.png
+%config(noreplace) %{_sysconfdir}/plymouth/plymouthd.conf
+%{_prefix}/lib/dracut/dracut.conf.d/50-duxova.conf
+
+%files desktop
+%dir %{_libexecdir}/duxova
+%{_libexecdir}/duxova/session-start
+%{_datadir}/duxova/skel
+%{_datadir}/duxova/greetd.toml
+%{_datadir}/duxova/kernel-args
+%{_datadir}/duxova/default-grub
+%{_sysconfdir}/skel/.config
+%{_sysconfdir}/skel/.local
+%{_userunitdir}/*
+%{_datadir}/icons/default/index.theme
+%{_prefix}/lib/environment.d/90-duxova.conf
+%{_datadir}/glib-2.0/schemas/90_duxova.gschema.override
+%{_datadir}/applications/mimeapps.list
+%{_presetdir}/80-duxova.preset
+%{_userpresetdir}/80-duxova.preset
+%config(noreplace) %{_sysconfdir}/xdg/xdg-desktop-portal/*.conf
+%config(noreplace) %{_sysconfdir}/firefox/policies/policies.json
+%config(noreplace) %{_sysconfdir}/flatpak/remotes.d/flathub.flatpakrepo
+%{_sysconfdir}/xdg/quickshell/dms-plugins
+
+%files tools
+%{_bindir}/duxova
+%config(noreplace) %{_sysconfdir}/yum.repos.d/*.repo
+
+%files snapshots
+%{_bindir}/duxova-snapshot
+%{_libexecdir}/duxova/snapshot-notify
+%{_datadir}/duxova/snapper-root
+%{_sysconfdir}/xdg/autostart/duxova-snapshot-notify.desktop
+%config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/actions.d/duxova.actions
+%{_sysconfdir}/grub.d/42_duxova_snapshots
+%{_prefix}/lib/kernel/install.d/99-duxova-snapshots.install
+%{_unitdir}/duxova-snapshot-sync.*
+%{_unitdir}/duxova-boot-sync.service
+
+%files installer
+%{_sysconfdir}/calamares
+%{_datadir}/calamares/branding/duxova
+%{_libexecdir}/duxova/finish-install
+
+%files live
+%{_libexecdir}/duxova/live-setup
+%{_libexecdir}/duxova/start-installer
+%{_unitdir}/duxova-live.service
+%{_datadir}/duxova/greetd-live.toml
+%{_sysconfdir}/sudoers.d/duxova-live
+%{_datadir}/applications/duxova-installer.desktop
+
+%files wm-niri
+%files wm-hyprland
+%files wm-mango
+%files wm-sway
+%files wm-labwc
+%{_datadir}/wayland-sessions/labwc.desktop
+%files wm-scroll
+%files wm-miracle

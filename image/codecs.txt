@@ -1,0 +1,15 @@
+# From RPM Fusion: formats and hardware decoding that Fedora leaves out because
+# of patents. Build with CODECS=0 for an image without them.
+rpmfusion-free-release
+rpmfusion-nonfree-release
+ffmpeg
+gstreamer1-plugins-bad-freeworld
+gstreamer1-plugins-ugly
+mesa-va-drivers-freeworld
+intel-media-driver
+libheif-freeworld
+pipewire-codec-aptx
+gstreamer1-plugin-openh264
+mozilla-openh264
+-ffmpeg-free
+-libva-intel-media-driver

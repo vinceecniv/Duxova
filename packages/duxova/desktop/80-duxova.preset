@@ -1,0 +1,17 @@
+enable greetd.service
+enable NetworkManager.service
+enable bluetooth.service
+enable firewalld.service
+enable fstrim.timer
+enable fwupd-refresh.timer
+enable cups.socket
+enable avahi-daemon.socket
+enable tuned.service
+enable tuned-ppd.service
+enable systemd-oomd.service
+enable systemd-resolved.service
+enable duxova-live.service
+enable duxova-snapshot-sync.path
+enable duxova-boot-sync.service
+# Nothing at boot waits for the network; this only slows the start down.
+disable NetworkManager-wait-online.service

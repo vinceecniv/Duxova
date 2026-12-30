@@ -1,0 +1,59 @@
+import importlib.machinery, importlib.util, os, sys, tempfile, unittest
+from pathlib import Path
+sys.dont_write_bytecode = True
+os.environ["TZ"] = "UTC"
+loader = importlib.machinery.SourceFileLoader("snap", str(Path(__file__).parent / "duxova-snapshot"))
+snap = importlib.util.module_from_spec(importlib.util.spec_from_loader("snap", loader)); loader.exec_module(snap)
+
+OPTS = "root=UUID=ab ro rootflags=subvol=root,compress=zstd:1 rd.luks.uuid=cd quiet splash"
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory(); self.addCleanup(self.dir.cleanup)
+        base = Path(self.dir.name); self.root = base / "root"
+        snap.BOOT, snap.SNAPSHOTS = base / "boot", base / "snaps"
+        (snap.BOOT / "loader/entries").mkdir(parents=True); snap.SNAPSHOTS.mkdir()
+    def kernel(self, version, boot=True):
+        (snap.BOOT / f"loader/entries/m-{version}.conf").write_text(
+            f"title Duxova\nversion {version}\nlinux /vmlinuz-{version}\ninitrd /initramfs-{version}.img $tuned_initrd\noptions {OPTS}\n")
+        if boot: (snap.BOOT / f"vmlinuz-{version}").touch()
+    def modules(self, root, *versions):
+        for v in versions:
+            d = Path(root) / "usr/lib/modules" / v; d.mkdir(parents=True); (d / "modules.dep").touch()
+    def snapshot(self, n, *versions, description="dnf upgrade"):
+        d = snap.SNAPSHOTS / str(n); (d / "snapshot").mkdir(parents=True)
+        (d / "info.xml").write_text(f"<snapshot><type>pre</type><num>{n}</num><date>2026-12-30 10:00:0{n}</date><description>{description}</description></snapshot>")
+        self.modules(d / "snapshot", *versions)
+    def menu(self): return snap.render_menu(snap.snapshots(), snap.boot_entries(snap.BOOT / "loader/entries"))
+    def active(self): return {e["version"] for e in snap.boot_entries(snap.BOOT / "loader/entries")}
+
+class Menu(Base):
+    def test_newest_shared_kernel_and_options(self):
+        self.kernel("7.3.9-300"); self.kernel("7.3.11-300"); self.snapshot(1, "7.3.9-300", "7.3.8-300"); self.snapshot(2, "7.3.9-300", "7.3.11-300")
+        menu = self.menu(); first, second = menu.split("menuentry")[1:]
+        self.assertIn("vmlinuz-7.3.11-300", first); self.assertIn("vmlinuz-7.3.9-300", second)
+        self.assertIn("rootflags=subvol=snapshots/2/snapshot ro rd.overlay=1 duxova.snapshot=2", first)
+        self.assertNotIn("subvol=root", menu); self.assertIn("rd.luks.uuid=cd", menu); self.assertNotIn("tuned_initrd", menu)
+    def test_snapshot_without_kernel_is_hidden(self):
+        self.kernel("7.3.11-300"); self.snapshot(1, "7.0.1-300"); self.assertIn("No bootable", self.menu())
+    def test_description_cannot_break_out(self):
+        self.kernel("7.3.11-300"); self.snapshot(1, "7.3.11-300", description="x' { reboot } $(id)")
+        line = self.menu().splitlines()[0]; self.assertEqual(line.count("'"), 2)
+    def test_limit(self):
+        self.kernel("7.3.11-300")
+        for n in range(1, 6): self.snapshot(n, "7.3.11-300")
+        self.assertEqual(snap.render_menu(snap.snapshots(), snap.boot_entries(snap.BOOT / "loader/entries"), 3).count("menuentry"), 3)
+
+class Reconcile(Base):
+    def test_parks_and_restores(self):
+        self.kernel("7.3.9-300"); self.kernel("7.3.11-300"); self.modules(self.root, "7.3.9-300")
+        snap.reconcile_entries(self.root); self.assertEqual(self.active(), {"7.3.9-300"})
+        self.modules(self.root, "7.3.11-300"); snap.reconcile_entries(self.root); self.assertEqual(self.active(), {"7.3.9-300", "7.3.11-300"})
+    def test_never_empties_the_menu(self):
+        self.kernel("7.3.11-300"); self.modules(self.root, "7.0.1-300")
+        snap.reconcile_entries(self.root); self.assertEqual(self.active(), {"7.3.11-300"})
+
+class Versions(unittest.TestCase):
+    def test_numeric(self): self.assertGreater(snap.version_key("7.3.11-300.fc45"), snap.version_key("7.3.9-300.fc45"))
+
+unittest.main()

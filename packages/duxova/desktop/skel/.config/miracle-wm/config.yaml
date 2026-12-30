@@ -1,0 +1,85 @@
+# Duxova defaults for Miracle WM. dms.service is started by miracle-wm-session.target.
+action_key: meta
+terminal: ghostty
+inner_gaps:
+  x: 5
+  y: 5
+outer_gaps:
+  x: 5
+  y: 5
+custom_actions:
+  - command: "dms ipc call emojiPicker toggle"
+    action: down
+    modifiers:
+      - primary
+    key: period
+  - command: "dms ipc call spotlight toggle"
+    action: down
+    modifiers:
+      - primary
+    key: space
+  - command: "dms ipc call clipboard toggle"
+    action: down
+    modifiers:
+      - primary
+    key: v
+  - command: "dms ipc call control-center toggle"
+    action: down
+    modifiers:
+      - primary
+    key: a
+  - command: "dms ipc call settings focusOrToggle"
+    action: down
+    modifiers:
+      - primary
+    key: comma
+  - command: "dms ipc call notepad toggle"
+    action: down
+    modifiers:
+      - primary
+    key: n
+  - command: "dms ipc call dash toggle wallpaper"
+    action: down
+    modifiers:
+      - primary
+    key: y
+  - command: "dms ipc call powermenu toggle"
+    action: down
+    modifiers:
+      - primary
+    key: x
+  - command: "dfiles"
+    action: down
+    modifiers:
+      - primary
+    key: e
+  - command: "dms ipc call lock lock"
+    action: down
+    modifiers:
+      - primary
+      - alt
+    key: l
+  - command: "dms ipc call audio increment 3"
+    action: down
+    modifiers: []
+    key: XF86AudioRaiseVolume
+  - command: "dms ipc call audio decrement 3"
+    action: down
+    modifiers: []
+    key: XF86AudioLowerVolume
+  - command: "dms ipc call audio mute"
+    action: down
+    modifiers: []
+    key: XF86AudioMute
+  - command: "dms ipc call brightness increment 5 ''"
+    action: down
+    modifiers: []
+    key: XF86MonBrightnessUp
+  - command: "dms ipc call brightness decrement 5 ''"
+    action: down
+    modifiers: []
+    key: XF86MonBrightnessDown
+  - command: "dms screenshot"
+    action: down
+    modifiers: []
+    key: Print

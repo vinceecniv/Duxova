@@ -1,0 +1,15 @@
+[Unit]
+Description=Show this user's theme and wallpaper on the login screen
+After=dms.service
+ConditionGroup=greeter
+ConditionPathExists=!%S/duxova/greeter-synced
+
+[Service]
+Type=oneshot
+# DMS writes its first colors shortly after it starts.
+ExecStartPre=/usr/bin/sleep 20
+ExecStart=/usr/bin/dms-greeter sync --profile --yes
+ExecStartPost=/usr/bin/install -D /dev/null %S/duxova/greeter-synced
+
+[Install]
+WantedBy=graphical-session.target

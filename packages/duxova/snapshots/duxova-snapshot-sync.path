@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch for new and removed snapshots
+RequiresMountsFor=/.snapshots
+ConditionKernelCommandLine=!duxova.snapshot
+
+[Path]
+PathChanged=/.snapshots
+
+[Install]
+WantedBy=multi-user.target

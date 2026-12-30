@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Duxova snapshot notice
+Exec=/usr/libexec/duxova/snapshot-notify
+NoDisplay=true

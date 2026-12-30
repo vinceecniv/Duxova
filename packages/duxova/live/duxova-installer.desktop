@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Duxova
+Name[nl]=Duxova installeren
+Comment=Install the system on this computer
+Exec=/usr/libexec/duxova/start-installer
+Icon=duxova-logo
+Categories=System;

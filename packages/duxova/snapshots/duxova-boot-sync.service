@@ -1,0 +1,14 @@
+[Unit]
+Description=Match the boot entries with the root for the next boot
+# Runs at shutdown, so a restore made in Btrfs Assistant boots the right kernel.
+RequiresMountsFor=/boot /.snapshots
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true
+ExecStop=/usr/bin/duxova-snapshot sync
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

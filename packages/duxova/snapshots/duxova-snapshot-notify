@@ -1,0 +1,12 @@
+#!/usr/bin/sh
+# Shown at login in a snapshot booted from the GRUB menu.
+number=$(duxova-snapshot status) || exit 0
+answer=$(notify-send -a Duxova -i duxova-logo -u critical -A restore="Restore this snapshot" \
+    "You are in snapshot $number" \
+    "Changes to the system are lost at the next restart. Restore the snapshot to keep this state.")
+[ "$answer" = restore ] || exit 0
+if pkexec /usr/bin/duxova-snapshot rollback --yes "$number"; then
+    notify-send -a Duxova -i duxova-logo "Snapshot $number is restored" "Restart to use the restored system."
+else
+    notify-send -a Duxova -i duxova-logo -u critical "Restoring failed" "Run: duxova-snapshot rollback $number"
+fi

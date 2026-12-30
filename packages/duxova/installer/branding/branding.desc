@@ -1,0 +1,27 @@
+---
+componentName: duxova
+welcomeStyleCalamares: true
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 1080px,720px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: "Duxova"
+  shortProductName: "Duxova"
+  version: "45"
+  shortVersion: "45"
+  versionedName: "Duxova 45"
+  shortVersionedName: "Duxova 45"
+  bootloaderEntryName: "Duxova"
+  productUrl: "https://github.com/vinceecniv/duxova"
+  supportUrl: "https://github.com/vinceecniv/duxova/issues"
+images: { productIcon: "logo.png", productLogo: "logo.png", productWelcome: "welcome.png" }
+style:
+  SidebarBackground: "#1D1B20"
+  SidebarText: "#CAC4D0"
+  SidebarTextCurrent: "#381E72"
+  SidebarBackgroundCurrent: "#D0BCFF"
+slideshow: "show.qml"
+slideshowAPI: 2

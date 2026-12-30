@@ -1,0 +1,56 @@
+# Duxova
+
+A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-shell) on a clean Fedora 45 base. Regular packages and dnf, not atomic. x86_64 with UEFI only.
+
+> Status: development. Private repository, no public release yet. Unofficial: not a Dux Labs or Fedora product.
+
+## What is in it
+
+| Part | Choice |
+|---|---|
+| Base | The Fedora 45 Workstation package groups, without GNOME |
+| Shell and apps | Dux Shell, Greeter, Files, Calendar, Edit, Icons, Search, GOP, Dux Music |
+| Plugins | Dux Software Depot (in the main bar), Emoji Picker (`Mod+.`) |
+| Window managers | Niri (default), Hyprland, MangoWC, Sway, labwc, Scroll, Miracle WM |
+| Boot | GRUB with a Dux theme, Plymouth with the Dux logo, Secure Boot through Fedora's signed chain |
+| Disk | btrfs subvolumes, separate `/boot`, optional LUKS2 with a graphical prompt |
+| Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB. Btrfs Assistant as the GUI |
+| Defaults | RPM Fusion codecs and hardware decoding, Flathub, 10 parallel dnf downloads, zram, fstrim, fwupd, Bibata cursors |
+| Installer | Calamares in a live session that runs Niri and Dux Shell |
+
+## Build
+
+Needs podman and about 40 GB of free space. No root, no Fedora host.
+
+```sh
+podman build -t duxova-builder build/
+build/build-rpms.sh            # out/repo
+build/build-iso.sh             # out/Duxova-45-x86_64.iso
+CODECS=0 build/build-iso.sh    # without the RPM Fusion codecs
+```
+
+`build/build-iso.sh root` and `build/build-iso.sh iso` run the two halves apart. [docs/testing.md](docs/testing.md) shows how to test in a VM.
+
+## Use
+
+```sh
+duxova                         # overview
+duxova wm add sway             # another window manager; choose it at login
+duxova wm default hyprland     # also runs the login screen on it
+duxova channel                 # what each component follows
+duxova channel shell git       # Dux Shell from git; "stable" goes back
+duxova channel niri latest     # stable (Fedora), latest (upstream release) or git
+duxova snapshot                # list; also create and rollback
+duxova nvidia                  # NVIDIA driver, with Secure Boot keys when needed
+```
+
+## Layout of this repository
+
+| Path | |
+|---|---|
+| `packages/duxova` | One spec for all Duxova packages: release, branding, desktop, tools, snapshots, installer, live, `wm-*` |
+| `packages/scroll`, `packages/dux-music` | Packages that no usable Fedora 45 repository has |
+| `image/` | Package lists of the image |
+| `build/` | Container and build scripts |
+| `scripts/` | Imports from upstream: compositor configs, bar layout, plugins |
+| `docs/` | [Design](docs/design.md), [testing](docs/testing.md) |
