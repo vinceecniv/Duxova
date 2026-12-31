@@ -40,6 +40,22 @@ A rollback changes the system, never personal files, logs, Flatpaks, containers 
 
 Fedora 45 forbids vendor changes by default. `duxova channel` allows them for its own transaction only.
 
+## Plugins
+
+Every build of `duxova` takes the newest Software Depot (release), Emoji Picker and Calculator (main branch, where
+fixes are long before a tag). The build prints the versions; with those as `DEPOT=`, `EMOJI=` or `CALCULATOR=` before
+`build/build-rpms.sh duxova` one is held back. Nobody reviews these changes for us, so test the plugins before a release.
+
+## Vendors
+
+dnf keeps an installed package with its vendor. When another repository starts to carry a package of ours, its
+updates are skipped from then on. This happened with Dux Music: ours stayed at 0.1.1 while Dux Labs had 0.2.0.
+
+- We only build what no enabled repository has. `build/stage-root.sh` stops when a package with `Vendor: Duxova` is also in one of them, Fedora and RPM Fusion included.
+- Then: remove our package, delete its RPM from `out/repo`, and add a file like `release/50-duxova-dux-music.conf` that lets installed systems change the vendor of that one package. `allow_vendor_change` stays off.
+- Compare the dependencies. Dux Music only suggests `pipewire-utils` and `yt-dlp`, so `duxova-desktop` requires them. Look at the names of its files too: the `.desktop` file had another name, which `mimeapps.list` uses.
+- `dnf repoquery --requires` also reads source packages. Add `--arch=x86_64,noarch`, or build requirements such as `golang` seem to be requirements of the program.
+
 ## Third parties
 
 Duxova trusts these outside sources: RPM Fusion, Flathub, and the Coprs above plus `peterwu/rendezvous` (Bibata). The Hyprland, Niri, Umbriel and Bibata repositories are limited to their own packages with `includepkgs`, so they cannot replace anything else.
@@ -165,6 +181,7 @@ Mozilla's privacy notice comes as a bar instead of a tab.
 - The LUKS mapper is named `duxova`, so the passphrase question shows no long disk id.
 - `build/stage-root.sh` empties the files of `/var/log` but keeps the folders. A service that has to make its own folder again gives it the wrong SELinux label; `tuned-ppd` (power profiles) then fails, only with SELinux enforcing. Test installs with SELinux on.
 - Snapshots window: room is `compsize` of the system with the snapshots minus without, since they share most data. `snapshot-space` has its own polkit action, so looking needs no password.
+- fastfetch: a shell function shows the logo as an image in kitty, from the icon that matugen colors. The config keeps the logo as text, because fastfetch shows that of Fedora when it cannot draw an image (console, no pixel size).
 - Terminal: `desktop/shell.sh` (in `/etc/profile.d`) has the prompt, fzf, zoxide and the `ll`, `la`, `lt` aliases. No starship: Fedora lacks it and its Copr was a year behind in December 2026.
 - The welcome window is called "Duxova" in the launcher, as it is useful later too.
 - Login screen: the list of sessions is a widget of Dux Greeter with a switch in the settings. Our plugin turns it on when a second session file appears in `/usr/share/wayland-sessions` and off when one is left; `greeter-settings.json` has it off until the first login.

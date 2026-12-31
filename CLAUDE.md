@@ -13,7 +13,7 @@ Fedora 45 with Dux Shell. Start with README.md; docs/design.md has every decisio
 - On a new machine run `build/build-rpms.sh` without names first: it makes the whole of `out/repo`.
 - Do not build packages during `build-iso.sh root`: it installs from `out/repo`.
 - Do not name `dux-fonts` and `duxova` in one call: duxova needs the fonts from the index.
-- All our packages have `Vendor: Duxova`. dnf does not replace a package by one of another vendor, and says nothing.
+- All our packages have `Vendor: Duxova`. dnf does not replace a package by one of another vendor, so we only build what no enabled repository has; `build-iso.sh root` checks it. See Vendors in docs/design.md.
 - `scripts/import-dms-configs.sh` overwrites the default configs with those of upstream. Changes to them belong in that script too.
 - Dux Icons only recolours `dev.duxlabs.*`. Ours are matugen templates in `desktop/skel/.config/matugen/config.toml`.
 - `CompositorService.qml` and `SettingsSpec.js` of Dux Shell show what its settings pages check.

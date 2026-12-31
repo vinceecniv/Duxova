@@ -34,6 +34,15 @@ install_() {
     --setopt=max_parallel_downloads=10 --setopt=install_weak_deps="$1" --setopt=allow_vendor_change=True \
     --exclude="$(IFS=,; echo "${skip[*]}")" install "${@:2}"
 }
+# dnf keeps the vendor of an installed package, so ours would hide the updates of anyone else who has it.
+ours=$(rpm -qp --qf '%{NAME} %{VENDOR}\n' /out/repo/*.rpm | sed -n 's/ Duxova$//p' | sort -u)
+[ -n "$ours" ] || { echo "no packages of ours in out/repo" >&2; exit 1; }
+theirs=$(dnf -q --releasever=$releasever --setopt=reposdir=$repos repoquery --arch=x86_64,noarch \
+  --qf '%{name} in %{repoid} (%{vendor})\n' $ours | grep -v '(Duxova)$' | sort -u || :)
+if [ -n "$theirs" ]; then
+  printf 'Also in another repository:\n%s\nStop building it, delete it from out/repo and run build-rpms.sh duxova. See docs/design.md, Vendors.\n' "$theirs" >&2
+  exit 1
+fi
 # The base first, so the scripts of all other packages find a complete system.
 install_ True duxova-release filesystem setup bash coreutils glibc-langpack-en systemd rpm dnf5 sed grep gawk findutils util-linux
 install_ True "${want[@]}"

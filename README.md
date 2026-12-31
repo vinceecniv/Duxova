@@ -61,7 +61,7 @@ Niri and Miracle WM need 3D acceleration. In a VM, turn it on or choose another 
 | Path | |
 |---|---|
 | `packages/duxova` | One spec for all Duxova packages: release, branding, desktop, tools, snapshots, installer, live, `wm-*` |
-| `packages/scroll`, `packages/dux-music` | Packages that no usable Fedora 45 repository has |
+| `packages/scroll` | Packages that no usable Fedora 45 repository has |
 | `image/` | Package lists of the image |
 | `build/` | Container and build scripts |
 | `scripts/` | Imports from upstream: compositor configs, bar layout, plugins |

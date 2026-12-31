@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Build one or all packages in containers and collect them in out/repo.
-# Usage: build/build-rpms.sh [duxova|dux-fonts|scroll|dux-music|mpv-material-osc|pywalfox|calamares ...]
+# Usage: build/build-rpms.sh [duxova|dux-fonts|scroll|mpv-material-osc|pywalfox|calamares ...]
 set -euo pipefail
 {  # read all of it before it starts, so that an edit meanwhile does no harm
 cd "$(dirname "$0")/.."; root=$PWD
-names=("$@"); [ $# -gt 0 ] || { "$0" dux-fonts > /dev/null; names=(duxova scroll dux-music mpv-material-osc pywalfox calamares); }
+names=("$@"); [ $# -gt 0 ] || { "$0" dux-fonts > /dev/null; names=(duxova scroll mpv-material-osc pywalfox calamares); }
 mkdir -p out/repo out/sources
 # Fedora's Calamares plus our patches. Only the live image uses it.
 calamares() {
-  podman run --rm -v "$root/packages/calamares:/patches:ro" -v "$root/out/repo:/repo" duxova-builder bash -euc '
+  podman run --rm --security-opt label=disable -v "$root/packages/calamares:/patches:ro" -v "$root/out/repo:/repo" duxova-builder bash -euc '
     mkdir /build; cd /build; dnf -qy download --srpm --enablerepo=fedora-source,updates-source calamares
     rpm2cpio calamares-*.src.rpm | cpio -idm --quiet; cp /patches/*.patch .
     n=9100; for p in $(ls -r /patches/*.patch); do sed -i "0,/^Patch/s||Patch$((--n)): $(basename "$p")\\nPatch|" calamares.spec; done  # each goes before the last one
@@ -26,7 +26,7 @@ build() {
     tar czf "$src/duxova.tar.gz" --exclude=duxova.spec --exclude=__pycache__ -C packages/duxova .
     scripts/fetch-plugins.sh "$src/plugins.tar.gz"
   fi
-  podman run --rm -v "$root/$src:/src:ro" -v "$root/out/repo:/repo" duxova-builder bash -euc '
+  podman run --rm --security-opt label=disable -v "$root/$src:/src:ro" -v "$root/out/repo:/repo" duxova-builder bash -euc '
     cp -r /src /build; cd /build
     dnf -q -y builddep --repofrompath=duxova-local,/repo --setopt=duxova-local.gpgcheck=0 '"$name"'.spec >/dev/null
     spectool -g -C . '"$name"'.spec >/dev/null
@@ -38,7 +38,7 @@ build() {
 pids=(); for n in "${names[@]}"; do { if [ "$n" = calamares ]; then calamares; else build "$n"; fi; } & pids+=($!); done
 status=0; for p in "${pids[@]}"; do wait "$p" || status=1; done
 # Also when one failed: the others have changed.
-podman run --rm -v "$root/out/repo:/repo" duxova-builder createrepo_c -q /repo
+podman run --rm --security-opt label=disable -v "$root/out/repo:/repo" duxova-builder createrepo_c -q /repo
 [ $status = 0 ] || exit 1
 ls out/repo/*.rpm
 exit; }

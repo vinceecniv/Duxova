@@ -40,6 +40,10 @@ Summary:        The Duxova desktop: Dux Shell with all Dux apps
 Requires:       duxova-release duxova-branding duxova-tools
 Requires:       pywalfox kf6-kimageformats qt6-qtimageformats
 Requires:       dms greetd dux-icons dux-search dux-gop dux-music
+# Dux Music only suggests these: sound outputs, and YouTube Music.
+Requires:       pipewire-utils yt-dlp
+# Dux Files: pictures of videos. fastfetch: images as a logo (shell.sh makes ours with ImageMagick), and the brightness of external monitors.
+Requires:       ffmpegthumbnailer chafa-libs libddcutil ImageMagick
 Requires:       (dux-qt-runtime or dux-qt-runtime-git)
 Requires:       (dux-greeter or dux-greeter-git) (dux-files or dux-files-git)
 Requires:       (dux-calendar or dux-calendar-git) (dux-edit or dux-edit-git)
@@ -149,6 +153,7 @@ install -Dpm644 %{_prefix}/lib/rpm/macros.d/macros.dist %{buildroot}%{_prefix}/l
 install -Dpm644 release/copr.vendor.conf %{buildroot}%{_datadir}/dnf/plugins/copr.vendor.conf
 install -Dpm644 release/20-defaults.conf %{buildroot}%{_datadir}/dnf5/libdnf.conf.d/20-defaults.conf
 install -Dpm644 release/allow-cmdline.conf %{buildroot}%{_datadir}/dnf5/vendors.d/allow-cmdline.conf
+install -Dpm644 release/50-duxova-dux-music.conf %{buildroot}%{_datadir}/dnf5/vendors.d/50-duxova-dux-music.conf
 install -Dm644 release/30-duxova.conf %{buildroot}%{_datadir}/dnf5/libdnf.conf.d/30-duxova.conf
 
 # --- branding
@@ -308,6 +313,7 @@ done
 %{_datadir}/dnf/plugins/copr.vendor.conf
 %{_datadir}/dnf5/libdnf.conf.d/*.conf
 %{_datadir}/dnf5/vendors.d/allow-cmdline.conf
+%{_datadir}/dnf5/vendors.d/50-duxova-dux-music.conf
 
 %files branding
 %license branding/LICENSE.dux-shell
