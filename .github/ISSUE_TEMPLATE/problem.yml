@@ -1,0 +1,26 @@
+name: Problem
+description: Something in Duxova does not work
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in your own language. Everyone can read this page, so leave out what is private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What goes wrong?
+      description: What did you do, what did you expect, and what happened? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Paste the report here. The Duxova window makes it under More > Report a problem, and so does the command `duxova report`.
+    validations:
+      required: true
+  - type: dropdown
+    id: when
+    attributes:
+      label: Does it always happen?
+      options: ["Yes", "Sometimes", "It happened once", "It started after an update"]

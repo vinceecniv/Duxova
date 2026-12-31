@@ -74,6 +74,7 @@
  "channels_text": "git 直接来自开发，最先获得新功能，但错误也更多。随时可以切换回来。",
  "make_default": "设为默认",
  "wm_note": "已完成。请注销后在登录界面选择它。",
+ "wm_default_note": "已完成。下次登录时将启动它。",
  "space_title": "空间",
  "space_text": "快照占用 %1，剩余 %2。",
  "space_busy": "正在测量…",
@@ -101,5 +102,11 @@
  "tab_start": "开始",
  "tab_extras": "附加功能",
  "tab_system": "系统",
- "tab_more": "更多"
+ "tab_more": "更多",
+ "report_title": "报告问题",
+ "report_text": "收集这台电脑的版本、硬件和错误信息。",
+ "report_note": "任何人都能在 GitHub 上看到报告。名称、地址和网络已被去除。请检查内容，删除不想分享的部分。不会自动发送任何内容。",
+ "report_button": "复制并打开 GitHub",
+ "report_copied": "报告已复制。请将其粘贴到 GitHub 的表单中。",
+ "boot_passphrase": "请输入磁盘的密码短语"
 }

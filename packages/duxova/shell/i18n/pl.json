@@ -74,6 +74,7 @@
  "channels_text": "Git ma nowości najszybciej, prosto z prac programistów, i więcej błędów. Zawsze możesz wrócić.",
  "make_default": "Ustaw jako domyślny",
  "wm_note": "Gotowe. Wyloguj się i wybierz go na ekranie logowania.",
+ "wm_default_note": "Gotowe. Uruchomi się przy następnym logowaniu.",
  "space_title": "Miejsce",
  "space_text": "Migawki zajmują %1. Wolne: %2.",
  "space_busy": "Mierzenie…",
@@ -101,5 +102,11 @@
  "tab_start": "Start",
  "tab_extras": "Dodatki",
  "tab_system": "System",
- "tab_more": "Więcej"
+ "tab_more": "Więcej",
+ "report_title": "Zgłoś problem",
+ "report_text": "Zbiera wersje, dane o sprzęcie i komunikaty o błędach z tego komputera.",
+ "report_note": "Każdy może przeczytać zgłoszenie na GitHubie. Nazwy, adresy i sieci zostały pominięte. Sprawdź tekst i usuń to, czego nie chcesz udostępniać. Nic nie jest wysyłane automatycznie.",
+ "report_button": "Kopiuj i otwórz GitHub",
+ "report_copied": "Raport został skopiowany. Wklej go do formularza na GitHubie.",
+ "boot_passphrase": "Podaj hasło dysku"
 }

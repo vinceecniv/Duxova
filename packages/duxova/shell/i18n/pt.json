@@ -74,6 +74,7 @@
  "channels_text": "O git recebe as novidades primeiro, direto do desenvolvimento, com mais erros. Você sempre pode voltar.",
  "make_default": "Tornar padrão",
  "wm_note": "Pronto. Saia da sessão e escolha-o na tela de login.",
+ "wm_default_note": "Pronto. Ele inicia no próximo login.",
  "space_title": "Espaço",
  "space_text": "Os instantâneos usam %1. Há %2 livres.",
  "space_busy": "Medindo…",
@@ -101,5 +102,11 @@
  "tab_start": "Início",
  "tab_extras": "Extras",
  "tab_system": "Sistema",
- "tab_more": "Mais"
+ "tab_more": "Mais",
+ "report_title": "Relatar um problema",
+ "report_text": "Reúne as versões, o hardware e as mensagens de erro deste computador.",
+ "report_note": "Qualquer pessoa pode ler um relato no GitHub. Nomes, endereços e redes foram retirados. Confira o texto e apague o que não quiser compartilhar. Nada é enviado automaticamente.",
+ "report_button": "Copiar e abrir o GitHub",
+ "report_copied": "O relatório foi copiado. Cole-o no formulário do GitHub.",
+ "boot_passphrase": "Digite a frase secreta do disco"
 }

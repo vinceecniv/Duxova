@@ -74,6 +74,7 @@
  "channels_text": "Git trae lo más nuevo primero, directo del desarrollo, con más errores. Siempre puedes volver atrás.",
  "make_default": "Predeterminar",
  "wm_note": "Listo. Cierra la sesión y elígelo en la pantalla de inicio de sesión.",
+ "wm_default_note": "Listo. Se inicia la próxima vez que inicies sesión.",
  "space_title": "Espacio",
  "space_text": "Las instantáneas ocupan %1. Quedan %2 libres.",
  "space_busy": "Midiendo…",
@@ -101,5 +102,11 @@
  "tab_start": "Inicio",
  "tab_extras": "Extras",
  "tab_system": "Sistema",
- "tab_more": "Más"
+ "tab_more": "Más",
+ "report_title": "Informar de un problema",
+ "report_text": "Reúne las versiones, el hardware y los mensajes de error de este equipo.",
+ "report_note": "Cualquiera puede leer un informe en GitHub. Se han quitado los nombres, las direcciones y las redes. Revisa el texto y borra lo que no quieras compartir. Nada se envía automáticamente.",
+ "report_button": "Copiar y abrir GitHub",
+ "report_copied": "El informe se ha copiado. Pégalo en el formulario de GitHub.",
+ "boot_passphrase": "Introduce la frase de contraseña del disco"
 }

@@ -74,6 +74,7 @@
  "channels_text": "Git heeft het nieuwste als eerste, rechtstreeks uit de ontwikkeling, met meer fouten. Je kunt altijd terug.",
  "make_default": "Standaard maken",
  "wm_note": "Klaar. Log uit en kies hem op het inlogscherm.",
+ "wm_default_note": "Klaar. Hij start de volgende keer dat je inlogt.",
  "space_title": "Ruimte",
  "space_text": "Snapshots gebruiken %1. Er is nog %2 vrij.",
  "space_busy": "Wordt gemeten…",
@@ -101,5 +102,11 @@
  "tab_start": "Start",
  "tab_extras": "Extra's",
  "tab_system": "Systeem",
- "tab_more": "Meer"
+ "tab_more": "Meer",
+ "report_title": "Probleem melden",
+ "report_text": "Verzamelt de versies, de hardware en de foutmeldingen van deze computer.",
+ "report_note": "Iedereen kan een melding op GitHub lezen. Namen, adressen en netwerken zijn weggelaten. Controleer de tekst en verwijder wat je niet wilt delen. Er wordt niets vanzelf verstuurd.",
+ "report_button": "Kopiëren en GitHub openen",
+ "report_copied": "Het verslag is gekopieerd. Plak het in het formulier op GitHub.",
+ "boot_passphrase": "Voer de wachtwoordzin van de schijf in"
 }

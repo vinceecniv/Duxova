@@ -74,6 +74,7 @@
  "channels_text": "Git has the newest things first, straight from development, and more bugs. You can always go back.",
  "make_default": "Make default",
  "wm_note": "Ready. Choose it on the login screen after logging out.",
+ "wm_default_note": "Ready. It starts the next time you log in.",
  "space_title": "Room",
  "space_text": "Snapshots take %1. %2 is free.",
  "space_busy": "Measuring…",
@@ -101,5 +102,11 @@
  "tab_start": "Start",
  "tab_extras": "Extras",
  "tab_system": "System",
- "tab_more": "More"
+ "tab_more": "More",
+ "report_title": "Report a problem",
+ "report_text": "Collects the versions, the hardware and the error messages of this computer.",
+ "report_note": "Everyone can read a report on GitHub. Names, addresses and networks have been left out. Check the text and delete what you do not want to share. Nothing is sent by itself.",
+ "report_button": "Copy and open GitHub",
+ "report_copied": "The report has been copied. Paste it into the form on GitHub.",
+ "boot_passphrase": "Enter the passphrase of the disk"
 }

@@ -74,6 +74,7 @@
  "channels_text": "Git har nyheterna först, direkt från utvecklingen, med fler fel. Du kan alltid gå tillbaka.",
  "make_default": "Gör till standard",
  "wm_note": "Klart. Logga ut och välj den på inloggningsskärmen.",
+ "wm_default_note": "Klart. Den startar nästa gång du loggar in.",
  "space_title": "Utrymme",
  "space_text": "Ögonblicksbilder tar %1. %2 är ledigt.",
  "space_busy": "Mäter…",
@@ -101,5 +102,11 @@
  "tab_start": "Start",
  "tab_extras": "Tillägg",
  "tab_system": "System",
- "tab_more": "Mer"
+ "tab_more": "Mer",
+ "report_title": "Rapportera ett problem",
+ "report_text": "Samlar in versioner, maskinvara och felmeddelanden från den här datorn.",
+ "report_note": "Alla kan läsa en rapport på GitHub. Namn, adresser och nätverk har tagits bort. Kontrollera texten och ta bort det du inte vill dela. Inget skickas av sig självt.",
+ "report_button": "Kopiera och öppna GitHub",
+ "report_copied": "Rapporten har kopierats. Klistra in den i formuläret på GitHub.",
+ "boot_passphrase": "Ange diskens lösenfras"
 }

@@ -74,6 +74,7 @@
  "channels_text": "Git ha per primo le novità, direttamente dallo sviluppo, con più errori. Puoi sempre tornare indietro.",
  "make_default": "Rendi predefinito",
  "wm_note": "Pronto. Esci e sceglilo nella schermata di accesso.",
+ "wm_default_note": "Pronto. Si avvia al prossimo accesso.",
  "space_title": "Spazio",
  "space_text": "Gli snapshot occupano %1. Sono liberi %2.",
  "space_busy": "Misurazione…",
@@ -101,5 +102,11 @@
  "tab_start": "Inizio",
  "tab_extras": "Extra",
  "tab_system": "Sistema",
- "tab_more": "Altro"
+ "tab_more": "Altro",
+ "report_title": "Segnala un problema",
+ "report_text": "Raccoglie le versioni, l’hardware e i messaggi di errore di questo computer.",
+ "report_note": "Chiunque può leggere una segnalazione su GitHub. Nomi, indirizzi e reti sono stati tolti. Controlla il testo ed elimina ciò che non vuoi condividere. Nulla viene inviato automaticamente.",
+ "report_button": "Copia e apri GitHub",
+ "report_copied": "Il rapporto è stato copiato. Incollalo nel modulo su GitHub.",
+ "boot_passphrase": "Inserisci la passphrase del disco"
 }

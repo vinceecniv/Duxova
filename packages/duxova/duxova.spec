@@ -14,6 +14,7 @@ Source1:        plugins.tar.gz
 BuildArch:      noarch
 BuildRequires:  ImageMagick librsvg2-tools grub2-tools-extra google-sans-flex-fonts fontconfig
 BuildRequires:  systemd-rpm-macros desktop-file-utils python3 qt6-linguist
+BuildRequires:  python3-fonttools google-noto-sans-cjk-vf-fonts
 
 %description
 %{summary}.
@@ -168,6 +169,11 @@ install -d $share/logo && install -m644 branding/logo/*.svg $share/logo/
 install -Dm644 rendered/icons/duxova-logo-256.png %{buildroot}%{_datadir}/pixmaps/duxova-logo.png
 install -m644 branding/plymouthd.conf $share/plymouthd.conf
 install -Dm644 branding/dracut.conf %{buildroot}%{_prefix}/lib/dracut/dracut.conf.d/50-duxova.conf
+python3 branding/boot-prompt.py $share/boot-prompt
+module=%{buildroot}%{_prefix}/lib/dracut/modules.d/46duxova-prompt
+install -Dm755 branding/dracut/module-setup.sh -t $module
+install -m755 branding/dracut/duxova-ask-password $module/
+install -m644 branding/dracut/{language,letters}.conf $module/
 
 # --- desktop
 python3 branding/wallpapers.py > desktop/skel/.local/state/dms/session.json
@@ -239,6 +245,7 @@ install -Dm644 snapshots/duxova.actions %{buildroot}%{_sysconfdir}/dnf/libdnf5-p
 install -m644 snapshots/snapper-root $share/snapper-root
 install -Dm755 snapshots/snapshot-space %{buildroot}%{_libexecdir}/duxova/snapshot-space
 install -Dm755 snapshots/42_duxova_snapshots %{buildroot}%{_sysconfdir}/grub.d/42_duxova_snapshots
+install -m755 snapshots/13_duxova_menu %{buildroot}%{_sysconfdir}/grub.d/13_duxova_menu
 install -Dm755 snapshots/99-duxova-snapshots.install %{buildroot}%{_prefix}/lib/kernel/install.d/99-duxova-snapshots.install
 install -d %{buildroot}%{_unitdir} && install -m644 snapshots/*.service snapshots/*.path %{buildroot}%{_unitdir}/
 
@@ -248,6 +255,7 @@ install -m644 shell/plugin/Wordmark.qml $share/shell/Wordmark.qml
 install -m755 shell/duxova-shell-dir $libexec/duxova-shell-dir
 install -m755 desktop/user-update $libexec/user-update
 install -m644 shell/notices.json $share/notices.json
+install -Dm644 desktop/oo7-daemon.conf %{buildroot}%{_userunitdir}/oo7-daemon.service.d/50-duxova.conf
 install -Dm644 desktop/boot-success.conf %{buildroot}%{_userunitdir}/grub-boot-success.timer.d/50-duxova.conf
 install -Dm644 shell/dms-duxova.conf %{buildroot}%{_userunitdir}/dms.service.d/50-duxova.conf
 
@@ -332,6 +340,8 @@ done
 %{_datadir}/pixmaps/duxova-logo.png
 %{_datadir}/duxova/plymouthd.conf
 %{_prefix}/lib/dracut/dracut.conf.d/50-duxova.conf
+%{_prefix}/lib/dracut/modules.d/46duxova-prompt
+%{_datadir}/duxova/boot-prompt
 
 %files desktop
 %dir %{_libexecdir}/duxova
@@ -391,6 +401,7 @@ done
 %{_libexecdir}/duxova/snapshot-space
 %{_sysconfdir}/xdg/autostart/duxova-snapshot-notify.desktop
 %config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/actions.d/duxova.actions
+%{_sysconfdir}/grub.d/13_duxova_menu
 %{_sysconfdir}/grub.d/42_duxova_snapshots
 %{_prefix}/lib/kernel/install.d/99-duxova-snapshots.install
 %{_unitdir}/duxova-snapshot-sync.*

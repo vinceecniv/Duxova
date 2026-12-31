@@ -557,7 +557,7 @@ Page {
                     ready: root.jobs === 0
                     buttonText: wm.installed ? root.words.make_default : root.words.install
                     command: ["pkexec", "/usr/bin/duxova", "--yes", "wm", wm.installed ? "default" : "add", modelData]
-                    doneText: root.words.wm_note
+                    doneText: wm.installed ? root.words.wm_default_note : root.words.wm_note
                     onFinished: reader.running = true
                 }
             }
@@ -570,8 +570,6 @@ Page {
         spacing: root.spacing
 
         SettingsCard {
-            title: root.words.snapshots_title
-
             SettingsRow {
                 iconName: "history"
                 title: root.words.snapshots_title
@@ -581,6 +579,10 @@ Page {
                     text: root.words.open
                     onClicked: root.snapshotsRequested()
                 }
+            }
+
+            Report {
+                words: root.words
             }
         }
 

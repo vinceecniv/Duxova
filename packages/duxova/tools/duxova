@@ -16,6 +16,7 @@ from pathlib import Path
 
 SKEL = Path("/usr/share/duxova/skel")
 GREETD = Path("/etc/greetd/config.toml")
+GREETER_MEMORY = Path("/var/cache/dms-greeter/.local/state/memory.json")
 
 # id: (title, metapackage, command for the greeter, config directory, session file)
 WMS = {
@@ -131,9 +132,30 @@ def set_default_wm(wm):
     GREETD.write_text(new)
 
 
+def caller():
+    return os.environ.get("SUDO_USER") or (pwd.getpwuid(int(os.environ["PKEXEC_UID"])).pw_name if "PKEXEC_UID" in os.environ else None)
+
+
+def preselect(wm, user):
+    """The login screen goes by the last session of a user. Others keep theirs."""
+    try:
+        memory = json.loads(GREETER_MEMORY.read_text())
+    except (OSError, ValueError):
+        memory = {}
+    file = f"{WMS[wm][4]}.desktop"
+    path = f"/usr/share/wayland-sessions/{file}"
+    memory |= {"lastSessionId": path, "lastSessionDesktopId": file}
+    if user and user != "root":
+        memory["userSessions"] = (memory.get("userSessions") or {}) | {user: {"sessionId": path, "desktopId": file}}
+    if GREETER_MEMORY.parent.is_dir():
+        GREETER_MEMORY.write_text(json.dumps(memory, indent=2))
+        owner = GREETER_MEMORY.parent.stat()
+        os.chown(GREETER_MEMORY, owner.st_uid, owner.st_gid)
+
+
 def copy_config(wm):
     """Give the calling user the Duxova config of a window manager they lack."""
-    name = os.environ.get("SUDO_USER") or (pwd.getpwuid(int(os.environ["PKEXEC_UID"])).pw_name if "PKEXEC_UID" in os.environ else None)
+    name = caller()
     source = SKEL / ".config" / WMS[wm][3]
     if not name or name == "root" or not source.is_dir():
         return
@@ -158,7 +180,10 @@ def cmd_wm(args):
         copy_config(args.name)
         if args.action == "default":
             set_default_wm(args.name)
-        print(f"{title} is ready. Choose it on the login screen after logging out.")
+            preselect(args.name, caller())
+            print(f"{title} starts the next time you log in.")
+        else:
+            print(f"{title} is ready. Choose it on the login screen after logging out.")
     elif args.action == "remove":
         if args.name == default_wm():
             die(f"{title} is the default; first run `duxova wm default <other>`")
@@ -482,6 +507,124 @@ def cmd_ms_fonts(args):
     print(f"Done. Remove them again with: sudo rm -r {MS_FONTS_DIR}")
 
 
+# --- a report for an issue on GitHub ---------------------------------------
+# Everybody can read it there, so nothing in it may lead to the person or their computer.
+
+def anonymous(text, user, name, host, home):
+    def folder(match):
+        # Of the home folder only the hidden folders of programs say something about a problem.
+        rest = match[1] or ""
+        return "~" + rest if not rest or rest.startswith("/.") else "~/…"
+    text = re.sub(rf"(?m){re.escape(home)}(?!\w)(/\.[^\s'\":,;)\]]*|/[^'\":;)\]\n]*)?", folder, text)
+    text = re.sub(r"/(?:run/media|media|mnt)/[^'\":;,)\]\n]*", "/media/…", text)
+    text = re.sub(r"(?i)\b((?:https?|ftp|smb|sftp|ssh|wss?)://)[^\s'\")]+", r"\1…", text)
+    text = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.(?!service\b|slice\b|socket\b|scope\b)[A-Za-z]{2,}\b", "<email>", text)
+    text = re.sub(r"(?i)(ssid\w*\s*[=:]?\s*)('[^']*'|\"[^\"]*\"|[^\s,;]+)", r"\1<network>", text)
+    text = re.sub(r"(?i)\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5,}\b", "<mac>", text)
+    text = re.sub(r"(?i)\b[0-9a-f]{8}-?(?:[0-9a-f]{4}-?){3}[0-9a-f]{12}\b", "<uuid>", text)
+    text = re.sub(r"(?<![\w.-])(?:\d{1,3}\.){3}\d{1,3}(?![\w.-])", "<ip>", text)
+    # IPv6: with "::", or eight groups. Times and PCI addresses have neither.
+    text = re.sub(r"(?i)(?<![\w:])(?:[0-9a-f]{1,4}:)+:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?(?![\w:])|(?<![\w:])(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}(?![\w:])", "<ip>", text)
+    text = re.sub(r"(?i)(serial\s*(?:number|no)?\s*[=:]\s*)\S+", r"\1<serial>", text)
+    words = [(user, "<user>", re.I), (name, "<name>", re.I)]
+    if host.split(".")[0].lower() not in ("duxova", "localhost", "fedora"):
+        words = [(host, "<host>", re.I), (host.split(".")[0], "<host>", re.I), *words]
+    # Parts of the name only as they are written: "Will" and "Mark" are also words.
+    words += [(part, "<name>", 0) for part in name.split() if len(part) > 2]
+    for word, instead, flags in words:
+        if word and word != "root":
+            text = re.sub(rf"(?<![^\W_]){re.escape(word)}(?![^\W_])", instead, text, flags=flags)
+    return text
+
+
+def output(*command):
+    try:
+        return subprocess.run(command, capture_output=True, text=True, errors="replace", check=False, timeout=20,
+                              env=os.environ | {"LC_ALL": "C.UTF-8"}).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def last_lines(text, most):
+    """The newest messages, each once, with how often it came."""
+    count = {}
+    for line in text.splitlines():
+        line = re.sub(r"\x1b\[[0-9;]*m", "", line).strip()[:300]
+        if line:
+            key = re.sub(r"\d+", "0", line)
+            count[key] = (line, count.pop(key, ("", 0))[1] + 1)
+    return "\n".join(line + (f"  (x{n})" if n > 1 else "") for line, n in list(count.values())[-most:])
+
+
+def read(path):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return ""
+
+
+# Of what runs as the user only the desktop itself: other programs and containers can print anything, also private things.
+DESKTOP = re.compile(r"(?:systemd|dms|dux-.*|niri|[Hh]yprland|umbriel|mango|sway|labwc|scroll|miracle-wm|quickshell|xdg-.*|oo7-.*|pipewire.*|wireplumber|greetd|duxova.*)$")
+
+
+def system_errors(journal):
+    lines = []
+    for entry in map(json.loads, journal.splitlines()):
+        who, message = entry.get("SYSLOG_IDENTIFIER", "?"), entry.get("MESSAGE")
+        if not isinstance(message, str) or "CONTAINER_ID" in entry or who in ("sudo", "su", "pkexec"):  # those name commands
+            continue
+        if int(entry.get("_UID", 0)) < 1000 or DESKTOP.match(who):
+            lines += [f"{who}: {line}" for line in message.splitlines()[:5]]
+    return "\n".join(lines)
+
+
+def make_report():
+    memory = re.search(r"MemTotal:\s+(\d+)", read("/proc/meminfo"))
+    cpu = re.search(r"model name\s*:\s*(.*)", read("/proc/cpuinfo"))
+    devices = re.findall(r"(?m)^\S+ ((?:VGA|3D|Display|Network|Ethernet).*)((?:\n\t.*)*)", output("lspci", "-k"))
+    disk = shutil.disk_usage("/")
+    channels = [key for key, spec in COMPONENTS.items() if "part_of" not in spec and (key not in WMS or installed(WMS[key][1]))]
+    facts = {
+        "Computer": f"{read('/sys/class/dmi/id/sys_vendor')} {read('/sys/class/dmi/id/product_name')}".strip(),
+        "Virtual machine": output("systemd-detect-virt"),
+        "Processor": cpu[1] if cpu else "",
+        "Memory": f"{int(memory[1]) / 2**20:.1f} GiB" if memory else "",
+        "Disk": f"{disk.free / 2**30:.0f} of {disk.total / 2**30:.0f} GiB free",
+    }
+    for number, (name, more) in enumerate(devices, 1):
+        driver = re.search(r"Kernel driver in use: (.*)", more)
+        facts[f"Device {number}"] = f"{name} (driver: {driver[1] if driver else 'none'})"
+    facts |= {
+        "Kernel": os.uname().release,
+        "Kernel arguments": re.sub(r"(?:BOOT_IMAGE|root|resume|rd\.luks\.\w+)=\S+\s*", "", read("/proc/cmdline")),
+        "Secure Boot": "on" if secure_boot() else "off",
+        "Session": f"{os.environ.get('XDG_CURRENT_DESKTOP', '?')}, language {os.environ.get('LANG', '?')}",
+        "Channels": ", ".join(f"{key} {current_channel(key)}" for key in channels),
+    }
+    names = ["duxova-desktop", "dms", "dux-qt-runtime", "dux-qt-runtime-git", "dux-greeter", "dux-greeter-git", "niri", "hyprland", "hyprland-git",
+             "umbriel", "mango", "sway", "labwc", "scroll", "miracle-wm", "mesa-dri-drivers", "akmod-nvidia", "pipewire"]
+    failed = ("--failed", "--no-legend", "--plain")
+    errors = system_errors(output("journalctl", "-b", "-p", "err", "--no-pager", "-q", "-o", "json"))
+    shell = [line for line in output("journalctl", "--user", "-b", "-u", "dms", "--no-pager", "-q", "-o", "cat").splitlines()
+             if re.search(r"\b(?:WARN|ERROR|FATAL|TypeError|ReferenceError)", line)]
+    logs = {
+        "Versions": "\n".join(re.findall(r"(?m)^\S+ \S+$", output("rpm", "-q", "--qf", "%{NAME} %{VERSION}-%{RELEASE}\n", *names))),
+        "Services that failed": "\n".join(filter(None, (output("systemctl", *failed), output("systemctl", "--user", *failed)))),
+        "Crashes": output("coredumpctl", "--no-pager", "--no-legend", "-n", "5", "list"),
+        "Errors since the start": last_lines(errors, 40),
+        "Warnings of Dux Shell": last_lines("\n".join(shell), 20),
+    }
+    text = "\n".join(f"- {key}: {value}" for key, value in facts.items() if value) + "\n"
+    for title, log in logs.items():
+        text += f"\n**{title}**\n" + (f"```\n{log.replace('```', '')}\n```\n" if log else "None\n")
+    me = pwd.getpwuid(os.getuid())
+    return anonymous(text, me.pw_name, me.pw_gecos.split(",")[0], os.uname().nodename, me.pw_dir)
+
+
+def cmd_report(_args):
+    print(make_report(), end="")
+
+
 def cmd_status(_args):
     for line in Path("/etc/os-release").read_text().splitlines():
         if line.startswith("PRETTY_NAME="):
@@ -514,6 +657,7 @@ def main():
     tpm = sub.add_parser("tpm", help="unlock the encrypted disk with the security chip of the computer")
     tpm.add_argument("action", nargs="?", default="status", choices=["status", "on", "off"])
     tpm.set_defaults(run=cmd_tpm)
+    sub.add_parser("report", help="describe this system for a bug report, without personal data").set_defaults(run=cmd_report)
     sub.add_parser("info", help="state of the extras, as JSON").set_defaults(run=cmd_info)
     snapshot = sub.add_parser("snapshot", help="same as duxova-snapshot")
     snapshot.add_argument("rest", nargs=argparse.REMAINDER)

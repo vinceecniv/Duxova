@@ -74,6 +74,7 @@
  "channels_text": "Git có những thứ mới nhất trước tiên, thẳng từ quá trình phát triển, và nhiều lỗi hơn. Bạn luôn có thể quay lại.",
  "make_default": "Đặt làm mặc định",
  "wm_note": "Đã xong. Hãy đăng xuất và chọn nó ở màn hình đăng nhập.",
+ "wm_default_note": "Đã xong. Nó sẽ khởi động vào lần đăng nhập tiếp theo.",
  "space_title": "Dung lượng",
  "space_text": "Các bản chụp chiếm %1. Còn trống %2.",
  "space_busy": "Đang đo…",
@@ -101,5 +102,11 @@
  "tab_start": "Bắt đầu",
  "tab_extras": "Bổ sung",
  "tab_system": "Hệ thống",
- "tab_more": "Thêm"
+ "tab_more": "Thêm",
+ "report_title": "Báo cáo sự cố",
+ "report_text": "Thu thập phiên bản, phần cứng và thông báo lỗi của máy tính này.",
+ "report_note": "Ai cũng có thể đọc báo cáo trên GitHub. Tên, địa chỉ và mạng đã được lược bỏ. Hãy kiểm tra nội dung và xóa những gì bạn không muốn chia sẻ. Không có gì được tự động gửi đi.",
+ "report_button": "Sao chép và mở GitHub",
+ "report_copied": "Đã sao chép báo cáo. Hãy dán vào biểu mẫu trên GitHub.",
+ "boot_passphrase": "Nhập cụm mật khẩu của ổ đĩa"
 }

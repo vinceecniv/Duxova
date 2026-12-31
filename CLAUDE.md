@@ -19,12 +19,12 @@ Fedora 45 with Dux Shell. Start with README.md; docs/design.md has every decisio
 - `CompositorService.qml` and `SettingsSpec.js` of Dux Shell show what its settings pages check.
 
 ## State on 31 December 2026
-Works in a VM: encrypted install, snapshots and rollback, all of the welcome window, the login screen, Niri and Umbriel sessions.
+Works in a VM: encrypted install, snapshots and rollback (also from the boot menu after an interrupted start, and from the window), all of the welcome window, the login screen, Niri and Umbriel sessions.
 
 Not tested yet:
 - Real hardware, NVIDIA, and Secure Boot with it
 - Hyprland, MangoWC, Sway, labwc, Scroll and Miracle WM in daily use (they start)
-- The boot menu after an interrupted start; "make default" and a rollback from the window
+- The passphrase question in an install from a new ISO (tested after an update, in Dutch and Japanese)
 - Dux Files stable on the git runtime; Chinese and Korean input
 - The translations, by native speakers
 

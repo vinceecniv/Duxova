@@ -75,6 +75,10 @@ Duxova is made by one person, in their spare time. Not a professional programmer
 - You are not locked in. The source is open, and underneath it is a fairly standard Fedora with Dux Shell. Nearly all packages come straight from Fedora, RPM Fusion, Dux Labs and the makers of the window managers, and those updates do not depend on this project. Only our own small packages do, and with them the step to the next Fedora release.
 - As with any system: keep backups of your files.
 
+## Report a problem
+
+Open Duxova in the launcher, then More > Report a problem. It collects the versions, the hardware and the error messages, leaves out personal data as well as it can, shows you the result and opens the form on GitHub. In a terminal: `duxova report`. You can write in your own language.
+
 ## AI
 
 Duxova is built entirely with the help of AI: code, texts, translations and documentation. Issues and pull requests are also handled and answered with the help of AI. Here AI is welcome and the standard, for your contributions too.

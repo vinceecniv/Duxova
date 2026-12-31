@@ -84,16 +84,20 @@ def snapshots():
     return sorted(found, key=lambda s: s["number"], reverse=True)
 
 
-def overview():
-    """For the Snapshots window. The pair around an update counts as one: going back means the first."""
-    found = snapshots()
+def choices(found):
+    """The pair around an update counts as one: going back means the first."""
     known = {s["number"] for s in found}
+    return [s for s in found if s["type"] != "post" or s["pre"] not in known]
+
+
+def overview():
+    """For the Snapshots window."""
     return {
         "booted": booted_snapshot(),
         "snapshots": [
             {"number": s["number"], "time": utc(s["date"]), "type": s["type"], "cleanup": s["cleanup"], "description": s["description"],
              "kept": s["cleanup"] not in CLEANUPS, "named": "duxova-named" in s["userdata"]}
-            for s in found if s["type"] != "post" or s["pre"] not in known
+            for s in choices(snapshots())
         ],
     }
 
@@ -209,6 +213,8 @@ def menu_title(snap):
         parsed = datetime.datetime.strptime(when, "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc)
         when = parsed.astimezone().strftime("%d-%m-%Y %H:%M")
     text = snap["description"] or snap["type"]
+    if snap["type"] == "pre":
+        text = "Before: " + (re.sub(r" -\S+", "", text) if text.startswith("dnf") else text)  # without the options
     return f"{when}  {text[:46]}"
 
 
@@ -301,7 +307,7 @@ def sync():
     with top_level() as top:
         reconcile_entries(top / ROOT_SUBVOL)
     menu = BOOT / "grub2/duxova-snapshots.cfg"
-    if write_atomic(menu, render_menu(snapshots(), boot_entries(BOOT / "loader/entries"))):
+    if write_atomic(menu, render_menu(choices(snapshots()), boot_entries(BOOT / "loader/entries"))):
         print(f"updated {menu}")
 
 

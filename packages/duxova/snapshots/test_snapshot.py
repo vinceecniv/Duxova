@@ -44,6 +44,12 @@ class Menu(Base):
         for n in range(1, 6): self.snapshot(n, "7.3.11-300")
         self.assertEqual(snap.render_menu(snap.snapshots(), snap.boot_entries(snap.BOOT / "loader/entries"), 3).count("menuentry"), 3)
 
+    def test_an_update_is_one_choice(self):
+        found = [{"number": 3, "type": "post", "pre": 2}, {"number": 2, "type": "pre", "pre": 0}, {"number": 1, "type": "post", "pre": 9}]
+        self.assertEqual([s["number"] for s in snap.choices(found)], [2, 1])
+        title = snap.menu_title({"date": "2026-12-30 10:00:00", "type": "pre", "description": "dnf -y upgrade --refresh"})
+        self.assertEqual(title, "30-12-2026 10:00  Before: dnf upgrade")
+
 class Space(unittest.TestCase):
     def test_reads_both_tools(self):
         self.assertEqual(snap.measure("Type Perc\nTOTAL       57%     3029458406   5306944950\nnone 100% 17", "")[0], 3029458406)

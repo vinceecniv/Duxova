@@ -74,6 +74,7 @@
  "channels_text": "A gitben jelennek meg először az újdonságok, egyenesen a fejlesztésből, több hibával. Bármikor visszatérhetsz.",
  "make_default": "Legyen alapértelmezett",
  "wm_note": "Kész. Jelentkezz ki, és válaszd a bejelentkező képernyőn.",
+ "wm_default_note": "Kész. A következő bejelentkezéskor ez indul el.",
  "space_title": "Hely",
  "space_text": "A pillanatképek %1 helyet foglalnak. Szabad: %2.",
  "space_busy": "Mérés…",
@@ -101,5 +102,11 @@
  "tab_start": "Kezdés",
  "tab_extras": "Extrák",
  "tab_system": "Rendszer",
- "tab_more": "Továbbiak"
+ "tab_more": "Továbbiak",
+ "report_title": "Hiba bejelentése",
+ "report_text": "Összegyűjti a számítógép verzióit, hardveradatait és hibaüzeneteit.",
+ "report_note": "A GitHubon bárki elolvashatja a bejelentést. A nevek, címek és hálózatok kimaradtak. Ellenőrizd a szöveget, és töröld, amit nem szeretnél megosztani. Semmi sem kerül elküldésre magától.",
+ "report_button": "Másolás és a GitHub megnyitása",
+ "report_copied": "A jelentés a vágólapra került. Illeszd be a GitHub űrlapjába.",
+ "boot_passphrase": "Add meg a lemez jelmondatát"
 }

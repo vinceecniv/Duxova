@@ -1,0 +1,9 @@
+#!/usr/bin/sh
+# After a start that failed or was cut short the menu shows by itself. Three seconds is too short to choose then.
+# menu_hide_ok comes from 10_reset_boot_success.
+cat <<'EOF'
+if [ "${menu_hide_ok}" = "0" ]; then
+  set timeout_style=menu
+  set timeout=15
+fi
+EOF

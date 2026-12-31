@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."; n=${1:-soft}
 vm() { timeout 40 podman exec duxova-vm python3 /src/tests/vm.py "$@" --name "$n"; }
 vm quit 2> /dev/null || :; sleep 3
 podman exec duxova-vm rm -f "/vm/$n.vars"  # after a boot from the ISO the disk does not start with the old ones
-vm start --tpm ${WINDOW:+--window} --mem 2800 --disk "/vm/$n.qcow2"; sleep 19
+vm start --tpm ${WINDOW:+--window} --mem 2800 --disk "/vm/$n.qcow2"; sleep 9
+vm key ret; sleep 11  # the boot menu shows, and waits, after a start that was cut short
 vm type 'geheim zin 7'; vm key ret; sleep 24
 vm key ctrl-a backspace; vm type duxova12; vm key ret; sleep 14
 vm key meta_l-t; sleep 6; vm type 'sudo setenforce 0'; vm key ret; sleep 3; vm type duxova12; vm key ret; sleep 2

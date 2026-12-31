@@ -148,11 +148,20 @@ The TPM is opt-in (`duxova tpm on`, or the welcome window). The key is bound to 
 Boot state; without Secure Boot it is refused, since the chip would then protect nothing. The passphrase
 keeps working. Somebody who takes the whole computer reaches the login screen without a passphrase.
 
+systemd asks for the passphrase in English only. The dracut module `46duxova-prompt` changes the text of the
+question before systemd's own agent shows it; that agent still does the asking, so a mistake in ours gives the
+English question and not a disk that stays shut. The language is that of `/etc/locale.conf` when the initramfs
+is made, so a change shows after the next kernel. Two things Plymouth needs there: the `C.UTF-8` locale, which
+it only takes over if `nl/LC_MESSAGES/plymouth.mo` exists, and for Chinese, Japanese and Korean a font. That
+is one of 10 KB with only the letters of the question (`branding/boot-prompt.py`).
+
 ## Boot menu
 
 Fedora's `menu_auto_hide=1`: GRUB skips the menu when the last start was good, which
 `grub-boot-success.timer` records two minutes after login. After a failed start the menu shows, with a
-countdown of eight dots: GRUB redraws only once a second, so a bar would jump.
+countdown of eight dots: GRUB redraws only once a second, so a bar would jump. It then waits 15 seconds
+instead of 3 (`13_duxova_menu`), because somebody has to choose. An update is one entry there, "Before: ...";
+snapper's second snapshot of the pair is the state that is already running.
 
 ## Desktop defaults
 
@@ -173,6 +182,14 @@ A daemon plugin of Dux Shell in `packages/duxova/shell/plugin`, so they take its
 Dux Shell's own parts and texts (`qs.Modals.Greeter`, `SettingsLayoutPicker`). Texts: `shell/i18n`, 16 languages, turned into
 `Words.js` and the launcher entries by `installer/translate.py`. Changes go through `pkexec` to the
 `duxova` and `duxova-snapshot` commands, which do the work and also run in a terminal.
+
+"Make default" sets the compositor of the login screen, and the session in its memory for the user who asked:
+it goes by the last session of each user, so without that it kept starting the old one.
+
+"Report a problem" shows what `duxova report` prints, in a field that can be edited, and copies it for the form
+in `.github/ISSUE_TEMPLATE`. Too long for a link, and nothing is sent by itself. `anonymous()` takes out names,
+addresses, networks, serial numbers and paths in the home folder; the journal is limited to the system and the
+desktop, because other programs and containers can print anything.
 
 ## Btrfs maintenance
 

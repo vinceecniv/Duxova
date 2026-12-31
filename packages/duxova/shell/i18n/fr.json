@@ -74,6 +74,7 @@
  "channels_text": "Git a les nouveautés en premier, directement du développement, avec plus de bugs. Vous pouvez toujours revenir en arrière.",
  "make_default": "Par défaut",
  "wm_note": "Prêt. Déconnectez-vous et choisissez-le sur l'écran de connexion.",
+ "wm_default_note": "Prêt. Il démarre à votre prochaine connexion.",
  "space_title": "Espace",
  "space_text": "Les instantanés occupent %1. %2 sont libres.",
  "space_busy": "Mesure en cours…",
@@ -101,5 +102,11 @@
  "tab_start": "Accueil",
  "tab_extras": "Extras",
  "tab_system": "Système",
- "tab_more": "Plus"
+ "tab_more": "Plus",
+ "report_title": "Signaler un problème",
+ "report_text": "Rassemble les versions, le matériel et les messages d’erreur de cet ordinateur.",
+ "report_note": "Tout le monde peut lire un signalement sur GitHub. Les noms, adresses et réseaux ont été retirés. Vérifiez le texte et supprimez ce que vous ne voulez pas partager. Rien n’est envoyé automatiquement.",
+ "report_button": "Copier et ouvrir GitHub",
+ "report_copied": "Le rapport a été copié. Collez-le dans le formulaire sur GitHub.",
+ "boot_passphrase": "Saisissez la phrase secrète du disque"
 }

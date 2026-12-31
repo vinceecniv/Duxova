@@ -60,4 +60,40 @@ class Cpu(unittest.TestCase):
             f.write_text("flags\t\t: sse2 avx2 bmi1 bmi2 fma movbe f16c\n"); self.assertTrue(cli.cpu_v3(f))
             f.write_text("flags\t\t: sse2 ssse3\n"); self.assertFalse(cli.cpu_v3(f))
 
+class Preselect(unittest.TestCase):
+    def test_only_the_caller_changes(self):
+        with cli.tempfile.TemporaryDirectory() as directory:
+            old, cli.GREETER_MEMORY = cli.GREETER_MEMORY, cli.Path(directory) / "memory.json"; self.addCleanup(setattr, cli, "GREETER_MEMORY", old)
+            eva = {"sessionId": "/usr/share/wayland-sessions/niri.desktop", "desktopId": "niri.desktop"}
+            cli.GREETER_MEMORY.write_text(cli.json.dumps({"lastSuccessfulUser": "eva", "userSessions": {"eva": eva, "jan": eva}}))
+            cli.preselect("labwc", "jan")
+            memory = cli.json.loads(cli.GREETER_MEMORY.read_text())
+            self.assertEqual((memory["lastSuccessfulUser"], memory["userSessions"]["eva"]), ("eva", eva))
+            self.assertEqual(memory["userSessions"]["jan"]["desktopId"], "labwc.desktop")
+            cli.GREETER_MEMORY.write_text("broken"); cli.preselect("niri", None)
+            self.assertEqual(cli.json.loads(cli.GREETER_MEMORY.read_text())["lastSessionDesktopId"], "niri.desktop")
+
+class Report(unittest.TestCase):
+    def clean(self, text): return cli.anonymous(text, "jan", "Jan de Vries", "laptop-jan.lan", "/home/jan")
+    def test_personal_data_goes(self):
+        for text in ("open /home/jan/Documents/Belasting 2026.pdf", "user jan logged in", "Vries", "host laptop-jan up", "laptop-jan.lan", "mail j.x@example.org now", "user_jan_x",
+                     "wlan0: SSID='Cafe Thuis' lost", "ssid=ThuisNet", "aa:bb:cc:dd:ee:ff", "from 192.168.1.23 port 22", "fe80::1c2d:3e4f:aabb:ccdd", "2001:db8:85a3::8a2e:370:7334",
+                     "2001:db8:1:2:3:4:5:7334", "luks-1b4e28ba-2fa1-11d2-883f-0016d3cca427", "0123456789abcdef0123456789abcdef", "SerialNumber: S4EWNX0", "https://jan:geheim@example.org/a?token=abc",
+                     "/run/media/jan/USB VAN JAN/x", "GET https://api.example.org/v1/private?q=1"):
+            with self.subTest(text=text):
+                new = self.clean(text).lower()
+                for secret in ("Documents", "Belasting", "jan", "vries", "laptop", "j.x@", "Cafe", "Thuis", "aa:bb", "192.168", "fe80", "aabb", "db8", "7334", "1b4e28ba", "0123456789",
+                               "S4EWNX0", "geheim", "token", "USB VAN", "private"):
+                    self.assertNotIn(secret.lower(), new)
+    def test_what_helps_stays(self):
+        for text in ("/usr/lib64/libfoo.so.1.2.3", "niri 26.12-1.fc45", "Linux 7.3.11-300.fc45.x86_64", "17:01:22 failed", "user@1000.service failed", "januari", "pci 0000:00:02.0: error -110",
+                     "/home/janet", "std::vector"):
+            self.assertEqual(self.clean(text), text)
+        self.assertEqual(self.clean("/home/jan/.config/niri/config.kdl:12"), "~/.config/niri/config.kdl:12")
+    def test_only_the_system_and_the_desktop(self):
+        entry = lambda who, uid, **more: cli.json.dumps({"SYSLOG_IDENTIFIER": who, "_UID": str(uid), "MESSAGE": who + " failed", **more})
+        journal = "\n".join([entry("kernel", 0), entry("niri", 1000), entry("brave", 1000), entry("sudo", 0), entry("box", 0, CONTAINER_ID="x"), entry("bytes", 0, MESSAGE=[1, 2])])
+        self.assertEqual(cli.system_errors(journal), "kernel: kernel failed\nniri: niri failed")
+    def test_each_message_once(self): self.assertEqual(cli.last_lines("a 1\nb\na 2\n", 5), "b\na 2  (x2)")
+
 unittest.main()

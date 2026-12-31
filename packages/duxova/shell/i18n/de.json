@@ -74,6 +74,7 @@
  "channels_text": "Git hat das Neueste zuerst, direkt aus der Entwicklung, mit mehr Fehlern. Du kannst jederzeit zurück.",
  "make_default": "Als Standard",
  "wm_note": "Fertig. Melde dich ab und wähle ihn auf dem Anmeldebildschirm.",
+ "wm_default_note": "Fertig. Er startet bei der nächsten Anmeldung.",
  "space_title": "Speicherplatz",
  "space_text": "Snapshots belegen %1. %2 sind frei.",
  "space_busy": "Wird gemessen…",
@@ -101,5 +102,11 @@
  "tab_start": "Start",
  "tab_extras": "Extras",
  "tab_system": "System",
- "tab_more": "Mehr"
+ "tab_more": "Mehr",
+ "report_title": "Problem melden",
+ "report_text": "Sammelt die Versionen, die Hardware und die Fehlermeldungen dieses Computers.",
+ "report_note": "Jeder kann eine Meldung auf GitHub lesen. Namen, Adressen und Netzwerke wurden weggelassen. Prüfe den Text und lösche, was du nicht teilen möchtest. Nichts wird automatisch gesendet.",
+ "report_button": "Kopieren und GitHub öffnen",
+ "report_copied": "Der Bericht wurde kopiert. Füge ihn in das Formular auf GitHub ein.",
+ "boot_passphrase": "Passphrase des Laufwerks eingeben"
 }
