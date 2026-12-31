@@ -7,7 +7,7 @@ A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-she
 
 **Duxova** = Dux + *nova*, Latin for "new". A new star built around Dux Shell.
 
-> Status: development. No public release yet. Unofficial: not a Dux Labs or Fedora product.
+> Status: development. No public release yet. Unofficial: not a Dux Labs or Fedora product. Made by one person with AI: see [What to expect](#what-to-expect) and [AI](#ai).
 
 ## What is in it
 
@@ -57,6 +57,20 @@ duxova ms-fonts                # the real Arial, Verdana, Georgia...; free stand
 ```
 
 Niri and Miracle WM need 3D acceleration. In a VM, turn it on or choose another window manager. The other five also run without it; `tests/no-3d.sh` checks this.
+
+## What to expect
+
+Duxova is made by one person, in their spare time. Not a professional programmer, but a professional nerd.
+
+- There are no promises about support, response times or the long term.
+- You are not locked in. The source is open, and underneath it is a fairly standard Fedora with Dux Shell. Nearly all packages come straight from Fedora, RPM Fusion, Dux Labs and the makers of the window managers, and those updates do not depend on this project. Only our own small packages do, and with them the step to the next Fedora release.
+- As with any system: keep backups of your files.
+
+## AI
+
+Duxova is built entirely with the help of AI: code, texts, translations and documentation. Issues and pull requests are also handled and answered with the help of AI. Here AI is welcome and the standard, for your contributions too.
+
+If that is not for you, that is fine. Now you know, and you can make your own choice.
 
 ## Layout of this repository
 
