@@ -13,7 +13,8 @@
         {
           "id": "launcherButton",
           "enabled": true,
-          "launcherLogoMode": "os",
+          "launcherLogoMode": "custom",
+          "launcherLogoCustomPath": "/usr/share/duxova/logo/duxova-logo-white.svg",
           "launcherLogoColorOverride": "primary",
           "launcherLogoBrightness": 0
         },
