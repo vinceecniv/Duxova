@@ -10,7 +10,9 @@ python3 - "$spec" <<'P' | node | jq '{
   barConfigs: (.[0].rightWidgets |= (index("notificationButton") as $i | .[:$i] + ["dankSoftwareDepot"] + .[$i:])),
   iconThemeDark: "dux-icons",
   iconThemeLight: "dux-icons",
-  cursorSettings: {theme: "Bibata-Modern-Classic", size: 24}
+  cursorSettings: {theme: "Bibata-Modern-Classic", size: 24},
+  acPostLockMonitorTimeout: 30,
+  batteryPostLockMonitorTimeout: 30
 }' > "$out/settings.json"
 import sys
 src = open(sys.argv[1]).read()

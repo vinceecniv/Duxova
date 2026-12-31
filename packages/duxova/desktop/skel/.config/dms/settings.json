@@ -124,6 +124,8 @@
     "theme": "Bibata-Modern-Classic",
     "size": 24
   },
+  "acPostLockMonitorTimeout": 30,
+  "batteryPostLockMonitorTimeout": 30,
   "dankLauncherV2ShowSourceBadges": false,
   "launcherStyle": "spotlight",
   "launcherPluginVisibility": {
