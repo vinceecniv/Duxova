@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import qs.Common
 import qs.DCommon.Widgets
@@ -24,6 +25,12 @@ Item {
         fillMode: Image.PreserveAspectFit
         source: !visible ? "" : ["files", "calendar", "edit", "music"].includes(root.component) ? Quickshell.iconPath("dev.duxlabs." + root.component)
             : "file://" + Theme.shellDir + "/assets/" + (root.assets[root.component] ?? root.component + ".svg")
+        // The logo of Dux Shell is plain white: it needs the color of the theme to show on a light card.
+        layer.enabled: root.component === "shell"
+        layer.effect: MultiEffect {
+            colorization: 1
+            colorizationColor: Theme.primary
+        }
     }
 
     DIcon {
