@@ -35,5 +35,17 @@ if [ -n "${BASH_VERSION-}" ] && [[ $- == *i* && $TERM != dumb ]]; then
     fi
     . /usr/share/fzf/shell/key-bindings.bash
   fi
+  # In kitty fastfetch shows the logo as an image, in the color of the theme. Elsewhere, with options or with a config
+  # of your own it does what it always does. It reads an SVG without transparency, so it gets a PNG.
+  fastfetch() {
+    local svg=~/.local/share/icons/hicolor/scalable/apps/duxova-logo.svg png=${XDG_CACHE_HOME:-$HOME/.cache}/duxova/fastfetch.png
+    [ -r "$svg" ] || svg=/usr/share/icons/hicolor/scalable/apps/duxova-logo.svg
+    if [ $# = 0 ] && [ "$TERM" = xterm-kitty ] && [ -t 1 ] && [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/config.jsonc" ] \
+      && { [ "$png" -nt "$svg" ] || { mkdir -p "${png%/*}" && magick -background none -density 192 "$svg" -trim +repage -depth 8 "PNG32:$png"; } 2> /dev/null; }; then
+      command fastfetch --logo-type kitty --logo "$png" --logo-width 26 --logo-recache true
+    else
+      command fastfetch "$@"
+    fi
+  }
   if command -v zoxide > /dev/null; then export _ZO_DOCTOR=0; eval "$(zoxide init bash)"; fi
 fi
