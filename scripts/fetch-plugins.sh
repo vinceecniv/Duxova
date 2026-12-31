@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
-# Pack the preinstalled DMS plugins at pinned commits. Usage: fetch-plugins.sh <output tar.gz>
+# Pack the newest version of the preinstalled DMS plugins. Usage: fetch-plugins.sh <output tar.gz>
+# DEPOT, EMOJI and CALCULATOR (a tag or commit) hold one back, for when the newest does not work.
 set -euo pipefail
 out=$(realpath -m "${1:?output file}")
-depot_tag=v2.9.1
-emoji_commit=a5bcc5ab52cda12d728a009af80cbfdfb20c7bca
-calculator_commit=de63b2a40b823d6c08fb17dcf772251cf697e1e6
+repos=https://github.com
+# Releases of the Software Depot. The other two put fixes on their main branch long before a tag, if there is one at all.
+depot=${DEPOT:-$(git ls-remote --tags --refs $repos/vinceecniv/DuxSoftwareDepot | sed -nE 's|.*refs/tags/(v[0-9]+(\.[0-9]+)*)$|\1|p' | sort -V | tail -1)}
+emoji=${EMOJI:-$(git ls-remote $repos/hthienloc/dms-plugins HEAD | cut -f1)}
+calculator=${CALCULATOR:-$(git ls-remote $repos/rochacbruno/DankCalculator HEAD | cut -f1)}
+: "${depot:?no release found}" "${emoji:?no commit found}" "${calculator:?no commit found}"
+echo "plugins: DEPOT=$depot EMOJI=$emoji CALCULATOR=$calculator"
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT; cd "$work"
 mkdir -p plugins/calculator depot hth
-curl -fsSL "https://github.com/vinceecniv/DuxSoftwareDepot/archive/refs/tags/$depot_tag.tar.gz" | tar xz -C depot --strip-components=1
-curl -fsSL "https://github.com/hthienloc/dms-plugins/archive/$emoji_commit.tar.gz" | tar xz -C hth --strip-components=1
-curl -fsSL "https://github.com/rochacbruno/DankCalculator/archive/$calculator_commit.tar.gz" | tar xz -C plugins/calculator --strip-components=1
+curl -fsSL "$repos/vinceecniv/DuxSoftwareDepot/archive/$depot.tar.gz" | tar xz -C depot --strip-components=1
+curl -fsSL "$repos/hthienloc/dms-plugins/archive/$emoji.tar.gz" | tar xz -C hth --strip-components=1
+curl -fsSL "$repos/rochacbruno/DankCalculator/archive/$calculator.tar.gz" | tar xz -C plugins/calculator --strip-components=1
 rm -rf plugins/calculator/{.github,agent_specs,tests,screenshot.png}
 rm -rf depot/{docs,screenshots,screenshot.png,.github,CLAUDE.md}
 cp -r depot plugins/dankSoftwareDepot
