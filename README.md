@@ -5,7 +5,7 @@
 
 A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-shell) on a clean Fedora 45 base. Regular packages and dnf, not atomic. x86_64 with UEFI only.
 
-> Status: development. Private repository, no public release yet. Unofficial: not a Dux Labs or Fedora product.
+> Status: development. No public release yet. Unofficial: not a Dux Labs or Fedora product.
 
 ## What is in it
 
