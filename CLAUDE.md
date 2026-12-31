@@ -29,6 +29,6 @@ Not tested yet:
 - The translations, by native speakers
 
 Open:
-- Copr: prepared, nothing published. The owner creates a Fedora account and asks Dux Labs about the name first.
+- Copr: prepared, nothing published. The owner creates a Fedora account. Dux Labs was asked about the name on 31 December 2026; wait for the answer.
 - Signing of the checksums before a public release.
 - Offered, no answer yet: propose to Dux Labs that Digital Wellbeing can ignore apps.
