@@ -200,6 +200,8 @@ Mozilla's privacy notice comes as a bar instead of a tab.
   `dev.duxlabs.*`.
 - The launcher button in the bar uses the flat white logo as a custom logo, tinted with the primary color. The "os" logo
   is the tile of Dux Icons there, and tinting a whole tile makes it dark on dark in light mode.
+- The bar is half transparent and has no shadow, by choice of the owner. `followInterfaceStyle` is off for it, otherwise
+  Dux Shell ignores the transparency of the bar itself.
 - Firefox has a globe as its icon, not a fox: Mozilla does not allow changed versions of its logo.
 - In virtual machines wlroots sessions get `WLR_NO_HARDWARE_CURSORS=1` (`desktop/vm-cursor`): QEMU with 3D shows the
   hardware cursor upside down.
