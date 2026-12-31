@@ -90,6 +90,7 @@ dux-greeter
 dux-files
 dux-calendar
 dux-edit
+dux-music
 duxova-release
 duxova-branding
 duxova-desktop

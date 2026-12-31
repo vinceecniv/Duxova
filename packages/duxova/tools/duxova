@@ -40,9 +40,9 @@ COMPONENTS = {
         "packages": ["dms", "dms-cli"],
     },
     "apps": {
-        "title": "Dux apps (greeter, files, calendar, edit, Qt runtime)",
+        "title": "Dux apps (greeter, files, calendar, edit, music, Qt runtime)",
         "channels": {"stable": ["duxova-dux"], "git": ["duxova-dux"]},
-        "swap": [(n, f"{n}-git") for n in ("dux-greeter", "dux-files", "dux-calendar", "dux-edit")],
+        "swap": [(n, f"{n}-git") for n in ("dux-greeter", "dux-files", "dux-calendar", "dux-edit", "dux-music")],
         "runtime": ("dux-qt-runtime", "dux-qt-runtime-git"),
     },
     **{key: {
@@ -51,7 +51,7 @@ COMPONENTS = {
         "channels": {"stable": ["duxova-dux"], "git": ["duxova-dux"]},
         "swap": [(f"dux-{key}", f"dux-{key}-git")],
         "runtime": ("dux-qt-runtime", "dux-qt-runtime-git"),
-    } for key in ("files", "calendar", "edit", "greeter")},
+    } for key in ("files", "calendar", "edit", "music", "greeter")},
     "niri": {
         "title": "Niri",
         "channels": {"stable": ["duxova-niri"], "git": ["duxova-niri", "duxova-niri-git"]},

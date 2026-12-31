@@ -22,7 +22,7 @@ Item {
         height: 32
         sourceSize: Qt.size(64, 64)
         fillMode: Image.PreserveAspectFit
-        source: !visible ? "" : ["files", "calendar", "edit"].includes(root.component) ? Quickshell.iconPath("dev.duxlabs." + root.component)
+        source: !visible ? "" : ["files", "calendar", "edit", "music"].includes(root.component) ? Quickshell.iconPath("dev.duxlabs." + root.component)
             : "file://" + Theme.shellDir + "/assets/" + (root.assets[root.component] ?? root.component + ".svg")
     }
 

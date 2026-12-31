@@ -39,7 +39,7 @@ Provides:       plymouth(system-theme) = 1
 Summary:        The Duxova desktop: Dux Shell with all Dux apps
 Requires:       duxova-release duxova-branding duxova-tools
 Requires:       pywalfox kf6-kimageformats qt6-qtimageformats
-Requires:       dms greetd dux-icons dux-search dux-gop dux-music
+Requires:       dms greetd dux-icons dux-search dux-gop
 # Dux Music only suggests these: sound outputs, and YouTube Music.
 Requires:       pipewire-utils yt-dlp
 # Dux Files: pictures of videos. fastfetch: images as a logo (shell.sh makes ours with ImageMagick), and the brightness of external monitors.
@@ -47,6 +47,7 @@ Requires:       ffmpegthumbnailer chafa-libs libddcutil ImageMagick
 Requires:       (dux-qt-runtime or dux-qt-runtime-git)
 Requires:       (dux-greeter or dux-greeter-git) (dux-files or dux-files-git)
 Requires:       (dux-calendar or dux-calendar-git) (dux-edit or dux-edit-git)
+Requires:       (dux-music or dux-music-git)
 Requires:       bibata-cursor-themes kitty fastfetch btop fzf zoxide eza fd-find tldr git-core bash-completion matugen cava python3-libdnf5 wtype wl-clipboard libnotify
 Requires:       xdg-desktop-portal-gtk xdg-user-dirs oo7-daemon oo7-portal pam_oo7 adw-gtk3-theme
 Requires:       qt6-qtmultimedia i2c-tools fprintd-pam cups-pk-helper acl accountsservice

@@ -445,7 +445,7 @@ Page {
             }
 
             Repeater {
-                model: ["shell", "apps", "files", "calendar", "edit", "greeter", "niri", "hyprland", "umbriel"]
+                model: ["shell", "apps", "files", "calendar", "edit", "music", "greeter", "niri", "hyprland", "umbriel"]
 
                 Extra {
                     id: component
