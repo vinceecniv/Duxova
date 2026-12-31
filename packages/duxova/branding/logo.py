@@ -64,14 +64,17 @@ def wordmark():
 def pack(out):
     path, width, x_height = wordmark()
     scale = 84 / x_height
+    view = f"16 16 {252 + width * scale + 12:.0f} 224"
+    def name(ink):
+        return f'<path fill="{ink}" transform="translate(264 170) scale({scale:.5f})" d="{path}"/>'
     def lockup(accent, ink):
-        return svg(f"16 16 {252 + width * scale + 12:.0f} 224", mark(accent)
-                   + f'<path fill="{ink}" transform="translate(264 170) scale({scale:.5f})" d="{path}"/>')
+        return svg(view, mark(accent) + name(ink))
     files = {
         "duxova-logo.svg": svg("16 16 224 224", mark(ACCENT)),
         "duxova-logo-light.svg": svg("16 16 224 224", mark(LIGHT_ACCENT)),
         "duxova-logo-mono.svg": svg("16 16 224 224", mark("#000000")),
         "duxova-logo-white.svg": svg("16 16 224 224", mark("#FFFFFF")),  # for places that tint it
+        "duxova-name-white.svg": svg(view, name("#FFFFFF")),  # goes over the one above; see shell/plugin/Wordmark.qml
         "duxova-logo-symbolic.svg": svg("16 16 224 224", mark("#bebebe"), ' width="16" height="16"'),
         "duxova-icon.svg": svg("0 0 256 256", f'<rect x="8" y="8" width="240" height="240" rx="64" fill="{TILE}"/>'
                                f'<g transform="translate(35.8 35.8) scale(.72)">{mark(ON_TILE)}</g>'),

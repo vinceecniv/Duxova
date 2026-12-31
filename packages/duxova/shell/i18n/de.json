@@ -97,5 +97,9 @@
  "all_settings_text": "Leiste, Dock, Launcher, Bildschirme, Ton, Netzwerk und alles andere.",
  "wm_preferred": "der Dux-Standard, empfohlen",
  "docs": "Dux-Dokumentation",
- "news_title": "Was ist neu"
+ "news_title": "Was ist neu",
+ "tab_start": "Start",
+ "tab_extras": "Extras",
+ "tab_system": "System",
+ "tab_more": "Mehr"
 }

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell.Io
 import qs.Common
 import qs.Services
@@ -33,42 +32,32 @@ SettingsCard {
     }
 
     SettingsRow {
-        body: Row {
+        body: Column {
             width: parent.width
-            spacing: Theme.spacingL
+            spacing: Theme.spacingM
 
-            Image {
-                id: logo
-                width: 64
-                height: 64
-                sourceSize: Qt.size(128, 128)
-                source: "file:///usr/share/duxova/logo/duxova-logo-white.svg"
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    colorization: 1
-                    colorizationColor: Theme.primary
+            Item {
+                width: parent.width
+                height: wordmark.height
+
+                Wordmark {
+                    id: wordmark
+                }
+
+                StyledText {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    text: root.version + " beta"
+                    font.pixelSize: Theme.fontSizeXLarge
+                    color: Theme.surfaceVariantText
                 }
             }
 
-            Column {
-                width: parent.width - logo.width - parent.spacing
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theme.spacingXS
-
-                StyledText {
-                    text: "Duxova " + root.version + " beta"
-                    font.pixelSize: Theme.fontSizeXLarge
-                    font.weight: Font.DemiBold
-                    color: Theme.surfaceText
-                }
-
-                StyledText {
-                    width: parent.width
-                    text: root.text.intro
-                    font.pixelSize: Theme.fontSizeMedium
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
+            StyledText {
+                width: parent.width
+                text: root.text.intro
+                font.pixelSize: Theme.fontSizeMedium
+                color: Theme.surfaceVariantText
+                wrapMode: Text.WordWrap
             }
         }
     }

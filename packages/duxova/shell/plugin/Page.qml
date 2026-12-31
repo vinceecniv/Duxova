@@ -3,7 +3,8 @@ import qs.Common
 import qs.DCommon.Widgets
 import qs.Widgets
 
-// A window with the header of Dux Shell and a scrolling column; with more than one step also a footer.
+// A window with the header of Dux Shell and a scrolling column. More than one step: guided with a footer to go through
+// them, otherwise with tabs to go straight to one.
 DFloatingWindow {
     id: root
 
@@ -12,6 +13,8 @@ DFloatingWindow {
     property bool busy: false
     property int steps: 1
     property int step: 0
+    property var tabs: []  // {text, icon} of each step
+    property bool guided: false
     property int preferredWidth: 720
     property int preferredHeight: 760
 
@@ -35,9 +38,21 @@ DFloatingWindow {
             onCloseRequested: root.closed()
         }
 
+        DTabBar {
+            id: tabBar
+            anchors { horizontalCenter: parent.horizontalCenter; top: header.bottom }
+            width: column.width
+            visible: root.steps > 1 && !root.guided
+            height: visible ? implicitHeight : 0
+            spacing: Theme.spacingXS
+            model: root.tabs
+            currentIndex: root.step
+            onTabClicked: index => root.step = index
+        }
+
         DFlickable {
             id: flickable
-            anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: footer.top }
+            anchors { left: parent.left; right: parent.right; top: tabBar.bottom; topMargin: tabBar.visible ? Theme.spacingL : 0; bottom: footer.top }
             clip: true
             contentWidth: width
             contentHeight: column.height + Theme.spacingXL
@@ -54,7 +69,7 @@ DFloatingWindow {
             id: footer
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
             width: column.width
-            visible: root.steps > 1
+            visible: root.steps > 1 && root.guided
             height: visible ? Theme.buttonHeightM + Theme.spacingL * 2 : 0
 
             DButton {

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs.Common
@@ -39,6 +38,13 @@ Page {
 
     title: words.window_name
     steps: 5
+    tabs: [
+        {text: words.tab_start, icon: "waving_hand"},
+        {text: words.look_title, icon: "palette"},
+        {text: words.tab_extras, icon: "extension"},
+        {text: words.tab_system, icon: "deployed_code"},
+        {text: words.tab_more, icon: "more_horiz"}
+    ]
     property int jobs: 0
     busy: jobs > 0
 
@@ -81,20 +87,14 @@ Page {
                 width: parent.width
                 spacing: Theme.spacingS
 
-                Image {
+                Wordmark {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 88
-                    height: 88
-                    sourceSize: Qt.size(176, 176)
-                    source: "file:///usr/share/duxova/logo/duxova-logo-white.svg"
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1
-                        colorizationColor: Theme.primary
-                    }
+                    height: 80
+                    ink: hero.contentColor
                 }
 
                 StyledText {
+                    visible: root.guided
                     width: parent.width
                     text: root.words.welcome_title
                     font.pixelSize: Theme.fontSizeXXLarge
@@ -105,6 +105,7 @@ Page {
                 }
 
                 StyledText {
+                    visible: root.guided
                     width: parent.width
                     text: root.words.welcome_text
                     font.pixelSize: Theme.fontSizeMedium

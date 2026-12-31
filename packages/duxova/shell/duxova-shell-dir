@@ -20,7 +20,7 @@ if [ ! -f "$to/.done" ]; then
   awk '/^    SettingsPage \{/ { page = 1 }
        page && !done && /^        SettingsDeferred \{/ { print "        SettingsDeferred {\n            DuxovaAbout {}\n        }\n"; done = 1 }
        { print } END { exit !done }' "$from/$page" > "$run/duxova-shell/page" || exit 0
-  rm -f "$new/$page"; mv "$run/duxova-shell/page" "$new/$page"; cp "$card" "$new/Modules/Settings/DuxovaAbout.qml"
+  rm -f "$new/$page"; mv "$run/duxova-shell/page" "$new/$page"; cp "${card%/*}"/*.qml "$new/Modules/Settings/"
   touch "$new/.done"; mv "$new" "$to" || exit 0
 fi
 echo "DMS_SHELL_DIR=$to" > "$env"

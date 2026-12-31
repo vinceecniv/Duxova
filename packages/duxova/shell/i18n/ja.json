@@ -97,5 +97,9 @@
  "all_settings_text": "バー、ドック、ランチャー、画面、サウンド、ネットワークなど。",
  "wm_preferred": "Dux の標準、推奨",
  "docs": "Dux のドキュメント",
- "news_title": "新着情報"
+ "news_title": "新着情報",
+ "tab_start": "はじめに",
+ "tab_extras": "追加機能",
+ "tab_system": "システム",
+ "tab_more": "その他"
 }

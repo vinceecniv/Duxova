@@ -97,5 +97,9 @@
  "all_settings_text": "Pasek, dok, launcher, ekrany, dźwięk, sieć i cała reszta.",
  "wm_preferred": "domyślny w Dux, zalecany",
  "docs": "Dokumentacja Dux",
- "news_title": "Co nowego"
+ "news_title": "Co nowego",
+ "tab_start": "Start",
+ "tab_extras": "Dodatki",
+ "tab_system": "System",
+ "tab_more": "Więcej"
 }

@@ -66,6 +66,11 @@ Messages are in `shell/notices.json`, with their texts in `shell/i18n`; the form
 At most one notification per login. New users do not get older messages. The messages come with the package, so they
 cannot warn about an update before it is installed; that would need a file online.
 
+## Welcome window
+
+At the first login it is a tour with "Next". Opened later it has tabs, to go straight to one page. The version under the
+logo is that of `duxova-desktop`, which the window is part of.
+
 ## Plugins
 
 Every build of `duxova` takes the newest Software Depot (release), Emoji Picker and Calculator (main branch, where
@@ -101,6 +106,7 @@ A D with a new star (*nova*) in it, with the round corners of Material 3. The fi
 |---|---|
 | `duxova-logo.svg`, `-light` | The mark, on dark and on light |
 | `duxova-wordmark-dark.svg`, `-light` | The mark with the name |
+| `duxova-logo-white.svg`, `duxova-name-white.svg` | The mark and the name apart, to tint: `shell/plugin/Wordmark.qml` puts them together |
 | `duxova-icon.svg` | App icon and avatar |
 | `duxova-logo-mono.svg`, `-symbolic` | One colour; the symbolic one follows the theme of the desktop |
 

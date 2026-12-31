@@ -97,5 +97,9 @@
  "all_settings_text": "Sáv, dokk, indító, képernyők, hang, hálózat és minden egyéb.",
  "wm_preferred": "a Dux alapértelmezése, ajánlott",
  "docs": "Dux-dokumentáció",
- "news_title": "Újdonságok"
+ "news_title": "Újdonságok",
+ "tab_start": "Kezdés",
+ "tab_extras": "Extrák",
+ "tab_system": "Rendszer",
+ "tab_more": "Továbbiak"
 }

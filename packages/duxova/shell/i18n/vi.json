@@ -97,5 +97,9 @@
  "all_settings_text": "Thanh, dock, trình khởi chạy, màn hình, âm thanh, mạng và mọi thứ khác.",
  "wm_preferred": "mặc định của Dux, khuyên dùng",
  "docs": "Tài liệu Dux",
- "news_title": "Có gì mới"
+ "news_title": "Có gì mới",
+ "tab_start": "Bắt đầu",
+ "tab_extras": "Bổ sung",
+ "tab_system": "Hệ thống",
+ "tab_more": "Thêm"
 }

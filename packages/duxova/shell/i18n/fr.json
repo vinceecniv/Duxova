@@ -97,5 +97,9 @@
  "all_settings_text": "Barre, dock, lanceur, écrans, son, réseau et tout le reste.",
  "wm_preferred": "le choix par défaut de Dux, recommandé",
  "docs": "Documentation de Dux",
- "news_title": "Nouveautés"
+ "news_title": "Nouveautés",
+ "tab_start": "Accueil",
+ "tab_extras": "Extras",
+ "tab_system": "Système",
+ "tab_more": "Plus"
 }

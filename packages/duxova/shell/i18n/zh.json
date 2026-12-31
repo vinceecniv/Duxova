@@ -97,5 +97,9 @@
  "all_settings_text": "栏、程序坞、启动器、屏幕、声音、网络以及其他一切。",
  "wm_preferred": "Dux 默认，推荐",
  "docs": "Dux 文档",
- "news_title": "新内容"
+ "news_title": "新内容",
+ "tab_start": "开始",
+ "tab_extras": "附加功能",
+ "tab_system": "系统",
+ "tab_more": "更多"
 }

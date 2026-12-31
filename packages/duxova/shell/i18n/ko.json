@@ -97,5 +97,9 @@
  "all_settings_text": "바, 독, 런처, 화면, 소리, 네트워크 등 모든 설정이 있습니다.",
  "wm_preferred": "Dux 기본값, 권장",
  "docs": "Dux 문서",
- "news_title": "새로운 소식"
+ "news_title": "새로운 소식",
+ "tab_start": "시작",
+ "tab_extras": "추가 기능",
+ "tab_system": "시스템",
+ "tab_more": "더 보기"
 }

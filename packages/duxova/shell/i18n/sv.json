@@ -97,5 +97,9 @@
  "all_settings_text": "Fält, docka, startare, skärmar, ljud, nätverk och allt annat.",
  "wm_preferred": "standard i Dux, rekommenderas",
  "docs": "Dux-dokumentation",
- "news_title": "Nyheter"
+ "news_title": "Nyheter",
+ "tab_start": "Start",
+ "tab_extras": "Tillägg",
+ "tab_system": "System",
+ "tab_more": "Mer"
 }

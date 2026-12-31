@@ -102,7 +102,10 @@ PluginComponent {
     Timer {
         id: firstTime
         interval: 2500
-        onTriggered: root.open(welcomeLoader)
+        onTriggered: {
+            root.open(welcomeLoader);
+            welcomeLoader.item.guided = true;
+        }
     }
 
     // At most one message per login, about something that changed or that needs an action; see desktop/user-update.
