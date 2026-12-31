@@ -37,6 +37,7 @@ plocate
 bash-completion
 bash-color-prompt
 git
+gh
 unzip
 zip
 rsync
