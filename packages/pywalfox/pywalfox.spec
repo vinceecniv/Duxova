@@ -1,7 +1,7 @@
 %global sha256 979129545ce9282bd49351a37d1c66b4ec211b27d14318b5c3113a2b69c6d40d
 Name:           pywalfox
 Version:        2.9.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Gives Firefox the colors of the desktop theme
 License:        MPL-2.0
 Vendor:         Duxova
@@ -26,7 +26,14 @@ rm -r %{buildroot}%{python3_sitelib}/pywalfox/bin %{buildroot}%{python3_sitelib}
 install -d %{buildroot}%{_bindir} %{buildroot}%{_libexecdir}
 printf '#!/usr/bin/python3 -sP\nimport sys\nfrom pywalfox.__main__ import main\nsys.exit(main())\n' > %{buildroot}%{_bindir}/pywalfox
 # Firefox starts this one; `pywalfox install` would make a copy in each home folder instead.
-printf '#!/usr/bin/sh\nexec /usr/bin/pywalfox start\n' > %{buildroot}%{_libexecdir}/pywalfox-host
+# The add-on calls the helper outdated when it has no version within 3 seconds, which a busy computer does
+# not always make. So this answers before Python starts: four bytes with the length, then the message.
+cat > %{buildroot}%{_libexecdir}/pywalfox-host <<'EOF'
+#!/usr/bin/sh
+message='{"action": "debug:version", "success": true, "data": "%{version}"}'
+printf "\\$(printf %%o ${#message})\\0\\0\\0%%s" "$message"
+exec /usr/bin/pywalfox start
+EOF
 chmod 755 %{buildroot}%{_bindir}/pywalfox %{buildroot}%{_libexecdir}/pywalfox-host
 install -d %{buildroot}%{_prefix}/lib64/mozilla/native-messaging-hosts
 sed 's|<path>|%{_libexecdir}/pywalfox-host|' pywalfox/assets/manifest.json > %{buildroot}%{_prefix}/lib64/mozilla/native-messaging-hosts/pywalfox.json
