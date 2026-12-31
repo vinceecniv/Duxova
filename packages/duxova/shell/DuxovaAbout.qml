@@ -13,7 +13,7 @@ SettingsCard {
 
     property string version: ""
     property string kernel: ""
-    readonly property string website: "https://github.com/vinceecniv/duxova"
+    readonly property string website: "https://github.com/vinceecniv/Duxova"
     readonly property var compositors: ({
             isNiri: "Niri", isHyprland: "Hyprland", isMango: "MangoWC", isSway: "Sway", isLabwc: "labwc", isScroll: "Scroll",
             isMiracle: "Miracle WM", isUmbriel: "Umbriel"

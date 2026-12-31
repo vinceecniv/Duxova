@@ -609,7 +609,7 @@ Page {
                 DButton {
                     variant: "tonal"
                     text: root.words.star_button
-                    onClicked: Qt.openUrlExternally("https://github.com/vinceecniv/duxova")
+                    onClicked: Qt.openUrlExternally("https://github.com/vinceecniv/Duxova")
                 }
             }
         }
