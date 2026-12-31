@@ -1,0 +1,144 @@
+#!/usr/bin/python3
+"""What an update of Duxova still has to do for a user. See "Changes for existing users" in docs/design.md.
+
+  user-update fix      correct broken defaults of ours in the settings of Dux Shell; runs before it starts
+  user-update notices  the messages for this user, as JSON: {"list": [...], "notify": id or null}
+  user-update seen ID  this one was shown
+"""
+import json, os, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+NOTICES = Path("/usr/share/duxova/notices.json")
+
+
+def config():
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config", "dms/settings.json")
+
+
+def state_dir():
+    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state", "duxova")
+
+
+def load_state():
+    try:
+        state = json.loads((state_dir() / "updates.json").read_text())
+    except (OSError, ValueError):
+        state = None
+    return state if isinstance(state, dict) else {}
+
+
+def write(path, text):
+    """All of the new file or the old one, never half of it. A link stays a link."""
+    path = path.resolve()
+    handle, name = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".")
+    try:
+        with os.fdopen(handle, "w") as new:
+            new.write(text)
+        if path.exists():
+            shutil.copymode(path, name)
+        os.replace(name, path)
+    except BaseException:
+        os.unlink(name)
+        raise
+
+
+def save_state(state):
+    state_dir().mkdir(parents=True, exist_ok=True)
+    write(state_dir() / "updates.json", json.dumps(state, indent=1) + "\n")
+
+
+# --- Fixes. Only for what is broken for everybody, never for a taste of ours. A fix may only replace exactly what we
+# --- shipped: whoever changed something there keeps it. Each runs once per user, so what they put back stays too.
+
+def swap(items, was, now):
+    """Replace the entries of a list that are exactly `was`. Returns whether there were any."""
+    found = [i for i, item in enumerate(items) if item == was]
+    for i in found:
+        items[i] = dict(now)
+    return bool(found)
+
+
+def launcher_logo(settings):
+    """The tile of Dux Icons, tinted as a whole, was dark on dark in light mode."""
+    was = {"id": "launcherButton", "enabled": True, "launcherLogoMode": "os", "launcherLogoColorOverride": "primary", "launcherLogoBrightness": 0}
+    now = was | {"launcherLogoMode": "custom", "launcherLogoCustomPath": "/usr/share/duxova/logo/duxova-logo-white.svg", "launcherLogoContrast": 0}
+    return any([swap(bar.get(side) or [], was, now) for bar in settings.get("barConfigs") or []
+                for side in ("leftWidgets", "centerWidgets", "rightWidgets")])
+
+
+FIXES = {"launcher-logo": launcher_logo}
+
+
+def fix():
+    state = load_state()
+    todo = [name for name in FIXES if name not in state.get("fixes", [])]
+    path = config()
+    if not todo or not path.is_file():
+        return
+    text = path.read_text()
+    settings = json.loads(text)
+    changed = [name for name in todo if FIXES[name](settings)]
+    if changed:
+        if not os.access(path, os.W_OK):
+            return
+        state_dir().mkdir(parents=True, exist_ok=True)
+        write(state_dir() / f"settings-before-{changed[0]}.json", text)
+        write(path, json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
+        print("fixed:", *changed)
+    save_state(state | {"fixes": state.get("fixes", []) + todo})
+
+
+# --- Messages. notices.json is a list, the newest first:
+# ---   {"id": "x", "level": "news" | "change" | "action", "when": ["package:NAME", "flatpak:ID", "path:/FILE"], "run": [command]}
+# --- "when" (all must hold, "!" turns one around) says for whom it is. The texts are notice_x_title, notice_x_text and,
+# --- with "run", notice_x_button in shell/i18n.
+
+def holds(test):
+    if test.startswith("!"):
+        return not holds(test[1:])
+    kind, _, value = test.partition(":")
+    if kind == "package":
+        return subprocess.run(["rpm", "-q", "--quiet", value], check=False).returncode == 0
+    if kind == "flatpak":
+        return any(Path(base, "app", value).exists() for base in ("/var/lib/flatpak", Path.home() / ".local/share/flatpak"))
+    if kind == "path":
+        return Path(value).exists()
+    raise ValueError(f"unknown condition: {test}")
+
+
+def first_time():
+    """Somebody who has not seen the welcome window yet is new: what changed before their time is no news to them."""
+    state = load_state()
+    if "old" not in state:
+        new = not (state_dir() / "welcome-shown").exists()
+        state["old"] = [n["id"] for n in json.loads(NOTICES.read_text()) if n["level"] != "action"] if new else []
+        save_state(state)
+    return state
+
+
+def notices():
+    every = json.loads(NOTICES.read_text())
+    state = first_time()
+    mine = [n for n in every if n["id"] not in state["old"] and all(holds(test) for test in n.get("when", []))]
+    # At most one at a time. What needs an action comes back at each login until its condition no longer holds.
+    urgent = [n["id"] for n in mine if n["level"] == "action"]
+    unseen = [n["id"] for n in mine if n["level"] == "change" and n["id"] not in state.get("seen", [])]
+    print(json.dumps({"list": mine, "notify": next(iter(urgent + unseen[::-1]), None)}))
+
+
+def seen(name):
+    state = load_state()
+    if name not in state.get("seen", []):
+        save_state(state | {"seen": state.get("seen", []) + [name]})
+
+
+if __name__ == "__main__":
+    match sys.argv[1:]:
+        case ["fix"]:
+            try:
+                fix()
+            finally:
+                first_time()  # Dux Shell opens the welcome window, so now is the time to look
+        case ["notices"]: notices()
+        case ["seen", name]: seen(name)
+        case _: sys.exit(__doc__)

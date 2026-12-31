@@ -10,7 +10,7 @@ install -d "$out"
 python3 - "$spec" <<'P' | node | jq '{
   barConfigs: (.[0].rightWidgets |= (index("notificationButton") as $i | .[:$i] + ["dankSoftwareDepot"] + .[$i:])
     | .[0].leftWidgets |= map(if . == "launcherButton" then {id: ., enabled: true, launcherLogoMode: "custom",
-        launcherLogoCustomPath: "/usr/share/duxova/logo/duxova-logo-white.svg", launcherLogoColorOverride: "primary", launcherLogoBrightness: 0} else . end)
+        launcherLogoCustomPath: "/usr/share/duxova/logo/duxova-logo-white.svg", launcherLogoColorOverride: "primary", launcherLogoBrightness: 0, launcherLogoContrast: 0} else . end)
     | .[0] += {followInterfaceStyle: false, transparency: 0.5}),
   barElevationEnabled: false,
   iconThemeDark: "dux-icons",

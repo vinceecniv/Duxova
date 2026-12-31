@@ -245,6 +245,8 @@ install -d %{buildroot}%{_unitdir} && install -m644 snapshots/*.service snapshot
 # --- the Duxova card on the About page of Dux Shell
 install -Dm644 translated/DuxovaAbout.qml $share/shell/DuxovaAbout.qml
 install -m755 shell/duxova-shell-dir $libexec/duxova-shell-dir
+install -m755 desktop/user-update $libexec/user-update
+install -m644 shell/notices.json $share/notices.json
 install -Dm644 desktop/boot-success.conf %{buildroot}%{_userunitdir}/grub-boot-success.timer.d/50-duxova.conf
 install -Dm644 shell/dms-duxova.conf %{buildroot}%{_userunitdir}/dms.service.d/50-duxova.conf
 
@@ -268,6 +270,7 @@ install -Dm644 rendered/installer/calamares.svg %{buildroot}/usr/local/share/ico
 desktop-file-validate %{buildroot}/usr/local/share/applications/calamares.desktop
 python3 snapshots/test_snapshot.py
 python3 tools/test_duxova.py
+python3 desktop/test_user_update.py
 
 %post snapshots
 %systemd_post duxova-snapshot-sync.path duxova-boot-sync.service
@@ -334,6 +337,8 @@ done
 %{_libexecdir}/duxova/session-start
 %{_datadir}/duxova/greeter-settings.json
 %{_libexecdir}/duxova/duxova-shell-dir
+%{_libexecdir}/duxova/user-update
+%{_datadir}/duxova/notices.json
 %{_datadir}/duxova/shell
 %{_datadir}/duxova/skel
 %config(noreplace) %{_sysconfdir}/fonts/conf.d/56-duxova.conf

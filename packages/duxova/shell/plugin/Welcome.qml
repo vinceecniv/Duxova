@@ -16,6 +16,7 @@ Page {
     readonly property var words: Words.forLocale(Qt.locale().name)
     property var info: ({})
     readonly property bool known: info.tpm !== undefined
+    property var notices: []
     property bool appsOpen: false
     readonly property real textStart: Theme.iconSize + Theme.spacingL  // of a row with an icon
     // What the window manager in use has in its configuration; see desktop/skel.
@@ -52,6 +53,17 @@ Page {
                 } catch (error) {
                     console.warn("duxova info:", error);
                 }
+            }
+        }
+    }
+
+    Process {
+        running: true
+        command: ["/usr/libexec/duxova/user-update", "notices"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text !== "")
+                    root.notices = JSON.parse(text).list;
             }
         }
     }
@@ -99,6 +111,41 @@ Page {
                     color: hero.contentColor
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
+                }
+
+                // For a bug report. This window and the rest of Duxova have the same version.
+                StyledText {
+                    width: parent.width
+                    text: root.info.version ? "Duxova " + root.info.version : " "
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: hero.contentColor
+                    opacity: 0.7
+                    horizontalAlignment: Text.AlignHCenter
+                }
+            }
+        }
+
+        SettingsCard {
+            visible: root.notices.length > 0
+            title: root.words.news_title
+
+            Repeater {
+                model: root.notices
+
+                SettingsRow {
+                    id: notice
+                    required property var modelData
+                    readonly property string name: "notice_" + modelData.id
+                    iconName: ({news: "new_releases", change: "published_with_changes", action: "error"})[modelData.level]
+                    title: root.words[name + "_title"] ?? ""
+                    subtitle: root.words[name + "_text"] ?? ""
+
+                    DButton {
+                        visible: notice.modelData.run !== undefined
+                        variant: "tonal"
+                        text: root.words[notice.name + "_button"] ?? ""
+                        onClicked: Quickshell.execDetached(notice.modelData.run)
+                    }
                 }
             }
         }

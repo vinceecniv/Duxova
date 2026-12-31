@@ -16,7 +16,8 @@
           "launcherLogoMode": "custom",
           "launcherLogoCustomPath": "/usr/share/duxova/logo/duxova-logo-white.svg",
           "launcherLogoColorOverride": "primary",
-          "launcherLogoBrightness": 0
+          "launcherLogoBrightness": 0,
+          "launcherLogoContrast": 0
         },
         "workspaceSwitcher",
         "focusedWindow"

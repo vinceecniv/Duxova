@@ -105,6 +105,46 @@ PluginComponent {
         onTriggered: root.open(welcomeLoader)
     }
 
+    // At most one message per login, about something that changed or that needs an action; see desktop/user-update.
+    Timer {
+        running: Quickshell.env("USER") !== "liveuser"
+        interval: 10000
+        onTriggered: noticeReader.running = true
+    }
+
+    Process {
+        id: noticeReader
+        command: ["sh", "-c", '[ -e "$1" ] || { touch "$1"; exec /usr/libexec/duxova/user-update notices; }', "sh", Quickshell.env("XDG_RUNTIME_DIR") + "/duxova-notice"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text === "")
+                    return;
+                const notices = JSON.parse(text);
+                const notice = notices.list.find(n => n.id === notices.notify);
+                if (!notice)
+                    return;
+                const words = Words.forLocale(Qt.locale().name);
+                const name = "notice_" + notice.id;
+                notifier.run = notice.run ?? [];
+                notifier.command = ["notify-send", "-a", "Duxova", "-i", "duxova-logo", "-u", notice.level === "action" ? "critical" : "normal",
+                    ...(notice.run ? ["-A", "run=" + words[name + "_button"]] : []), "--", words[name + "_title"], words[name + "_text"]];
+                notifier.running = true;
+                Quickshell.execDetached(["/usr/libexec/duxova/user-update", "seen", notice.id]);
+            }
+        }
+    }
+
+    Process {
+        id: notifier
+        property var run: []
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim() === "run")
+                    Quickshell.execDetached(notifier.run);
+            }
+        }
+    }
+
     // A closed window is only hidden while it still runs something: without it the command would lose its output
     // and stop halfway.
     function unload(loader) {

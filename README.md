@@ -58,6 +58,15 @@ duxova ms-fonts                # the real Arial, Verdana, Georgia...; free stand
 
 Niri and Miracle WM need 3D acceleration. In a VM, turn it on or choose another window manager. The other five also run without it; `tests/no-3d.sh` checks this.
 
+## Privacy
+
+Duxova itself collects nothing and has no server. Counting happens in two places, without an identifier:
+
+- **Systems.** Once a week dnf adds a mark to one of its normal requests to Fedora, as on every Fedora system. It says "Duxova", the version, "desktop", the processor type and roughly how old the installation is. Fedora [publishes the totals](https://data-analysis.fedoraproject.org/csv-reports/countme/totals.csv); `scripts/users.py` shows ours. Turn it off with `sudo dnf config-manager setopt fedora.countme=0 updates.countme=0`.
+- **Downloads of the ISO**, once there is one: only totals per week.
+
+As with any download, the servers of Fedora, RPM Fusion, Flathub and Copr see your IP address.
+
 ## What to expect
 
 Duxova is made by one person, in their spare time. Not a professional programmer, but a professional nerd.
@@ -80,6 +89,6 @@ If that is not for you, that is fine. Now you know, and you can make your own ch
 | `packages/scroll` | Packages that no usable Fedora 45 repository has |
 | `image/` | Package lists of the image |
 | `build/` | Container and build scripts |
-| `scripts/` | Imports from upstream: compositor configs, bar layout, plugins |
+| `scripts/` | Imports from upstream: compositor configs, bar layout, plugins; `users.py` counts the systems |
 | `copr/`, `build/srpms.sh` | Publishing the packages in Copr; not in use yet |
 | `docs/` | [Design](docs/design.md), [testing](docs/testing.md) |

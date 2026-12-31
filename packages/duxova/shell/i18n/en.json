@@ -96,5 +96,6 @@
  "all_settings_title": "All this and much more in Dux Settings",
  "all_settings_text": "Bar, dock, launcher, screens, sound, network and everything else.",
  "wm_preferred": "the Dux default, recommended",
- "docs": "Dux documentation"
+ "docs": "Dux documentation",
+ "news_title": "What is new"
 }

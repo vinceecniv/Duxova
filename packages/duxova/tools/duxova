@@ -412,7 +412,10 @@ def cmd_info(_args):
     """What the welcome window needs to know, without root."""
     root = subprocess.run(["lsblk", "-nso", "TYPE", subprocess.run(["findmnt", "-nvo", "SOURCE", "/"], capture_output=True, text=True, check=False)
                            .stdout.split("[")[0].strip()], capture_output=True, text=True, check=False).stdout
+    # The welcome window is in duxova-desktop. Without the ".fc45" at the end; the number of Fedora is in front already.
+    version = subprocess.run(["rpm", "-q", "--qf", "%{VERSION}-%{RELEASE}", "duxova-desktop"], capture_output=True, text=True, check=False)
     print(json.dumps({
+        "version": version.stdout.rsplit(".fc", 1)[0] if version.returncode == 0 else "",
         "channels": {key: {"title": spec["title"].split(" (")[0], "channel": current_channel(key), "part_of": spec.get("part_of", ""),
                            "git": "git" not in spec.get("needs_v3", ()) or cpu_v3()}
                      for key, spec in COMPONENTS.items() if (key not in WMS or installed(WMS[key][1]))

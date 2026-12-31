@@ -40,6 +40,32 @@ A rollback changes the system, never personal files, logs, Flatpaks, containers 
 
 Fedora 45 forbids vendor changes by default. `duxova channel` allows them for its own transaction only.
 
+## Changes for existing users
+
+A new installation gets our defaults; from then on they belong to the user. The question for each change: is it broken
+for everybody, or do we like it better?
+
+| Change | Example | Existing users |
+|---|---|---|
+| A taste | A half transparent bar | Never |
+| A fix in our own files | The logo of Dux Shell in the welcome window | With the package. Prefer this one |
+| A fix in their settings | The launcher logo, dark on dark | Only where exactly our old default still is |
+| Another app instead of one we offer | A successor of Pika Backup | Keep what they have; offer the new one. Never convert or remove |
+
+`desktop/user-update fix` does the third, before Dux Shell starts, once per user and per fix. It keeps the old file in
+`~/.local/state/duxova`. Every fix gets a test that an own choice stays.
+
+Messages are in `shell/notices.json`, with their texts in `shell/i18n`; the format is described in `desktop/user-update`.
+
+| Level | For | Shown |
+|---|---|---|
+| `news` | Something new | Only under "What is new" in the welcome window |
+| `change` | Something works differently now | Also one notification, once |
+| `action` | Something breaks unless the user acts | Also a notification that stays, at each login until `when` no longer holds |
+
+At most one notification per login. New users do not get older messages. The messages come with the package, so they
+cannot warn about an update before it is installed; that would need a file online.
+
 ## Plugins
 
 Every build of `duxova` takes the newest Software Depot (release), Emoji Picker and Calculator (main branch, where
@@ -199,7 +225,7 @@ Mozilla's privacy notice comes as a bar instead of a tab.
   writes the result to `~/.local/share/icons` before Dux Icons draws its tiles. Dux Icons itself recolors only
   `dev.duxlabs.*`.
 - The launcher button in the bar uses the flat white logo as a custom logo, tinted with the primary color. The "os" logo
-  is the tile of Dux Icons there, and tinting a whole tile makes it dark on dark in light mode.
+  is the tile of Dux Icons there, and tinting a whole tile makes it dark on dark in light mode. Its contrast is 0: the default of Dux Shell, 1, bleaches the tint.
 - The bar is half transparent and has no shadow, by choice of the owner. `followInterfaceStyle` is off for it, otherwise
   Dux Shell ignores the transparency of the bar itself.
 - Firefox has a globe as its icon, not a fox: Mozilla does not allow changed versions of its logo.
