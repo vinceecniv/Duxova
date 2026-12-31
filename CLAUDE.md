@@ -1,0 +1,34 @@
+# Duxova
+
+Fedora 45 with Dux Shell. Start with README.md; docs/design.md has every decision and its reason, docs/testing.md the tests, docs/release-upgrade.md Fedora 46 and Copr.
+
+## Working here
+- Talk Dutch with the owner. Code, comments, commits and docs are in English.
+- Commit as vinceecniv with the GitHub noreply address, and push. No private data in this repository.
+- Every text a user sees comes in 16 languages: en nl de fr es it pt (Brazilian) pl ru uk sv hu vi ja ko zh.
+- Ask before erasing the owner's VM (`vm`, disk `out/vm/disk.qcow2`). Use `soft` for tests.
+
+## Build
+- `build/build-rpms.sh duxova` takes 10-20 s, `calamares` 7-8 minutes. `build-iso.sh root` 3.5 minutes, `iso` 1 minute with TEST=1.
+- On a new machine run `build/build-rpms.sh` without names first: it makes the whole of `out/repo`.
+- Do not build packages during `build-iso.sh root`: it installs from `out/repo`.
+- Do not name `dux-fonts` and `duxova` in one call: duxova needs the fonts from the index.
+- All our packages have `Vendor: Duxova`. dnf does not replace a package by one of another vendor, and says nothing.
+- `scripts/import-dms-configs.sh` overwrites the default configs with those of upstream. Changes to them belong in that script too.
+- Dux Icons only recolours `dev.duxlabs.*`. Ours are matugen templates in `desktop/skel/.config/matugen/config.toml`.
+- `CompositorService.qml` and `SettingsSpec.js` of Dux Shell show what its settings pages check.
+
+## State on 31 December 2026
+Works in a VM: encrypted install, snapshots and rollback, all of the welcome window, the login screen, Niri and Umbriel sessions.
+
+Not tested yet:
+- Real hardware, NVIDIA, and Secure Boot with it
+- Hyprland, MangoWC, Sway, labwc, Scroll and Miracle WM in daily use (they start)
+- The boot menu after an interrupted start; "make default" and a rollback from the window
+- Dux Files stable on the git runtime; Chinese and Korean input
+- The translations, by native speakers
+
+Open:
+- Copr: prepared, nothing published. The owner creates a Fedora account and asks Dux Labs about the name first.
+- Signing of the checksums before a public release.
+- Offered, no answer yet: propose to Dux Labs that Digital Wellbeing can ignore apps.

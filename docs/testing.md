@@ -8,3 +8,20 @@ tests/run.sh install   # unattended install to a virtual disk, then boot it
 ```
 
 Both use KVM inside the builder container.
+
+Parts of it by hand, with a second VM (`soft` here) next to the one in the window:
+
+```sh
+WINDOW=1 tests/run.sh up       # the container for all VMs; WINDOW=1 allows --window
+tests/gui-install.sh soft      # encrypted install through the installer window
+tests/gui-boot.sh soft         # unlock, log in, make `vm.py exec` work
+tests/niri-shot.sh soft out/shots/a.png [greeter]
+tests/dms-includes.sh          # does Dux Shell accept our default configs?
+```
+
+`tests/vm.py` drives a VM: `podman exec duxova-vm python3 /src/tests/vm.py <start|shot|key|type|click|move|scroll|exec|quit> --name soft`.
+
+- `shot` only works for VMs started with `--no-gl`, and Niri stays black there. Use `niri-shot.sh` for Niri.
+- The live session needs `--mem` 3600 or more, an installed system 2800.
+- After running an ISO, remove `/vm/<name>.vars` before booting the installed disk.
+- New packages in a running VM: serve `out/repo` with `python3 -m http.server` in the container, add it as a repo at `http://10.0.2.2:<port>` and run `dnf upgrade --setopt=allow_vendor_change=1 --repo=<name> "duxova-*"`. Then `restorecon /etc/ld.so.cache`, and `systemctl --user restart dms` as the user.
