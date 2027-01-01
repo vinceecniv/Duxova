@@ -3,6 +3,17 @@
   "Toggle log": "Журнал"
  },
  "ChoicePage": {
-  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Якщо ви забудете цю парольну фразу, файли буде втрачено. Запишіть її. Після встановлення її можна змінити в застосунку Duxova або доручити чипу безпеки розблоковувати диск коротким PIN-кодом чи автоматично."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Якщо ви забудете цю парольну фразу, файли буде втрачено. Запишіть її. Після встановлення її можна змінити в застосунку Duxova або доручити чипу безпеки розблоковувати диск коротким PIN-кодом чи автоматично.",
+  "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all programs and files.": "<strong>Стерти диск</strong><br/>На цьому диску є %1. Усе буде <strong>стерто</strong>, з усіма програмами та файлами.",
+  "%1 and all files on %2 will be erased.": "%1 і всі файли на %2 буде стерто.",
+  "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, programs and files.": "<strong>Стерти диск</strong><br/>Усе на цьому диску буде <strong>стерто</strong>: системи, програми та файли.",
+  "Everything on %1 will be erased.": "Усе на %1 буде стерто.",
+  "<strong>Use the whole disk</strong><br/>This disk is empty.": "<strong>Використати весь диск</strong><br/>Цей диск порожній.",
+  "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it.": "%1 на іншому диску залишиться без змін. Дві системи на одному комп'ютері можуть працювати, але ми це не підтримуємо.",
+  "<strong>Manual partitioning</strong><br/>For experienced users, without support. You create and change the partitions yourself.": "<strong>Розподіл вручну</strong><br/>Для досвідчених користувачів, без підтримки. Ви самі створюєте та змінюєте розділи.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Слабкий пароль: його легко вгадати, тож він погано захищає, якщо комп’ютер потрапить у чужі руки. Використати його можна."
+ },
+ "Config": {
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Слабкий пароль: його легко вгадати, тож він погано захищає, якщо комп’ютер потрапить у чужі руки. Використати його можна."
  }
 }

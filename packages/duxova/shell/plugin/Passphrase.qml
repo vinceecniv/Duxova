@@ -12,9 +12,11 @@ Column {
     required property var job  // the row that leads here; it runs the command and keeps what it said
     readonly property var words: page.words
     readonly property bool differs: again.text !== "" && again.text !== fresh.text
+    // The same rule as in the installer and Duxova Liftoff: a warning, and the choice is that of the user.
+    readonly property bool weak: fresh.text !== "" && (fresh.text.length < 8 || (/^\d+$/.test(fresh.text) && fresh.text.length < 12) || new Set(fresh.text).size < 4)
     readonly property bool none: page.info.no_passphrase === true  // it was removed: there is no old one to ask for
     property bool removing: false
-    readonly property bool ready: !job.busy && (none || old.text !== "") && fresh.text.length >= 8 && again.text === fresh.text
+    readonly property bool ready: !job.busy && (none || old.text !== "") && fresh.text !== "" && again.text === fresh.text
 
     function clear() {
         for (const field of [old, fresh, again, last])
@@ -77,6 +79,15 @@ Column {
                     enabled: !root.job.busy
                     placeholderText: root.words.pass_new
                     onAccepted: again.forceActiveFocus()
+                }
+
+                StyledText {
+                    width: parent.width
+                    visible: root.weak
+                    text: root.words.pass_weak
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: root.page.errorColor
+                    wrapMode: Text.WordWrap
                 }
 
                 Secret {

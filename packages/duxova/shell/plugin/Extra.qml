@@ -23,6 +23,7 @@ SettingsRow {
     property string link: ""
     property string undoText: ""  // once it is done: a button that runs `command` again, which then has to undo it
     property bool ready: true
+    property bool coming: false  // chosen before the installation, and on its way
     property alias busy: runner.running
     property alias output: runner.output
     property string message: ""
@@ -65,10 +66,10 @@ SettingsRow {
 
     supporting: Column {
         width: parent?.parent?.width ?? 0  // the slot itself is as wide as what is in it
-        visible: root.message !== "" || runner.running
+        visible: root.message !== "" || runner.running || root.coming
         StyledText {
             width: parent.width
-            text: runner.running ? root.words.busy : root.message
+            text: runner.running ? root.words.busy : root.message || (root.coming ? root.words.extra_coming : "")
             color: root.problem ? root.page.errorColor : Theme.primary
             font.pixelSize: Theme.fontSizeSmall
             wrapMode: Text.WordWrap
@@ -93,8 +94,8 @@ SettingsRow {
 
     DButton {
         visible: root.button && (!root.done || root.openCommand.length > 0)
-        enabled: root.ready && !runner.running
-        busy: runner.running
+        enabled: root.ready && !runner.running && !root.coming
+        busy: runner.running || root.coming
         variant: "tonal"
         text: root.done ? root.words.open : root.buttonText
         onClicked: root.done ? opener.start(root.openCommand) : root.run()

@@ -176,6 +176,7 @@ FORMAT = {
     "screens": [{"id": text(r"[A-Z]{3}[0-9A-F]{4}"), "serial": text(PLAIN), "scale": scale, "size": pair(1, 32768), "position": pair(-65536, 65536),
                  "rotation": lambda value: type(value) is int and value in (0, 90, 180, 270), "main": yes_no}],
     "disk": {"erase": yes_no, "serial": text(PLAIN), "encrypt": yes_no, "passphrase": text(PLAIN)},
+    "extras": [one_of("gaming", "backup", "tailscale", "input-zh", "input-ja", "input-ko")],  # as EXTRAS in tools/duxova
     "wifi": [{"name": lambda value: isinstance(value, str) and 0 < len(value.encode()) <= 32 and re.fullmatch(PLAIN, value) is not None,
               "password": text(r"[\x20-\x7e]{8,63}|[0-9a-fA-F]{64}"), "security": one_of("wpa", "wpa3", "open"), "hidden": yes_no}],
     "settings": {"power": {"plugged_in": POWER, "battery": POWER}, "theme": one_of("light", "dark", "auto"), "clock": one_of("12h", "24h"),
@@ -579,6 +580,14 @@ def write_screens(answers, home, owner):
     path.write_text(before + ("\n" if before and not before.endswith("\n") else "") + found[1]); os.chown(path, *owner)
 
 
+def write_extras(answers, root, user):
+    """They need internet and can be large, so they come after the first start: duxova-extras.timer."""
+    extras = list(dict.fromkeys(answers.get("extras", [])))
+    if not extras: return
+    folder = root / "var/lib/duxova"; folder.mkdir(parents=True, exist_ok=True)
+    (folder / "extras.json").write_text(json.dumps({"user": user, "extras": extras})); (folder / "extras.json").chmod(0o644)
+
+
 def installed(root, user):
     state = Path("/run/duxova/answers.json")
     if not state.exists(): return
@@ -588,7 +597,8 @@ def installed(root, user):
     home, owner = root / entry[5].lstrip("/"), (int(entry[2]), int(entry[3]))
     shell, session = dux(answers.get("settings", {}))
     steps = (lambda: merge(home / ".config/dms/settings.json", shell, owner), lambda: merge(home / ".local/state/dms/session.json", session, owner),
-             lambda: write_wallpaper(answers, home, Path(entry[5]), owner), lambda: write_picture(answers, root, user), lambda: write_screens(answers, home, owner))
+             lambda: write_wallpaper(answers, home, Path(entry[5]), owner), lambda: write_picture(answers, root, user), lambda: write_screens(answers, home, owner),
+             lambda: write_extras(answers, root, user))
     for step in steps:  # one that fails does not keep the others away
         try: step()
         except (OSError, ValueError) as error: print(f"answers: {error}", file=sys.stderr)

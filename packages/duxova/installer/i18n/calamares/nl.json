@@ -31,7 +31,15 @@
   "Reuse %1 as home partition for %2": "%1 opnieuw gebruiken als home-partitie voor %2",
   "No swap": "Geen wisselgeheugen",
   "Bootloader location:": "Locatie van de bootloader:",
-  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Vergeet je deze wachtwoordzin, dan ben je je bestanden kwijt. Schrijf hem op. Na de installatie kun je hem wijzigen in de Duxova-app, of de beveiligingschip de schijf laten ontgrendelen met een korte pincode of automatisch."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Vergeet je deze wachtwoordzin, dan ben je je bestanden kwijt. Schrijf hem op. Na de installatie kun je hem wijzigen in de Duxova-app, of de beveiligingschip de schijf laten ontgrendelen met een korte pincode of automatisch.",
+  "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all programs and files.": "<strong>Schijf wissen</strong><br/>Op deze schijf staat %1. Dat wordt <strong>gewist</strong>, met alle programma's en bestanden.",
+  "%1 and all files on %2 will be erased.": "%1 en alle bestanden op %2 worden gewist.",
+  "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, programs and files.": "<strong>Schijf wissen</strong><br/>Alles op deze schijf wordt <strong>gewist</strong>: systemen, programma's en bestanden.",
+  "Everything on %1 will be erased.": "Alles op %1 wordt gewist.",
+  "<strong>Use the whole disk</strong><br/>This disk is empty.": "<strong>De hele schijf gebruiken</strong><br/>Deze schijf is leeg.",
+  "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it.": "%1 op een andere schijf blijft zoals het is. Twee systemen op één computer kan, maar we ondersteunen het niet.",
+  "<strong>Manual partitioning</strong><br/>For experienced users, without support. You create and change the partitions yourself.": "<strong>Handmatig partitioneren</strong><br/>Voor ervaren gebruikers, zonder ondersteuning. Je maakt en wijzigt de partities zelf.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Zwak wachtwoord: makkelijk te raden, dus het beschermt weinig als iemand je computer in handen krijgt. Je mag het wel gebruiken."
  },
  "ClearMountsJob": {
   "Clearing mounts for partitioning operations on %1…": "Koppelpunten vrijmaken om %1 te partitioneren…"
@@ -43,7 +51,8 @@
   "Keyboard model has been set to %1.": "Het toetsenbordmodel is ingesteld op %1.",
   "Keyboard layout has been set to %1/%2.": "De toetsenbordindeling is ingesteld op %1/%2.",
   "Set timezone to %1.": "De tijdzone wordt %1.",
-  "This computer does not satisfy the minimum requirements for installing %1.<br/>Installation cannot continue.": "Deze computer voldoet niet aan de minimale eisen voor %1.<br/>Installeren kan daarom niet."
+  "This computer does not satisfy the minimum requirements for installing %1.<br/>Installation cannot continue.": "Deze computer voldoet niet aan de minimale eisen voor %1.<br/>Installeren kan daarom niet.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Zwak wachtwoord: makkelijk te raden, dus het beschermt weinig als iemand je computer in handen krijgt. Je mag het wel gebruiken."
  },
  "CreatePartitionJob": {
   "Create new %1MiB partition on %3 (%2) with entries %4": "Nieuwe partitie van %1 MiB maken op %3 (%2) met %4",

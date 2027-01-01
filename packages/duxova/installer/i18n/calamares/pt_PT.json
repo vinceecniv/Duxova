@@ -23,7 +23,15 @@
  "ChoicePage": {
   "Reuse %1 as home partition for %2": "Reutilizar %1 como partição home para %2",
   "No swap": "Sem swap",
-  "Bootloader location:": "Localização do carregador de arranque:"
+  "Bootloader location:": "Localização do carregador de arranque:",
+  "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all programs and files.": "<strong>Apagar o disco</strong><br/>%1 está neste disco. Será <strong>apagado</strong>, com todos os programas e ficheiros.",
+  "%1 and all files on %2 will be erased.": "%1 e todos os ficheiros em %2 serão apagados.",
+  "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, programs and files.": "<strong>Apagar o disco</strong><br/>Tudo neste disco será <strong>apagado</strong>: sistemas, programas e ficheiros.",
+  "Everything on %1 will be erased.": "Tudo em %1 será apagado.",
+  "<strong>Use the whole disk</strong><br/>This disk is empty.": "<strong>Usar o disco inteiro</strong><br/>Este disco está vazio.",
+  "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it.": "%1 noutro disco fica como está. Dois sistemas num computador podem funcionar, mas não damos suporte.",
+  "<strong>Manual partitioning</strong><br/>For experienced users, without support. You create and change the partitions yourself.": "<strong>Particionamento manual</strong><br/>Para utilizadores experientes, sem suporte. As partições são criadas e alteradas por si.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Palavra-passe fraca: é fácil de adivinhar e protege pouco se alguém ficar com o seu computador. Pode usá-la mesmo assim."
  },
  "ClearMountsJob": {
   "Clearing mounts for partitioning operations on %1…": "A libertar pontos de montagem para particionar %1…"
@@ -34,7 +42,8 @@
  "Config": {
   "Keyboard model has been set to %1.": "O modelo do teclado foi definido como %1.",
   "Keyboard layout has been set to %1/%2.": "O esquema do teclado foi definido como %1/%2.",
-  "Set timezone to %1.": "Definir o fuso horário como %1."
+  "Set timezone to %1.": "Definir o fuso horário como %1.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Palavra-passe fraca: é fácil de adivinhar e protege pouco se alguém ficar com o seu computador. Pode usá-la mesmo assim."
  },
  "CreatePartitionJob": {
   "Create new %1MiB partition on %3 (%2) with entries %4": "Criar uma partição de %1 MiB em %3 (%2) com %4",

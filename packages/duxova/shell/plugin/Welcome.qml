@@ -50,6 +50,14 @@ Page {
     ]
     subTitle: sub === "unlock" ? words.tpm_title : words.pass_title
     property int jobs: 0
+    readonly property var coming: info.coming ?? []
+
+    Timer {
+        interval: 15000
+        repeat: true
+        running: root.visible && root.coming.length > 0
+        onTriggered: reader.running = true
+    }
     busy: jobs > 0
 
     Process {
@@ -410,6 +418,7 @@ Page {
                 title: root.words.gaming_title
                 subtitle: root.words.gaming_text
                 done: root.info.gaming_done === true
+                coming: !done && root.coming.includes("gaming")
                 command: ["pkexec", "/usr/bin/duxova", "--yes", "gaming"]
                 openCommand: ["sh", "-c", "exec setsid -f steam > /dev/null 2>&1"]
             }
@@ -421,6 +430,7 @@ Page {
                 subtitle: root.words.tailscale_text
                 once: false
                 done: root.info.tailscale === true
+                coming: !done && root.coming.includes("tailscale")
                 buttonText: root.words.enable
                 command: ["pkexec", "/usr/bin/duxova", "--yes", "tailscale", done ? "off" : "on"]
                 openCommand: ["dms", "ipc", "call", "settings", "openWith", "network_tailscale"]
@@ -436,6 +446,7 @@ Page {
                 title: root.words.input_title
                 subtitle: root.words.input_text
                 done: (root.info.input ?? []).length > 0
+                coming: !done && root.coming.some(e => e.startsWith("input-"))
                 ready: root.languages.length > 0
                 command: ["pkexec", "/usr/bin/duxova", "--yes", "input", ...root.languages]
                 doneText: root.words.relogin_note
@@ -443,7 +454,7 @@ Page {
                 body: Row {
                     spacing: Theme.spacingS
                     leftPadding: root.textStart
-                    visible: (root.info.input ?? []).length === 0
+                    visible: (root.info.input ?? []).length === 0 && !root.coming.some(e => e.startsWith("input-"))
                     height: visible ? implicitHeight : 0
                     Repeater {
                         model: [["zh", "中文"], ["ja", "日本語"], ["ko", "한국어"]]

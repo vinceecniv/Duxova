@@ -1,0 +1,13 @@
+[Unit]
+Description=Install the extras chosen before the installation
+ConditionPathExists=/var/lib/duxova/extras.json
+# So that turning the computer off waits for an installation that is going on, with the network still there.
+After=network.target dbus.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/duxova extras
+KillMode=mixed
+TimeoutStopSec=10min
+Nice=10
+IOSchedulingClass=idle

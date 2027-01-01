@@ -215,6 +215,7 @@ Column {
             title: root.words.backup_title
             subtitle: root.words.backup_text
             done: root.info?.backup_done === true
+            coming: !done && root.page.coming.includes("backup")
             command: ["flatpak", "install", "--noninteractive", "-y", "flathub", "org.gnome.World.PikaBackup"]
             openCommand: ["flatpak", "run", "org.gnome.World.PikaBackup"]
         }

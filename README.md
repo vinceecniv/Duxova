@@ -23,7 +23,7 @@ A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-she
 | Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB (the menu hides after a good start; hold Shift or press Esc). Own page in the Duxova window, which also opens Btrfs Assistant |
 | Defaults | RPM Fusion codecs and hardware decoding, Flathub, 10 parallel dnf downloads, zram, fstrim, fwupd, Bibata cursors |
 | Welcome window | Key bindings, wallpaper, light/dark, night light, layout, and one-click extras: NVIDIA, Pika Backup, Microsoft fonts, the passphrase, a PIN code or automatic unlocking of the disk, snapshots, gaming, Tailscale, Chinese/Japanese/Korean input |
-| Installer | Calamares in a live session with Dux Shell on labwc, which also starts without 3D |
+| Installer | Calamares in a live session with Dux Shell on labwc, which also starts without 3D. Takes [a whole disk](docs/design.md#one-system-per-disk); two systems on one disk are not supported |
 
 ## Build
 

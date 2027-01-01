@@ -21,6 +21,7 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
   ],
   "disk": { "erase": true, "serial": "S4EWNX0M", "encrypt": true },
   "wifi": [ { "name": "Home", "password": "correct horse", "security": "wpa", "hidden": false } ],
+  "extras": [ "gaming", "input-ja" ],
   "settings": {
     "power": {
       "plugged_in": { "screen_off": 10, "lock": 15, "sleep": 0 },
@@ -48,6 +49,7 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
 | `main` | The screen that has the focus at the start; only Niri can choose it |
 | `disk.serial` | As `lsblk -o SERIAL` shows it. Without it the disk is selected only if there is just one |
 | `disk.passphrase` | Only in encrypted answers or for a virtual machine; otherwise the installer asks for it |
+| `extras` | Any of `gaming`, `backup`, `tailscale`, `input-zh`, `input-ja` and `input-ko`. They are installed after the first start, as soon as there is internet |
 | `wifi.security` | `wpa` (also WPA2), `wpa3` or `open` |
 | `theme` | `light`, `dark`, or `auto`: dark from 18:00 to 6:00 |
 | `power` | Minutes, 0 is never. Dux Shell gets the nearest time that it offers |

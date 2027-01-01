@@ -3,6 +3,17 @@
   "Toggle log": "Protokoll"
  },
  "ChoicePage": {
-  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Wenn du diese Passphrase vergisst, sind deine Dateien verloren. Schreib sie auf. Nach der Installation kannst du sie in der Duxova-App ändern oder den Sicherheitschip das Laufwerk mit einer kurzen PIN oder automatisch entsperren lassen."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Wenn du diese Passphrase vergisst, sind deine Dateien verloren. Schreib sie auf. Nach der Installation kannst du sie in der Duxova-App ändern oder den Sicherheitschip das Laufwerk mit einer kurzen PIN oder automatisch entsperren lassen.",
+  "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all programs and files.": "<strong>Festplatte löschen</strong><br/>Auf diesem Laufwerk ist %1. Es wird <strong>gelöscht</strong>, mit allen Programmen und Dateien.",
+  "%1 and all files on %2 will be erased.": "%1 und alle Dateien auf %2 werden gelöscht.",
+  "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, programs and files.": "<strong>Festplatte löschen</strong><br/>Alles auf diesem Laufwerk wird <strong>gelöscht</strong>: Systeme, Programme und Dateien.",
+  "Everything on %1 will be erased.": "Alles auf %1 wird gelöscht.",
+  "<strong>Use the whole disk</strong><br/>This disk is empty.": "<strong>Das ganze Laufwerk verwenden</strong><br/>Dieses Laufwerk ist leer.",
+  "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it.": "%1 auf einem anderen Laufwerk bleibt, wie es ist. Zwei Systeme auf einem Computer können funktionieren, aber wir unterstützen das nicht.",
+  "<strong>Manual partitioning</strong><br/>For experienced users, without support. You create and change the partitions yourself.": "<strong>Manuelle Partitionierung</strong><br/>Für erfahrene Benutzer, ohne Unterstützung. Du erstellst und änderst die Partitionen selbst.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Schwaches Passwort: leicht zu erraten, also wenig Schutz, wenn jemand an deinen Computer kommt. Du darfst es trotzdem verwenden."
+ },
+ "Config": {
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Schwaches Passwort: leicht zu erraten, also wenig Schutz, wenn jemand an deinen Computer kommt. Du darfst es trotzdem verwenden."
  }
 }

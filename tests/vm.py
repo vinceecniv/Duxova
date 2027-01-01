@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Drive a QEMU VM for the boot and install tests. Runs in the builder container.
 
-vm.py start --name N [--iso F] [--usb F] [--disk F] [--mem MB] [--tpm]   start in the background
+vm.py start --name N [--iso F] [--usb F] [--disk F] [--disk2 F] [--mem MB] [--tpm]   start in the background
 vm.py shot  --name N FILE.png                          screenshot
 vm.py key   --name N KEY [KEY ...]                     press keys (ret, spc, meta_l-e, ...)
 vm.py type  --name N TEXT                              type text
@@ -33,7 +33,7 @@ def press(name, combo):
     qmp(name, {"execute": "send-key", "arguments": {"keys": keys, "hold-time": 40}}); time.sleep(0.06)
 
 
-p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--usb"); p.add_argument("--port", action="store_true", help="a USB port, for the action plug FILE"); p.add_argument("--disk")
+p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--usb"); p.add_argument("--port", action="store_true", help="a USB port, for the action plug FILE"); p.add_argument("--disk"); p.add_argument("--disk2")
 p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--tpm", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("--second", action="store_true", help="a second screen"); p.add_argument("args", nargs="*"); a = p.parse_args()
 if a.action == "start":
     vars_ = RUN / f"{a.name}.vars"
@@ -54,7 +54,7 @@ if a.action == "start":
         cmd[cmd.index("q35")] = "q35,smm=on"
         cmd += ["-global", "driver=cfi.pflash01,property=secure,value=on", "-chardev", f"socket,id=tpm,path={state}/sock", "-tpmdev", "emulator,id=tpm0,chardev=tpm", "-device", "tpm-crb,tpmdev=tpm0"]
     if a.second: cmd += ["-device", "virtio-gpu-pci,xres=1920,yres=1080"]
-    if a.disk: cmd += ["-drive", f"file={a.disk},if=virtio,format=qcow2,discard=unmap"]
+    for disk in filter(None, (a.disk, a.disk2)): cmd += ["-drive", f"file={disk},if=virtio,format=qcow2,discard=unmap"]
     if a.iso: cmd += ["-drive", f"file={a.iso},media=cdrom,readonly=on,format=raw"]
     if a.usb: cmd += ["-drive", f"file={a.usb},if=none,id=stick,format=raw", "-device", "qemu-xhci", "-device", "usb-storage,drive=stick,removable=on,bootindex=1"]
     if a.port and not a.usb: cmd += ["-device", "qemu-xhci"]

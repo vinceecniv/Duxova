@@ -251,6 +251,8 @@ install -Dm644 desktop/greeter-niri.kdl %{buildroot}%{_datadir}/greetd/niri_over
 
 # --- tools
 install -Dm755 tools/duxova %{buildroot}%{_bindir}/duxova
+install -d %{buildroot}%{_unitdir} && install -m644 tools/duxova-extras.* %{buildroot}%{_unitdir}/
+install -d $share/extras-notify && install -m644 translated/extras-notify/* $share/extras-notify/
 install -d %{buildroot}%{_sysconfdir}/yum.repos.d && install -m644 tools/repos/*.repo %{buildroot}%{_sysconfdir}/yum.repos.d/
 
 # --- snapshots
@@ -304,6 +306,10 @@ python3 desktop/test_gtk3_theme.py
 python3 desktop/test_keyring_unlock.py
 python3 branding/test_ask_password.py
 
+%post tools
+%systemd_post duxova-extras.timer
+%preun tools
+%systemd_preun duxova-extras.timer
 %post snapshots
 %systemd_post duxova-snapshot-sync.path duxova-boot-sync.service
 %preun snapshots
@@ -419,6 +425,9 @@ done
 
 %files tools
 %{_bindir}/duxova
+%{_unitdir}/duxova-extras.*
+%dir %{_datadir}/duxova
+%{_datadir}/duxova/extras-notify
 %config(noreplace) %{_sysconfdir}/yum.repos.d/*.repo
 
 %files snapshots

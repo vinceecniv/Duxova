@@ -3,6 +3,17 @@
   "Toggle log": "ログ"
  },
  "ChoicePage": {
-  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "このパスフレーズを忘れると、ファイルは取り戻せません。書き留めておいてください。インストール後は Duxova アプリで変更したり、セキュリティチップで短い PIN または自動でディスクのロックを解除したりできます。"
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "このパスフレーズを忘れると、ファイルは取り戻せません。書き留めておいてください。インストール後は Duxova アプリで変更したり、セキュリティチップで短い PIN または自動でディスクのロックを解除したりできます。",
+  "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all programs and files.": "<strong>ディスクを消去</strong><br/>このディスクには %1 があります。すべてのプログラムとファイルも含めて<strong>消去</strong>されます。",
+  "%1 and all files on %2 will be erased.": "%1 と、%2 上のすべてのファイルが消去されます。",
+  "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, programs and files.": "<strong>ディスクを消去</strong><br/>このディスクの内容はすべて<strong>消去</strong>されます: システム、プログラム、ファイル。",
+  "Everything on %1 will be erased.": "%1 の内容はすべて消去されます。",
+  "<strong>Use the whole disk</strong><br/>This disk is empty.": "<strong>ディスク全体を使用</strong><br/>このディスクは空です。",
+  "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it.": "別のディスクの %1 はそのまま残ります。1 台のコンピューターに 2 つのシステムを入れることはできますが、サポートの対象外です。",
+  "<strong>Manual partitioning</strong><br/>For experienced users, without support. You create and change the partitions yourself.": "<strong>手動パーティション</strong><br/>経験のある方向けで、サポートの対象外です。パーティションの作成と変更は自分で行います。",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "弱いパスワードです。推測されやすく、コンピューターが他人の手に渡ったときにほとんど保護になりません。このまま使うこともできます。"
+ },
+ "Config": {
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "弱いパスワードです。推測されやすく、コンピューターが他人の手に渡ったときにほとんど保護になりません。このまま使うこともできます。"
  }
 }

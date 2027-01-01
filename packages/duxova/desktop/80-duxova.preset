@@ -13,6 +13,7 @@ enable systemd-resolved.service
 enable duxova-live.service
 enable duxova-snapshot-sync.path
 enable duxova-boot-sync.service
+enable duxova-extras.timer
 # Nothing at boot waits for the network; this only slows the start down.
 disable NetworkManager-wait-online.service
 # As on Fedora Workstation: no remote login unless the user turns it on.

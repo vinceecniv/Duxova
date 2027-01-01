@@ -3,6 +3,17 @@
   "Toggle log": "日志"
  },
  "ChoicePage": {
-  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "如果忘记此密码短语，文件将无法找回。请写下来。安装后，您可以在 Duxova 应用中更改它，或让安全芯片用简短的 PIN 码或自动解锁磁盘。"
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "如果忘记此密码短语，文件将无法找回。请写下来。安装后，您可以在 Duxova 应用中更改它，或让安全芯片用简短的 PIN 码或自动解锁磁盘。",
+  "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all programs and files.": "<strong>清空磁盘</strong><br/>此磁盘上有 %1。它将连同所有程序和文件一起被<strong>清除</strong>。",
+  "%1 and all files on %2 will be erased.": "%1 以及 %2 上的所有文件都将被清除。",
+  "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, programs and files.": "<strong>清空磁盘</strong><br/>此磁盘上的所有内容都将被<strong>清除</strong>：系统、程序和文件。",
+  "Everything on %1 will be erased.": "%1 上的所有内容都将被清除。",
+  "<strong>Use the whole disk</strong><br/>This disk is empty.": "<strong>使用整个磁盘</strong><br/>此磁盘是空的。",
+  "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it.": "另一块磁盘上的 %1 保持不变。一台电脑上装两个系统可以运行，但我们不提供支持。",
+  "<strong>Manual partitioning</strong><br/>For experienced users, without support. You create and change the partitions yourself.": "<strong>手动分区</strong><br/>适合有经验的用户，不提供支持。由你自己创建和更改分区。",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "弱密码：容易被猜到，如果有人拿到你的电脑，它几乎起不到保护作用。你仍然可以使用它。"
+ },
+ "Config": {
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "弱密码：容易被猜到，如果有人拿到你的电脑，它几乎起不到保护作用。你仍然可以使用它。"
  }
 }

@@ -24,7 +24,15 @@
   "Reuse %1 as home partition for %2": "Dùng lại %1 làm phân vùng home cho %2",
   "No swap": "Không có swap",
   "Bootloader location:": "Vị trí trình khởi động:",
-  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Nếu quên cụm mật khẩu này, bạn sẽ mất các tệp của mình. Hãy ghi lại. Sau khi cài đặt, bạn có thể đổi nó trong ứng dụng Duxova, hoặc để chip bảo mật mở khóa ổ đĩa bằng mã PIN ngắn hoặc tự động."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Nếu quên cụm mật khẩu này, bạn sẽ mất các tệp của mình. Hãy ghi lại. Sau khi cài đặt, bạn có thể đổi nó trong ứng dụng Duxova, hoặc để chip bảo mật mở khóa ổ đĩa bằng mã PIN ngắn hoặc tự động.",
+  "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all programs and files.": "<strong>Xóa ổ đĩa</strong><br/>Ổ đĩa này có %1. Nó sẽ bị <strong>xóa</strong>, cùng mọi chương trình và tệp.",
+  "%1 and all files on %2 will be erased.": "%1 và mọi tệp trên %2 sẽ bị xóa.",
+  "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, programs and files.": "<strong>Xóa ổ đĩa</strong><br/>Mọi thứ trên ổ đĩa này sẽ bị <strong>xóa</strong>: hệ điều hành, chương trình và tệp.",
+  "Everything on %1 will be erased.": "Mọi thứ trên %1 sẽ bị xóa.",
+  "<strong>Use the whole disk</strong><br/>This disk is empty.": "<strong>Dùng toàn bộ ổ đĩa</strong><br/>Ổ đĩa này trống.",
+  "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it.": "%1 trên ổ đĩa khác được giữ nguyên. Hai hệ điều hành trên một máy tính có thể hoạt động, nhưng chúng tôi không hỗ trợ.",
+  "<strong>Manual partitioning</strong><br/>For experienced users, without support. You create and change the partitions yourself.": "<strong>Phân vùng thủ công</strong><br/>Dành cho người dùng có kinh nghiệm, không có hỗ trợ. Bạn tự tạo và thay đổi các phân vùng.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Mật khẩu yếu: dễ đoán nên ít có tác dụng bảo vệ nếu ai đó lấy được máy tính của bạn. Bạn vẫn có thể dùng."
  },
  "ClearMountsJob": {
   "Clearing mounts for partitioning operations on %1…": "Đang gỡ điểm gắn để phân vùng %1…"
@@ -35,7 +43,8 @@
  "Config": {
   "Keyboard model has been set to %1.": "Kiểu bàn phím đã đặt là %1.",
   "Keyboard layout has been set to %1/%2.": "Bố cục bàn phím đã đặt là %1/%2.",
-  "Set timezone to %1.": "Đặt múi giờ là %1."
+  "Set timezone to %1.": "Đặt múi giờ là %1.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Mật khẩu yếu: dễ đoán nên ít có tác dụng bảo vệ nếu ai đó lấy được máy tính của bạn. Bạn vẫn có thể dùng."
  },
  "CreatePartitionJob": {
   "Create new %1MiB partition on %3 (%2) with entries %4": "Tạo phân vùng %1 MiB trên %3 (%2) với %4",

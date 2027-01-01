@@ -1,0 +1,11 @@
+[Unit]
+Description=Install the extras chosen before the installation
+ConditionPathExists=/var/lib/duxova/extras.json
+
+[Timer]
+# Not at the same time as the start and the login. Without internet it looks again.
+OnActiveSec=45s
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target

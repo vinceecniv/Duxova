@@ -1,0 +1,272 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Fri, 1 Jan 2027 12:00:00 +0100
+Subject: [PATCH] One system per disk, and tell what will be erased
+
+oneSystemPerDisk in partition.conf takes away the choices to install alongside and
+to replace a partition. The choice to erase then names the systems on the disk, and
+so does the last question before the installation.
+---
+diff --git a/src/libcalamaresui/ViewManager.cpp b/src/libcalamaresui/ViewManager.cpp
+index e5e40d5..4d4b64a 100644
+--- a/src/libcalamaresui/ViewManager.cpp
++++ b/src/libcalamaresui/ViewManager.cpp
+@@ -14,6 +14,7 @@
+ #include "ViewManager.h"
+ 
+ #include "Branding.h"
++#include "GlobalStorage.h"
+ #include "JobQueue.h"
+ #include "Settings.h"
+ 
+@@ -387,9 +388,17 @@ ViewManager::next()
+                 = settings->isSetupMode() ? tr( "&Set Up Now", "@button" ) : tr( "&Install Now", "@button" );
+ 
+             const auto* branding = Calamares::Branding::instance();
++            question = question.arg( branding->shortProductName(), branding->shortVersionedName() );
++            // What is lost, from the partition page.
++            if ( const QString notice
++                 = JobQueue::instance()->globalStorage()->value( QStringLiteral( "eraseNotice" ) ).toString();
++                 !notice.isEmpty() )
++            {
++                question.prepend( QStringLiteral( "<p><strong>%1</strong></p>" ).arg( notice ) );
++            }
+             int reply = questionBox( m_widget,
+                                      title,
+-                                     question.arg( branding->shortProductName(), branding->shortVersionedName() ),
++                                     question,
+                                      confirm,
+                                      tr( "Go &Back", "@button" ) );
+             if ( reply == 1 )
+diff --git a/src/modules/partition/Config.cpp b/src/modules/partition/Config.cpp
+index 1f57f3e..b79d85a 100644
+--- a/src/modules/partition/Config.cpp
++++ b/src/modules/partition/Config.cpp
+@@ -444,6 +444,7 @@ Config::setConfigurationMap( const QVariantMap& configurationMap )
+     m_allowZfsEncryption = Calamares::getBool( configurationMap, "allowZfsEncryption", true );
+ 
+     m_allowManualPartitioning = Calamares::getBool( configurationMap, "allowManualPartitioning", true );
++    m_oneSystemPerDisk = Calamares::getBool( configurationMap, "oneSystemPerDisk", false );
+     m_preCheckEncryption = Calamares::getBool( configurationMap, "preCheckEncryption", false );
+     m_initialDevice = Calamares::getString( configurationMap, "initialDevice" );
+     m_initialPassphrase = Calamares::getString( configurationMap, "initialPassphrase" );
+diff --git a/src/modules/partition/Config.h b/src/modules/partition/Config.h
+index 500cdce..91dbe15 100644
+--- a/src/modules/partition/Config.h
++++ b/src/modules/partition/Config.h
+@@ -152,6 +152,9 @@ public:
+     /// @brief Is manual partitioning allowed (not explicitly disabled in the config file)?
+     bool allowManualPartitioning() const { return m_allowManualPartitioning; }
+ 
++    /// @brief Only whole disks: no installation alongside, and no replacing of a partition
++    bool oneSystemPerDisk() const { return m_oneSystemPerDisk; }
++
+     /** @brief Pre-check encryption checkbox.
+      *
+      * This is meaningful only if enableLuksAutomatedPartitioning is @c true.
+@@ -230,6 +233,7 @@ private:
+     QStringList m_requiredPartitionTableType;
+     bool m_allowZfsEncryption = true;
+     bool m_allowManualPartitioning = true;
++    bool m_oneSystemPerDisk = false;
+     bool m_preCheckEncryption = false;
+     QString m_initialDevice;
+     QString m_initialPassphrase;
+diff --git a/src/modules/partition/gui/ChoicePage.cpp b/src/modules/partition/gui/ChoicePage.cpp
+index 7ef9099..21158dc 100644
+--- a/src/modules/partition/gui/ChoicePage.cpp
++++ b/src/modules/partition/gui/ChoicePage.cpp
+@@ -51,12 +51,15 @@
+ #include <QButtonGroup>
+ #include <QComboBox>
+ #include <QDir>
++#include <QFile>
+ #include <QFutureWatcher>
+ #include <QLabel>
+ #include <QListView>
+ #include <QTimer>
+ #include <QtConcurrent/QtConcurrent>
+ 
++#include <algorithm>
++
+ using Calamares::Partition::findPartitionByPath;
+ using Calamares::Partition::isPartitionFreeSpace;
+ using Calamares::Partition::PartitionIterator;
+@@ -722,6 +725,9 @@ ChoicePage::onLeave()
+     const QString storedLuksPassphrase
+         = useLuksPassphrase ? Calamares::String::obscure( m_encryptWidget->passphrase() ) : QString();
+     gs->insert( "luksPassphrase", storedLuksPassphrase );
++    gs->insert( "eraseNotice",
++                m_config->installChoice() == InstallChoice::Erase ? m_eraseButton->property( "notice" ).toString()
++                                                                  : QString() );
+ 
+     if ( m_config->installChoice() == InstallChoice::Alongside )
+     {
+@@ -1478,6 +1484,13 @@ ChoicePage::setupActions()
+         m_replaceButton->hide();
+     }
+ 
++    if ( m_config->oneSystemPerDisk() )
++    {
++        force_uncheck( m_grp, m_alongsideButton );
++        force_uncheck( m_grp, m_replaceButton );
++        m_messageLabel->hide();
++    }
++
+     if ( tableType != PartitionTable::unknownTableType && !matchTableType )
+     {
+         m_messageLabel->setText( tr( "This storage device already has an operating system on it, "
+@@ -1485,7 +1498,7 @@ ChoicePage::setupActions()
+                                      "needed <strong>%2</strong>.<br/>" )
+                                      .arg( PartitionTable::tableTypeToName( tableType ) )
+                                      .arg( describePartitionTypes( m_config->partitionTableTypes() ) ) );
+-        m_messageLabel->show();
++        m_messageLabel->setVisible( !m_config->oneSystemPerDisk() );  // the choice to erase tells it already
+ 
+         cWarning() << "Partition table" << PartitionTable::tableTypeToName( tableType )
+                    << "does not match the requirement " << m_config->partitionTableTypes().join( ',' )
+@@ -1763,6 +1776,94 @@ ChoicePage::shouldShowEncryptWidget( Config::InstallChoice choice ) const
+     return suitableChoice && m_enableEncryptionWidget && suitableFS;
+ }
+ 
++/// The names of the systems, each once. Windows is found as its boot manager.
++static QString
++systemNames( const OsproberEntryList& entries )
++{
++    QStringList names;
++    for ( const auto& entry : entries )
++    {
++        QString name = entry.prettyName;
++        if ( name.startsWith( "Windows" ) )
++        {
++            name.remove( " Boot Manager" ).remove( " (loader)" );
++        }
++        if ( !name.isEmpty() )
++        {
++            names << name.toHtmlEscaped();
++        }
++    }
++    names.removeDuplicates();
++    return names.join( ", " );
++}
++
++/** @brief Tell what is lost when this disk is erased
++ *
++ * On the page itself, and again in the last question before the installation.
++ */
++void
++ChoicePage::describeDisk()
++{
++    Device* device = m_eraseButton ? selectedDevice() : nullptr;  // no buttons: not initialised yet
++    if ( !device )
++    {
++        return;
++    }
++
++    bool empty = true;
++    for ( auto it = PartitionIterator::begin( device ); it != PartitionIterator::end( device ); ++it )
++    {
++        empty = empty && isPartitionFreeSpace( *it );
++    }
++    if ( !device->partitionTable() )
++    {
++        // No partitions, but it can be encrypted as a whole, or have a file system of its own.
++        QFile start( device->deviceNode() );
++        const QByteArray data = start.open( QIODevice::ReadOnly ) ? start.read( 4 << 20 ) : QByteArray();
++        empty = !data.isEmpty() && std::all_of( data.begin(), data.end(), []( char c ) { return c == 0; } );
++    }
++    const auto here = getOsproberEntriesForDevice( device );
++    OsproberEntryList elsewhere;
++    for ( const auto& entry : m_core->osproberEntries() )
++    {
++        if ( !entry.path.startsWith( device->deviceNode() ) )
++        {
++            elsewhere << entry;
++        }
++    }
++
++    const QString names = systemNames( here );
++    const QString disk = device->prettyName().toHtmlEscaped();
++    QString text, notice;
++    if ( !names.isEmpty() )
++    {
++        text = tr( "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all "
++                   "programs and files." )
++                   .arg( names );
++        notice = tr( "%1 and all files on %2 will be erased." ).arg( names, disk );
++    }
++    else if ( !empty )
++    {
++        text = tr( "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, "
++                   "programs and files." );
++        notice = tr( "Everything on %1 will be erased." ).arg( disk );
++    }
++    else
++    {
++        text = tr( "<strong>Use the whole disk</strong><br/>This disk is empty." );
++    }
++    if ( const QString others = systemNames( elsewhere ); !others.isEmpty() )
++    {
++        text += "<br/>"
++            + tr( "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it." )
++                  .arg( others );
++    }
++    m_eraseButton->setText( text );
++    m_eraseButton->setProperty( "notice", notice );
++    m_somethingElseButton->setText( tr( "<strong>Manual partitioning</strong><br/>For experienced users, without "
++                                        "support. You create and change the partitions yourself." ) );
++}
++
+ void
+ ChoicePage::updateActionDescriptionsTr()
+ {
+@@ -1851,6 +1952,10 @@ ChoicePage::updateActionDescriptionsTr()
+                                       "Replaces a partition with %1." )
+                                       .arg( Calamares::Branding::instance()->shortVersionedName() ) );
+     }
++    if ( m_config->oneSystemPerDisk() )
++    {
++        describeDisk();
++    }
+     if ( m_osproberEntriesCount < 0 )
+     {
+         cWarning() << "Invalid osprober count, labels and buttons not updated.";
+diff --git a/src/modules/partition/gui/ChoicePage.h b/src/modules/partition/gui/ChoicePage.h
+index 7df38d5..cb69000 100644
+--- a/src/modules/partition/gui/ChoicePage.h
++++ b/src/modules/partition/gui/ChoicePage.h
+@@ -137,6 +137,7 @@ private:
+     void updateSwapChoicesTr();
+     void updateChoiceButtonsTr();
+     void updateActionDescriptionsTr();
++    void describeDisk();
+ 
+     Config* m_config;
+     bool m_nextEnabled;
+diff --git a/src/modules/partition/partition.conf b/src/modules/partition/partition.conf
+index 332d0e7..edc1b50 100644
+--- a/src/modules/partition/partition.conf
++++ b/src/modules/partition/partition.conf
+@@ -127,6 +127,10 @@ alwaysShowPartitionLabels: true
+ # If nothing is specified, manual partitioning is enabled.
+ #allowManualPartitioning:   true
+ 
++# Never offer to install next to another system on the same disk, or in the place
++# of one of its partitions. The choice to erase then tells what is on the disk.
++#oneSystemPerDisk:   false
++
+ # Show not encrypted boot partition warning.
+ #
+ # When set to false, this option does not show the
+diff --git a/src/modules/partition/partition.schema.yaml b/src/modules/partition/partition.schema.yaml
+index 07763ae..2c15e22 100644
+--- a/src/modules/partition/partition.schema.yaml
++++ b/src/modules/partition/partition.schema.yaml
+@@ -45,6 +45,7 @@ properties:
+     essentialMounts: { type: array, items: { type: string } } # List of names under /dev/mapper not to close
+ 
+     allowManualPartitioning: { type: boolean, default: true }
++    oneSystemPerDisk: { type: boolean, default: false }
+     showNotEncryptedBootMessage: { type: boolean, default: true }
+     partitionLayout: { type: array }  # TODO: specify items
+     initialPartitioningChoice: { type: string, enum: [ none, erase, replace, alongside, manual ] }

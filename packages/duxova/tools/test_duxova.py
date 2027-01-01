@@ -43,6 +43,21 @@ class DefaultWm(unittest.TestCase):
                     cli.set_default_wm(wm); self.assertEqual(cli.default_wm(), wm)
 
 class Extras(unittest.TestCase):
+    def test_chosen_before_the_installation(self):
+        ran = []
+        def fails(*_): raise SystemExit(1)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cli, "EXTRAS_FILE", RealPath(d) / "e"), mock.patch.object(cli, "need_root"), mock.patch.object(cli, "tell_extras") as tell, \
+                mock.patch.object(cli, "cmd_gaming", lambda a: ran.append("gaming")), mock.patch.object(cli, "cmd_input", lambda a: ran.append(a.language)), mock.patch.object(cli, "add_backup", fails), \
+                mock.patch.object(cli.signal, "signal"), mock.patch.dict(cli.os.environ), mock.patch.object(cli.subprocess, "run", return_value=mock.Mock(stdout="full\n")) as net, contextlib.redirect_stderr(io.StringIO()):
+            self.addCleanup(cli.LATER.update, running=False)
+            cli.EXTRAS_FILE.write_text('{"user": "jane", "extras": ["backup", "gaming", "input-zh", "input-ja", "rocket"]}')
+            net.return_value.stdout = "none\n"
+            with contextlib.redirect_stdout(io.StringIO()): cli.cmd_extras(None)
+            self.assertEqual(ran, []); net.return_value.stdout = "full\n"
+            cli.cmd_extras(None); self.assertEqual(ran, ["gaming", ["zh", "ja"]]); self.assertEqual(cli.extras_waiting(), ("jane", ["backup"], 1))
+            tell.assert_called_once_with("jane", ["gaming", "input-zh", "input-ja"])
+            for _ in range(cli.EXTRAS_TRIES): cli.cmd_extras(None)
+            self.assertFalse(cli.EXTRAS_FILE.exists()); self.assertEqual(len(ran), 2)
     def test_crypttab_keeps_the_rest(self):
         text = "# note\nluks-1 UUID=1 none discard\nluks-2 UUID=2\n"
         on = cli.crypttab_with(text, True)

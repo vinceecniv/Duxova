@@ -8,6 +8,7 @@ import pwd
 import re
 import secrets
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -73,6 +74,10 @@ COMPONENTS = {
 }
 
 
+# For `duxova extras`, which works in the background while the computer can be turned off.
+LATER = {"running": False, "careful": False, "stop": False}
+
+
 def die(message):
     print(f"duxova: {message}", file=sys.stderr)
     raise SystemExit(1)
@@ -91,6 +96,10 @@ def dnf(*args, yes=False):
     # Channels switch between vendors on purpose; Fedora forbids that by default.
     command = ["dnf", *(["-y"] if yes else []), "--setopt=allow_vendor_change=True", *args]
     print("+", " ".join(command))
+    if LATER["running"]:  # fetching can stop at any moment, installing cannot
+        if subprocess.run([*command, "--downloadonly"], check=False).returncode != 0:
+            die("the download did not finish")
+        LATER["careful"] = True
     if subprocess.run(command, check=False).returncode != 0:
         die("dnf did not finish; nothing else was changed. See /var/log/dnf5.log")
 
@@ -314,7 +323,7 @@ TPM_OPTION = "tpm2-device=auto"
 EFI = Path("/sys/firmware/efi")
 TPM_VERSION = Path("/sys/class/tpm/tpm0/tpm_version_major")
 TPM_PCR = Path("/sys/class/tpm/tpm0/pcr-sha256/7")
-PIN_LENGTH, PASSPHRASE_LENGTH = 6, 8
+PIN_LENGTH = 6
 # Without a passphrase the disk has an empty one, which systemd then tries by itself.
 EMPTY_OPTION = "try-empty-password=yes"
 EMPTY_DRACUT = Path("/etc/dracut.conf.d/50-duxova-no-passphrase.conf")
@@ -392,6 +401,93 @@ def cmd_input(args):
                                   (".config/autostart/org.fcitx.Fcitx5.desktop", FCITX_AUTOSTART, "")):
             subprocess.run(["runuser", "-u", user.pw_name, "--", "env", f"HOME={user.pw_dir}", "sh", "-c", write, "sh", path, text, force], check=False)
     print("Done. Log out and in again; Ctrl+Space switches between typing methods.")
+
+
+# What somebody chose before the installation, in the answer file (docs/answers.md).
+EXTRAS_FILE = Path("/var/lib/duxova/extras.json")
+EXTRAS_TEXTS = Path("/usr/share/duxova/extras-notify")
+EXTRAS = {
+    "gaming": ("Steam", lambda yes: cmd_gaming(yes)),
+    "backup": ("Pika Backup", lambda yes: add_backup()),
+    "tailscale": ("Tailscale", lambda yes: cmd_tailscale(argparse.Namespace(action="on", yes=True))),
+    "input-zh": ("中文", None), "input-ja": ("日本語", None), "input-ko": ("한국어", None),  # together: they share a profile
+}
+EXTRAS_TRIES = 20
+
+
+def add_backup():
+    if subprocess.run(["flatpak", "install", "--system", "--noninteractive", "-y", "flathub", "org.gnome.World.PikaBackup"], check=False).returncode != 0:
+        die("Pika Backup could not be installed")
+
+
+def extras_waiting():
+    """(the account, what still has to come, how often it was tried)"""
+    try:
+        state = json.loads(EXTRAS_FILE.read_text())
+        return state["user"], [e for e in state["extras"] if e in EXTRAS], int(state.get("tries", 0))
+    except (OSError, ValueError, KeyError, TypeError):
+        return "", [], 0
+
+
+def cmd_extras(_args):
+    """Runs from duxova-extras.timer until everything is there. What fails is tried again at the next turn."""
+    need_root()
+    user, waiting, tries = extras_waiting()
+    online = subprocess.run(["nmcli", "networking", "connectivity", "check"], capture_output=True, text=True, check=False).stdout.strip()
+    if waiting and online != "full":
+        print("No internet yet.")
+        return
+
+    def stop(*_):
+        LATER["stop"] = True
+        if not LATER["careful"]:
+            raise SystemExit(0)
+
+    signal.signal(signal.SIGTERM, stop)
+    LATER["running"] = True
+    os.environ["SUDO_USER"] = user
+    yes, came = argparse.Namespace(yes=True), []
+    languages = [e[6:] for e in waiting if e.startswith("input-")]
+    steps = [([e], EXTRAS[e][1]) for e in waiting if EXTRAS[e][1]]
+    if languages:
+        steps.append(([f"input-{language}" for language in languages], lambda yes: cmd_input(argparse.Namespace(language=languages, yes=True))))
+    for names, run in steps:
+        try:
+            run(yes)
+            came += names
+            waiting = [e for e in waiting if e not in names]
+            save_extras(user, waiting, tries)
+        except (SystemExit, OSError, subprocess.CalledProcessError) as error:
+            print(f"{', '.join(names)}: {error}", file=sys.stderr)
+        LATER["careful"] = False
+        if LATER["stop"]:
+            return
+    save_extras(user, waiting if tries + 1 < EXTRAS_TRIES else [], tries + 1)
+    if came:
+        tell_extras(user, came)
+
+
+def save_extras(user, waiting, tries):
+    if waiting:
+        EXTRAS_FILE.write_text(json.dumps({"user": user, "extras": waiting, "tries": tries}))
+    else:
+        EXTRAS_FILE.unlink(missing_ok=True)
+
+
+def tell_extras(user, came):
+    """A notification, when somebody is logged in."""
+    try:
+        uid = pwd.getpwnam(user).pw_uid
+        bus = f"/run/user/{uid}/bus"
+        language = (re.search(r"LANG=\"?([a-z]+)", Path("/etc/locale.conf").read_text()) or ["", "en"])[1]
+        texts = EXTRAS_TEXTS / language
+        title, relogin = (texts if texts.exists() else EXTRAS_TEXTS / "en").read_text().splitlines()[:2]
+    except (KeyError, OSError, ValueError):
+        return
+    if Path(bus).exists():
+        text = ", ".join(EXTRAS[e][0] for e in came) + (f"\n{relogin}" if any(e.startswith("input-") for e in came) else "")
+        subprocess.run(["runuser", "-u", user, "--", "env", f"DBUS_SESSION_BUS_ADDRESS=unix:path={bus}",
+                        "notify-send", "-a", "Duxova", "-i", "duxova-logo", title, text], check=False)
 
 
 def luks_devices():
@@ -546,14 +642,16 @@ def cmd_passphrase(args):
         if remove:
             print("Without a passphrase the encryption protects nothing: anyone with this computer or its disk can read all files.")
         old = "" if empty else getpass.getpass("Current passphrase of the disk: ")
-        new = "" if remove else getpass.getpass(f"New passphrase, at least {PASSPHRASE_LENGTH} characters: ")
+        new = "" if remove else getpass.getpass("New passphrase: ")
         if not remove and new != getpass.getpass("The new passphrase again: "):
             die("the two are not the same; nothing was changed")
     else:
         old = sys.stdin.readline().rstrip("\n")
         new = "" if remove else sys.stdin.readline().rstrip("\n")
-    if not remove and len(new) < PASSPHRASE_LENGTH:
-        die(f"the passphrase needs at least {PASSPHRASE_LENGTH} characters; nothing was changed")
+    if not remove and not new:
+        die("there is no new passphrase; nothing was changed")
+    if not remove and (len(new) < 8 or (new.isdigit() and len(new) < 12) or len(set(new)) < 4):
+        print("This passphrase is weak: easy to guess, so it gives little protection if someone gets hold of the disk.")
     check_passphrase(devices, old)  # of all of them, so that not one disk has the new passphrase and another the old one
     for device in devices:
         # cryptsetup adds the new one before the old one goes.
@@ -598,7 +696,7 @@ def cmd_info(_args):
         "wms": {key: {"title": title, "installed": installed(package), "default": key == default_wm()}
                 for key, (title, package, *_) in WMS.items()},
         "nvidia": has_nvidia(), "nvidia_done": installed("akmod-nvidia"),
-        "gaming_done": installed("steam"),
+        "gaming_done": installed("steam"), "coming": extras_waiting()[1],
         "gaming": installed("steam") or repo_enabled("rpmfusion-nonfree"),
         "fonts_done": MS_FONTS_DIR.is_dir(), "tailscale": tailscale_on(),
         "input": [language for language, (packages, _) in INPUT.items() if installed(packages[0])],
@@ -817,6 +915,7 @@ def main():
     passphrase = sub.add_parser("passphrase", help="change or remove the passphrase of the encrypted disk")
     passphrase.add_argument("action", nargs="?", choices=["change", "remove"], default="change")
     passphrase.set_defaults(run=cmd_passphrase)
+    sub.add_parser("extras", help="install what was chosen before the installation; runs by itself").set_defaults(run=cmd_extras)
     sub.add_parser("report", help="describe this system for a bug report, without personal data").set_defaults(run=cmd_report)
     sub.add_parser("info", help="state of the extras, as JSON").set_defaults(run=cmd_info)
     snapshot = sub.add_parser("snapshot", help="same as duxova-snapshot")

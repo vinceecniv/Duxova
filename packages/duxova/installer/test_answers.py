@@ -11,7 +11,7 @@ HASH = "$y$j9T$abcdefgh$0123456789abcdefghijklmnopqrstuvwxyzABCDEFG"
 FULL = {"duxova_answers": 1, "unattended": True,
         "system": {"language": "nl_NL", "time_zone": "Europe/Amsterdam", "hostname": "pc-thuis", "keyboard": {"layout": "us", "variant": "intl"}},
         "user": {"full_name": "Test Persoon", "name": "testp", "password_hash": HASH}, "desktop": {"window_manager": "niri"},
-        "disk": {"erase": True, "encrypt": True, "passphrase": "geheim zin"},
+        "extras": ["gaming", "input-ja"], "disk": {"erase": True, "encrypt": True, "passphrase": "geheim zin"},
         "wifi": [{"name": "Café; 5", "password": " a\\b;c=d ", "security": "wpa"}],
         "settings": {"power": {"plugged_in": {"screen_off": 10, "sleep": 0}, "battery": {"lock": 4}}, "theme": "light", "clock": "24h", "first_day_of_week": "monday"}}
 JPG, PNG = b"\xff\xd8\xff\xe0photo", b"\x89PNG\r\n\x1a\nphoto"
@@ -138,7 +138,7 @@ class Installer(unittest.TestCase):
             self.assertEqual(len(main["sequence"]), 3); self.assertEqual(main["instances"][0]["config"], "packagechooser_wm.conf")
             partition = folder / "modules/partition.conf"; self.assertEqual(partition.stat().st_mode & 0o777, 0o600)
             self.assertEqual(yaml.safe_load(partition.read_text())["luksGeneration"], "luks2")  # the rest stays
-            self.assertEqual(yaml.safe_load((folder / "modules/users.conf").read_text())["passwordRequirements"], {"minLength": 6})
+            self.assertEqual(yaml.safe_load((folder / "modules/users.conf").read_text())["passwordRequirements"], {"minLength": 1})
 
 
 class Liftoff(unittest.TestCase):
@@ -179,6 +179,7 @@ class System(unittest.TestCase):
         with mock.patch.object(a, "Path", lambda p: state if p == "/run/duxova/answers.json" else Path(p)): a.installed(self.root, "testp")
         shell = json.loads((home / ".config/dms/settings.json").read_text()); self.assertEqual((shell["launcherStyle"], shell["acMonitorTimeout"]), ("spotlight", 600))
         self.assertTrue(json.loads((home / ".local/state/dms/session.json").read_text())["isLightMode"])
+        self.assertEqual(json.loads((self.root / "var/lib/duxova/extras.json").read_text()), {"user": "testp", "extras": ["gaming", "input-ja"]})
 
 
 class Personal(unittest.TestCase):

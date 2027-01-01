@@ -3,6 +3,17 @@
   "Toggle log": "Registro"
  },
  "ChoicePage": {
-  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Si olvidas esta frase de contraseña, pierdes tus archivos. Anótala. Después de la instalación puedes cambiarla en la aplicación Duxova, o dejar que el chip de seguridad desbloquee el disco con un PIN corto o automáticamente."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Si olvidas esta frase de contraseña, pierdes tus archivos. Anótala. Después de la instalación puedes cambiarla en la aplicación Duxova, o dejar que el chip de seguridad desbloquee el disco con un PIN corto o automáticamente.",
+  "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all programs and files.": "<strong>Borrar el disco</strong><br/>%1 está en este disco. Se <strong>borrará</strong>, con todos los programas y archivos.",
+  "%1 and all files on %2 will be erased.": "Se borrarán %1 y todos los archivos de %2.",
+  "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, programs and files.": "<strong>Borrar el disco</strong><br/>Se <strong>borrará</strong> todo lo que hay en este disco: sistemas, programas y archivos.",
+  "Everything on %1 will be erased.": "Se borrará todo lo que hay en %1.",
+  "<strong>Use the whole disk</strong><br/>This disk is empty.": "<strong>Usar todo el disco</strong><br/>Este disco está vacío.",
+  "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it.": "%1 en otro disco se queda como está. Dos sistemas en un ordenador pueden funcionar, pero no ofrecemos soporte para ello.",
+  "<strong>Manual partitioning</strong><br/>For experienced users, without support. You create and change the partitions yourself.": "<strong>Particionado manual</strong><br/>Para usuarios con experiencia, sin soporte. Tú creas y cambias las particiones.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Contraseña débil: es fácil de adivinar y protege poco si alguien se hace con tu ordenador. Puedes usarla de todos modos."
+ },
+ "Config": {
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Contraseña débil: es fácil de adivinar y protege poco si alguien se hace con tu ordenador. Puedes usarla de todos modos."
  }
 }

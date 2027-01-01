@@ -121,7 +121,7 @@ A D with a new star (*nova*) in it, with the round corners of Material 3. The fi
 All texts of our own in the installer are in `packages/duxova/installer/i18n/<language>.json`, in the
 sixteen languages of the Software Depot. `translate.py` puts them in the module configuration, the
 slideshow, the launcher and the About card, and stops the build when a language misses a text.
-Calamares brings its own translations for most of the rest; `i18n/calamares` fills what it lacks in Dutch, Portuguese and Vietnamese.
+Calamares brings its own translations for most of the rest; `i18n/calamares` fills what it lacks in Dutch, Portuguese and Vietnamese, and has the texts that our patches add.
 
 ## Answer file
 
@@ -143,7 +143,34 @@ Duxova, not only for Calamares:
 - **Visible.** With answers of Liftoff the installer shows its rocket at each step that was filled in, and at the first slide. Not as a wallpaper: the window covers that, and it does not say which steps.
 - **Safe.** An answer that is missing or wrong is asked. The disk is selected only when it is the only one, or has the serial number in the file. Erasing always needs a confirmation, except in a virtual machine with an empty disk.
 - **Secrets.** The password of the account is a hash, and the passphrase of the disk only goes on a stick encrypted, with a longer code.
+- **Extras.** Steam, Pika Backup, Tailscale and typing Chinese, Japanese or Korean come after the first start, from `duxova-extras.timer`: an installation that waits for a download of 1 GB, or fails without internet, helps nobody. Turning the computer off stops a download, and waits for an installation. The Microsoft fonts are not among them, because somebody has to accept their license, and the NVIDIA driver is not, because the new computer can be another one and Secure Boot asks for a code.
 - **Patches of Calamares.** 0016 goes past a page once, so Back works; 0017 takes a hash as password; 0018 selects a disk; 0019 darkens the window behind a dialog; 0020 asks for full colors. Calamares 3.4.2 has `autoProceed` itself, with the same name; then 0016 can go if Back works there.
+
+## One system per disk
+
+Duxova is for people who need their computer every day, so we only support what keeps working.
+
+| Situation | Decision |
+|---|---|
+| One whole disk | Supported, and the only normal route |
+| Windows or another system on another disk | Allowed, without support. Duxova has its own EFI partition and leaves the other disk alone |
+| Two systems on one disk | Not supported and not offered |
+| Manual partitioning | Stays, marked "for experienced users, without support" |
+
+Two systems on one disk share an EFI partition that Windows made, often of 100 MB. An update of Windows can change the
+order of starting, BitLocker can ask for its recovery key, and making a partition smaller can lose files. That goes wrong
+months later, for somebody who does not know why. Who doubts can try Duxova from the stick or in a virtual machine.
+
+`oneSystemPerDisk` in `partition.conf` (patch 0021) takes away "Install alongside" and "Replace a partition". The choice to
+erase names the systems on that disk, which `os-prober` finds, and so does the last question before the installation.
+A disk with something we do not know is called "everything on this disk", never empty.
+
+## Passwords
+
+Any length is fine, for the account and for the disk. A weak one gets a warning that says what it is worth, and the choice
+is that of the user: refusing makes people write `Welcome1`. Weak is shorter than 8, only digits and shorter than 12, or
+fewer than 4 different characters. The same rule is in the installer (patch 0022), the Duxova app, `duxova passphrase` and
+Duxova Liftoff. The PIN code keeps its minimum of 6.
 
 ## Background
 

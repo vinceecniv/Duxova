@@ -3,6 +3,17 @@
   "Toggle log": "Napló"
  },
  "ChoicePage": {
-  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Ha elfelejted ezt a jelmondatot, a fájljaid elvesznek. Írd le. A telepítés után a Duxova alkalmazásban módosíthatod, vagy a biztonsági chip is feloldhatja a lemezt rövid PIN-kóddal vagy automatikusan."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Ha elfelejted ezt a jelmondatot, a fájljaid elvesznek. Írd le. A telepítés után a Duxova alkalmazásban módosíthatod, vagy a biztonsági chip is feloldhatja a lemezt rövid PIN-kóddal vagy automatikusan.",
+  "<strong>Erase disk</strong><br/>%1 is on this disk. It will be <strong>erased</strong>, with all programs and files.": "<strong>Lemez törlése</strong><br/>Ezen a lemezen ez található: %1. Minden programmal és fájllal együtt <strong>törlődik</strong>.",
+  "%1 and all files on %2 will be erased.": "Törlődik: %1 és minden fájl itt: %2.",
+  "<strong>Erase disk</strong><br/>Everything on this disk will be <strong>erased</strong>: systems, programs and files.": "<strong>Lemez törlése</strong><br/>Ezen a lemezen minden <strong>törlődik</strong>: rendszerek, programok és fájlok.",
+  "Everything on %1 will be erased.": "Minden törlődik itt: %1.",
+  "<strong>Use the whole disk</strong><br/>This disk is empty.": "<strong>A teljes lemez használata</strong><br/>Ez a lemez üres.",
+  "%1 on another disk stays as it is. Two systems on one computer can work, but we do not support it.": "Egy másik lemezen változatlanul megmarad: %1. Két rendszer egy számítógépen működhet, de nem nyújtunk hozzá támogatást.",
+  "<strong>Manual partitioning</strong><br/>For experienced users, without support. You create and change the partitions yourself.": "<strong>Kézi particionálás</strong><br/>Tapasztalt felhasználóknak, támogatás nélkül. A partíciókat te hozod létre és módosítod.",
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Gyenge jelszó: könnyű kitalálni, ezért alig véd, ha valaki hozzájut a számítógépedhez. Ettől még használhatod."
+ },
+ "Config": {
+  "Weak password: easy to guess, so it gives little protection if someone gets hold of your computer. You may use it.": "Gyenge jelszó: könnyű kitalálni, ezért alig véd, ha valaki hozzájut a számítógépedhez. Ettől még használhatod."
  }
 }
