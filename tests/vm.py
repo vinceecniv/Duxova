@@ -34,7 +34,7 @@ def press(name, combo):
 
 
 p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--usb"); p.add_argument("--disk")
-p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--tpm", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("args", nargs="*"); a = p.parse_args()
+p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--tpm", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("--second", action="store_true", help="a second screen"); p.add_argument("args", nargs="*"); a = p.parse_args()
 if a.action == "start":
     vars_ = RUN / f"{a.name}.vars"
     # The 2 MB firmware leaves the TPM alone: all PCRs stay zero, and a key bound to them is bound to nothing.
@@ -53,6 +53,7 @@ if a.action == "start":
         subprocess.run(["swtpm", "socket", "--tpm2", "--tpmstate", f"dir={state}", "--ctrl", f"type=unixio,path={state}/sock", "--daemon", "--terminate"], check=True)
         cmd[cmd.index("q35")] = "q35,smm=on"
         cmd += ["-global", "driver=cfi.pflash01,property=secure,value=on", "-chardev", f"socket,id=tpm,path={state}/sock", "-tpmdev", "emulator,id=tpm0,chardev=tpm", "-device", "tpm-crb,tpmdev=tpm0"]
+    if a.second: cmd += ["-device", "virtio-gpu-pci,xres=1920,yres=1080"]
     if a.disk: cmd += ["-drive", f"file={a.disk},if=virtio,format=qcow2,discard=unmap"]
     if a.iso: cmd += ["-drive", f"file={a.iso},media=cdrom,readonly=on,format=raw"]
     if a.usb: cmd += ["-drive", f"file={a.usb},if=none,id=stick,format=raw", "-device", "qemu-xhci", "-device", "usb-storage,drive=stick,removable=on,bootindex=1"]

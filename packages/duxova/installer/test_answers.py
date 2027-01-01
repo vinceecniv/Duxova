@@ -1,4 +1,4 @@
-import contextlib, importlib.machinery, importlib.util, io, json, os, struct, sys, tempfile, unittest
+import base64, contextlib, importlib.machinery, importlib.util, io, json, os, struct, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 sys.dont_write_bytecode = True
@@ -14,6 +14,8 @@ FULL = {"duxova_answers": 1, "unattended": True,
         "disk": {"erase": True, "encrypt": True, "passphrase": "geheim zin"},
         "wifi": [{"name": "Café; 5", "password": " a\\b;c=d ", "security": "wpa"}],
         "settings": {"power": {"plugged_in": {"screen_off": 10, "sleep": 0}, "battery": {"lock": 4}}, "theme": "light", "clock": "24h", "first_day_of_week": "monday"}}
+JPG, PNG = b"\xff\xd8\xff\xe0photo", b"\x89PNG\r\n\x1a\nphoto"
+encoded = lambda data: base64.b64encode(data).decode()
 PAGES = {"welcome", "locale", "keyboard", "packagechooser@wm", "partition", "users"}
 
 
@@ -117,6 +119,87 @@ class System(unittest.TestCase):
         with mock.patch.object(a, "Path", lambda p: state if p == "/run/duxova/answers.json" else Path(p)): a.installed(self.root, "testp")
         shell = json.loads((home / ".config/dms/settings.json").read_text()); self.assertEqual((shell["launcherStyle"], shell["acMonitorTimeout"]), ("spotlight", 600))
         self.assertTrue(json.loads((home / ".local/state/dms/session.json").read_text())["isLightMode"])
+
+
+class Personal(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); self.root = Path(t.name); self.home = self.root / "home/testp"; self.owner = (os.getuid(), os.getgid())
+        for folder in (".config/niri/dms", ".local/state/dms"): (self.home / folder).mkdir(parents=True)
+    def screen(self, connector, maker, product, mode):
+        folder = self.root / "drm" / f"card1-{connector}"; folder.mkdir(parents=True)
+        letters = [ord(c) - 64 for c in maker]; number = letters[0] << 10 | letters[1] << 5 | letters[2]
+        (folder / "edid").write_bytes((b"\0\xff\xff\xff\xff\xff\xff\0" + number.to_bytes(2, "big") + product.to_bytes(2, "little")).ljust(128, b"\0")); (folder / "modes").write_text(mode)
+    def test_images(self):
+        for good in (JPG, PNG, b"RIFF1234WEBPx"): self.assertTrue(a.image(100)(encoded(good)))
+        for bad in (encoded(b"<svg>"), "no base64!", encoded(JPG + b"x" * 200), 5, ""): self.assertFalse(a.image(100)(bad))
+    def test_an_image_next_to_the_answers(self):
+        (self.root / "me.png").write_bytes(PNG); file = self.root / "a.json"; file.write_text('{"duxova_answers": 1, "user": {"picture": "file:me.png"}}')
+        good, bad = a.sound(a.from_disk(file)); self.assertEqual(bad, []); self.assertEqual(good["user"]["picture"], encoded(PNG)); self.assertNotIn(encoded(PNG), json.dumps(a.without_secrets(good)))
+    def test_wallpaper(self):
+        session = self.home / ".local/state/dms/session.json"; session.write_text('{"terminalOverride": "kitty"}')
+        a.write_wallpaper({"desktop": {"wallpaper": encoded(JPG)}}, self.home, Path("/home/testp"), self.owner)
+        self.assertEqual(json.loads(session.read_text()), {"terminalOverride": "kitty", "wallpaperPath": "/home/testp/.local/share/backgrounds/wallpaper.jpg"})
+        self.assertEqual((self.home / ".local/share/backgrounds/wallpaper.jpg").read_bytes(), JPG)
+    def test_picture(self):
+        a.write_picture({"user": {"picture": encoded(PNG)}}, self.root, "testp"); base = self.root / "var/lib/AccountsService"
+        self.assertEqual((base / "icons/testp").read_bytes(), PNG); self.assertIn("Icon=/var/lib/AccountsService/icons/testp\n", (base / "users/testp").read_text())
+    def test_screens(self):
+        self.screen("DP-1", "GSM", 0x7707, "3840x2160\n1920x1080\n"); self.screen("eDP-1", "AUO", 0x12, "1920x1200\n"); (self.root / "drm/card1-DP-2").mkdir(); (self.root / "drm/card1-DP-2/edid").write_bytes(b"")
+        found = a.displays(self.root / "drm"); self.assertEqual([(s["name"], s["id"], s["size"]) for s in found], [("DP-1", "GSM7707", (3840, 2160)), ("eDP-1", "AUO0012", (1920, 1200))])
+        scales = lambda answers: {k: v["scale"] for k, v in a.plan(answers, found, "niri").items()}
+        self.assertEqual(scales([{"id": "GSM7707", "scale": 1.5}]), {"DP-1": 1.5}); self.assertEqual(scales([{"scale": 1.25}, {"id": "GSM7707", "scale": 2}]), {"DP-1": 2, "eDP-1": 1.25}); self.assertEqual(scales([]), {})
+        with mock.patch.object(a, "LIVE_DISPLAYS", self.root / "drm"): a.write_screens({"screens": [{"id": "GSM7707", "scale": 1.5}]}, self.home, self.owner)
+        self.assertEqual((self.home / ".config/niri/dms/outputs.kdl").read_text(), 'output "DP-1" {\n    scale 1.5\n}\n')
+    def test_whole_pixels(self):
+        self.assertEqual(a.whole(1.5, 3840, 2160), 1.5); self.assertEqual(a.whole(1.25, 1920, 1080), 1.25)
+        for width, height in ((1920, 1080), (2256, 1504), (1366, 768)):
+            value = a.whole(1.75, width, height); self.assertAlmostEqual(width / value % 1, 0, places=6); self.assertAlmostEqual(height / value % 1, 0, places=6)
+    def test_not_every_window_manager(self): self.assertIsNone(a.screen_config("labwc", {"DP-1": {"scale": 2}})); self.assertIsNone(a.screen_config("niri", {}))
+    def test_one_failure_keeps_the_rest(self):
+        (self.root / "etc").mkdir(); (self.root / "etc/passwd").write_text(f"testp:x:{self.owner[0]}:{self.owner[1]}::/home/testp:/bin/bash\n"); (self.home / ".local/state/dms/session.json").write_text("{broken")
+        state = self.root / "answers.json"; state.write_text(json.dumps({"settings": {"theme": "light"}, "user": {"picture": encoded(PNG)}}))
+        with mock.patch.object(a, "Path", lambda p: state if p == "/run/duxova/answers.json" else Path(p)), contextlib.redirect_stderr(io.StringIO()): a.installed(self.root, "testp")
+        self.assertTrue((self.root / "var/lib/AccountsService/icons/testp").exists())
+
+
+def display(name, code="AAA0001", size=(1920, 1080), serial=""): return {"name": name, "id": code, "size": size, "serial": serial}
+def was(code, position, size=(1920, 1080), **more): return {"id": code, "position": list(position), "size": list(size), "scale": 1, **more}
+
+
+class Arrangement(unittest.TestCase):
+    def places(self, answers, found, wm="niri"): return {n: s.get("position") for n, s in a.plan(answers, found, wm).items()}
+    two = [display("DP-1", "AAA0001", (3840, 2160)), display("DP-2", "BBB0002")]
+    def test_no_gap_after_the_scale(self):
+        self.assertEqual(self.places([was("AAA0001", (0, 0), (3840, 2160), scale=1.5, main=True), was("BBB0002", (3840, 0))], self.two), {"DP-1": (0, 0), "DP-2": (2560, 0)})
+    def test_left_of_the_main_screen_and_level_at_the_bottom(self):
+        self.assertEqual(self.places([was("AAA0001", (0, 0), (3840, 2160), scale=1.5, main=True), was("BBB0002", (-1920, 1080))], self.two), {"DP-1": (1920, 0), "DP-2": (0, 360)})
+    def test_above(self):
+        self.assertEqual(self.places([was("AAA0001", (0, 0), (3840, 2160), scale=2, main=True), was("BBB0002", (960, -1080))], self.two), {"DP-1": (0, 1080), "DP-2": (480, 0)})
+    def test_turned(self):
+        plan = a.plan([was("AAA0001", (1080, 0), (3840, 2160), scale=2, main=True), was("BBB0002", (0, 0), (1080, 1920), rotation=90)], self.two, "niri")
+        self.assertEqual(plan["DP-2"], {"scale": 1, "rotation": 90, "position": (0, 0)}); self.assertEqual(plan["DP-1"]["position"], (1080, 0))
+    def test_three_in_a_row(self):
+        found = [*self.two, display("DP-3", "CCC0003")]; answers = [was("CCC0003", (5760, 0)), was("BBB0002", (3840, 0)), was("AAA0001", (0, 0), (3840, 2160), scale=2, main=True)]
+        self.assertEqual(self.places(answers, found), {"DP-1": (0, 0), "DP-2": (1920, 0), "DP-3": (3840, 0)})
+    def test_an_unknown_or_loose_screen_leaves_it_to_the_window_manager(self):
+        self.assertEqual(self.places([was("AAA0001", (0, 0), (3840, 2160)), was("BBB0002", (3840, 0))], [*self.two, display("DP-3", "CCC0003")]), {"DP-1": None, "DP-2": None})
+        self.assertEqual(self.places([was("AAA0001", (0, 0), (3840, 2160)), was("BBB0002", (9000, 0))], self.two), {"DP-1": None, "DP-2": None})
+        self.assertEqual(self.places([was("AAA0001", (0, 0), (3840, 2160)), was("BBB0002", (0, 0))], self.two), {"DP-1": None, "DP-2": None})
+    def test_two_of_the_same(self):
+        answers = [was("AAA0001", (0, 0), serial="L"), was("AAA0001", (1920, 0), serial="R")]
+        self.assertEqual(self.places(answers, [display("DP-1", serial="R"), display("DP-2", serial="L")]), {"DP-1": (1920, 0), "DP-2": (0, 0)})
+        self.assertEqual(self.places(answers, [display("DP-1"), display("DP-2")]), {"DP-1": (0, 0), "DP-2": (1920, 0)})
+        self.assertEqual(self.places([was("AAA0001", (0, 0), scale=2)], [display("DP-1"), display("DP-2")]), {"DP-1": None, "DP-2": None})
+    def test_what_each_window_manager_reads(self):
+        chosen = {"DP-1": {"scale": 1.5, "rotation": 90, "position": (10, 20), "main": True}}; text = {wm: (a.screen_config(wm, chosen) or ("", ""))[1].strip() for wm in a.WINDOW_MANAGERS}
+        self.assertEqual(text["niri"], 'output "DP-1" {\n    scale 1.5\n    transform "90"\n    position x=10 y=20\n    focus-at-startup\n}')
+        self.assertEqual(text["hyprland"], 'hl.monitor({ output = "DP-1", mode = "preferred", position = "10x20", scale = 1.5, transform = 1 })')
+        self.assertEqual(text["mango"], "monitor_rule=name:^DP-1$,scale:1.5,x:10,y:20,rr:1"); self.assertEqual(text["sway"], "output DP-1 scale 1.5 transform 270 position 10 20")
+        self.assertEqual(text["umbriel"], '[output.DP-1]\nscale = 1.5\ntransform = "90"\nposition = [10, 20]')
+    def test_format(self):
+        for wrong in ({"rotation": 45}, {"rotation": True}, {"position": [1]}, {"position": [1, 2.5]}, {"size": [0, 5]}, {"scale": 9}, {"id": "GSM-7707"}):
+            with self.subTest(wrong): self.assertTrue(a.sound({"duxova_answers": 1, "screens": [wrong]})[1])
+        self.assertEqual(a.sound({"duxova_answers": 1, "screens": [was("AAA0001", (-5, 0), serial="x", rotation=90, main=True)]})[1], [])
 
 
 class Commands(unittest.TestCase):

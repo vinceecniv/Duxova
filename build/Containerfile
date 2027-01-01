@@ -6,7 +6,7 @@ RUN dnf -y --setopt=install_weak_deps=False install \
       btrfs-progs snapper policycoreutils \
       ImageMagick librsvg2-tools \
       ShellCheck python3-pyyaml python3-jsonschema desktop-file-utils distribution-gpg-keys \
-      qemu-system-x86-core qemu-img qemu-device-display-virtio-vga qemu-device-display-virtio-gpu qemu-device-display-virtio-vga-gl qemu-device-display-virtio-gpu-gl mesa-libEGL \
+      qemu-system-x86-core qemu-img qemu-device-display-virtio-vga qemu-device-display-virtio-gpu qemu-device-display-virtio-gpu-pci qemu-device-display-virtio-vga-gl qemu-device-display-virtio-gpu-gl mesa-libEGL \
       qemu-ui-egl-headless qemu-ui-opengl qemu-ui-gtk mesa-dri-drivers edk2-ovmf swtpm swtpm-tools \
       jq git-core diffutils findutils which \
  && dnf clean all

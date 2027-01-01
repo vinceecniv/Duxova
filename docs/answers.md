@@ -13,8 +13,12 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
     "hostname": "duxova",
     "keyboard": { "layout": "us", "variant": "intl" }
   },
-  "user": { "full_name": "Jane Doe", "name": "jane", "password_hash": "$y$j9T$..." },
-  "desktop": { "window_manager": "niri" },
+  "user": { "full_name": "Jane Doe", "name": "jane", "password_hash": "$y$j9T$...", "picture": "file:jane.jpg" },
+  "desktop": { "window_manager": "niri", "wallpaper": "file:beach.jpg" },
+  "screens": [
+    { "id": "GSM7707", "scale": 1.5, "position": [0, 0], "size": [3840, 2160], "main": true },
+    { "id": "HWP3216", "serial": "CN4321", "scale": 1, "position": [3840, 0], "size": [2560, 1440], "rotation": 0 }
+  ],
   "disk": { "erase": true, "serial": "S4EWNX0M", "encrypt": true },
   "wifi": [ { "name": "Home", "password": "correct horse", "security": "wpa", "hidden": false } ],
   "settings": {
@@ -36,6 +40,11 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
 | `keyboard` | Names of XKB |
 | `password_hash` | `mkpasswd` or `openssl passwd -6`. Without it the installer asks for a password |
 | `window_manager` | `niri`, `hyprland`, `mango`, `sway`, `labwc`, `scroll`, `miracle` or `umbriel` |
+| `picture`, `wallpaper` | JPEG, PNG or WebP in base64, at most 1 and 10 MiB. `answers put` also takes `file:`, a path from the folder of the JSON |
+| `screens` | Not in labwc and Miracle WM. The `id` is the maker and product code from the EDID, as in the device path of Windows (`DISPLAY\GSM7707`); without it the scale is for all other screens. `serial` is the text in the EDID, for two screens of the same kind |
+| `position`, `size` | As the old system had them, in the pixels of the screen and after turning it. Duxova keeps which screens touch and computes its own numbers, and only when it knows every connected screen |
+| `rotation` | 0, 90, 180 or 270 degrees counterclockwise |
+| `main` | The screen that has the focus at the start; only Niri can choose it |
 | `disk.serial` | As `lsblk -o SERIAL` shows it. Without it the disk is selected only if there is just one |
 | `disk.passphrase` | For a virtual machine. Leave it out on a stick: the file is readable, and the installer asks for it |
 | `wifi.security` | `wpa` (also WPA2), `wpa3` or `open` |

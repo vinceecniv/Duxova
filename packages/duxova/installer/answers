@@ -8,9 +8,11 @@ answers check FILE           say what is wrong with a file (JSON)
 answers put TARGET FILE      put a file in an ISO or on a stick
 answers show TARGET          print the file that is in it, without the secrets
 answers erase [TARGET]       empty the reserved part
-answers live                 at the start of the live session: language, keyboard, networks and the installer
+answers live                 at the start of the live session: language, keyboard, wallpaper, networks and the installer
 answers installed ROOT USER  after the installation: settings of the new system
 """
+import base64
+import binascii
 import json
 import os
 import re
@@ -29,6 +31,8 @@ WINDOW_MANAGERS = ("niri", "hyprland", "mango", "sway", "labwc", "scroll", "mira
 TIMEOUTS = (0, 15, 30, 60, 120, 180, 300, 600, 900, 1200, 1800, 3600, 5400, 7200, 10800)
 DAYS = ("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
 SECRETS = ("password", "password_hash", "passphrase")
+IMAGES = ("picture", "wallpaper")
+LIVE_DISPLAYS = Path("/sys/class/drm")
 
 
 # --- the reserved part
@@ -85,6 +89,26 @@ def minutes(value): return isinstance(value, (int, float)) and not isinstance(va
 def zone(value): return text(r"[A-Za-z_]+(/[A-Za-z0-9_+-]+){1,2}")(value) and Path("/usr/share/zoneinfo", value).is_file()
 
 
+def image_kind(data):
+    for start, kind in ((b"\xff\xd8\xff", "jpg"), (b"\x89PNG\r\n\x1a\n", "png")):
+        if data.startswith(start): return kind
+    return "webp" if data[:4] == b"RIFF" and data[8:12] == b"WEBP" else None
+
+
+def image(most):
+    """An image in base64, of at most this many bytes."""
+    def test(value):
+        if not isinstance(value, str) or len(value) > most * 4 / 3 + 4: return False
+        try: return image_kind(base64.b64decode(value, validate=True)) is not None
+        except (binascii.Error, ValueError): return False
+    return test
+
+
+def scale(value): return isinstance(value, (int, float)) and not isinstance(value, bool) and 0.5 <= value <= 4
+
+def pair(low, high): return lambda value: isinstance(value, list) and len(value) == 2 and all(type(v) is int and low <= v <= high for v in value)
+
+
 PLAIN = r"[^\x00-\x1f\x7f]+"  # one line
 POWER = {"screen_off": minutes, "lock": minutes, "sleep": minutes}
 FORMAT = {
@@ -92,8 +116,10 @@ FORMAT = {
     "unattended": yes_no,
     "system": {"language": text(r"[a-z]{2,3}_[A-Z]{2}"), "time_zone": zone, "hostname": text(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"),
                "keyboard": {"layout": text(r"[a-z]{2,10}"), "variant": text(r"[A-Za-z0-9_-]*", 40)}},
-    "user": {"full_name": text(r"[^\x00-\x1f\x7f:,]+"), "name": text(r"[a-z_][a-z0-9_-]{0,30}"), "password_hash": text(r"\$(y|6|2b)\$[./A-Za-z0-9$=,]+")},
-    "desktop": {"window_manager": one_of(*WINDOW_MANAGERS)},
+    "user": {"full_name": text(r"[^\x00-\x1f\x7f:,]+"), "name": text(r"[a-z_][a-z0-9_-]{0,30}"), "password_hash": text(r"\$(y|6|2b)\$[./A-Za-z0-9$=,]+"), "picture": image(1 << 20)},
+    "desktop": {"window_manager": one_of(*WINDOW_MANAGERS), "wallpaper": image(10 << 20)},
+    "screens": [{"id": text(r"[A-Z]{3}[0-9A-F]{4}"), "serial": text(PLAIN), "scale": scale, "size": pair(1, 32768), "position": pair(-65536, 65536),
+                 "rotation": lambda value: type(value) is int and value in (0, 90, 180, 270), "main": yes_no}],
     "disk": {"erase": yes_no, "serial": text(PLAIN), "encrypt": yes_no, "passphrase": text(PLAIN)},
     "wifi": [{"name": lambda value: isinstance(value, str) and 0 < len(value.encode()) <= 32 and re.fullmatch(PLAIN, value) is not None,
               "password": text(r"[\x20-\x7e]{8,63}|[0-9a-fA-F]{64}"), "security": one_of("wpa", "wpa3", "open"), "hidden": yes_no}],
@@ -138,7 +164,18 @@ def sound(answers):
 def without_secrets(value):
     if isinstance(value, list): return [without_secrets(v) for v in value]
     if not isinstance(value, dict): return value
-    return {k: "(hidden)" if k in SECRETS and v else without_secrets(v) for k, v in value.items()}
+    short = {**{k: "(hidden)" for k in SECRETS}, **{k: "(image)" for k in IMAGES}}
+    return {k: short[k] if k in short and v else without_secrets(v) for k, v in value.items()}
+
+
+def from_disk(path):
+    """Answers that somebody wrote: an image can be there as "file:photo.jpg", next to the answers."""
+    answers = json.loads(path.read_text())
+    for group in (answers.values() if isinstance(answers, dict) else ()):
+        for key in IMAGES:
+            if isinstance(group, dict) and str(group.get(key)).startswith("file:"):
+                group[key] = base64.b64encode((path.parent / group[key][5:]).read_bytes()).decode()
+    return answers
 
 
 # --- the live session
@@ -281,6 +318,8 @@ def live():
     for line in bad: print(f"left out: {line}")
     if not good: return
     live_system(good.get("system", {}))
+    home = Path("/home/liveuser")
+    write_wallpaper(good, home, home, (home.stat().st_uid, home.stat().st_gid))
     write_networks(good.get("wifi", []), Path("/etc/NetworkManager/system-connections"))
     disk = choose_disk(good.get("disk", {}), disks())
     hands_off = bool(good.get("unattended") and disk and virtual() and is_empty(disk))
@@ -312,18 +351,167 @@ def dux(settings):
     return shell, session
 
 
+def merge(path, changes, owner):
+    """Change some keys of a JSON file of Dux Shell."""
+    if not changes: return
+    path.write_text(json.dumps((json.loads(path.read_text()) if path.exists() else {}) | changes, indent=2, ensure_ascii=False) + "\n")
+    os.chown(path, *owner)
+
+
+def write_wallpaper(answers, home, inside, owner):
+    """Put the wallpaper in the files of this user, and choose it. `inside` is how they see `home`."""
+    if "wallpaper" not in answers.get("desktop", {}): return
+    data = base64.b64decode(answers["desktop"]["wallpaper"]); name = f"wallpaper.{image_kind(data)}"; folder = home
+    for part in (".local", "share", "backgrounds"):
+        folder /= part
+        if not folder.exists(): folder.mkdir(mode=0o755); os.chown(folder, *owner)
+    (folder / name).write_bytes(data); os.chown(folder / name, *owner)
+    merge(home / ".local/state/dms/session.json", {"wallpaperPath": str(inside / ".local/share/backgrounds" / name)}, owner)
+
+
+def write_picture(answers, root, user):
+    """Where AccountsService keeps it, so that the login screen can read it too."""
+    if "picture" not in answers.get("user", {}): return
+    base = root / "var/lib/AccountsService"; (base / "icons").mkdir(parents=True, exist_ok=True); (base / "users").mkdir(mode=0o700, exist_ok=True)
+    (base / "icons" / user).write_bytes(base64.b64decode(answers["user"]["picture"])); (base / "icons" / user).chmod(0o644)
+    path = base / "users" / user; path.touch(); path.chmod(0o600)
+    path.write_text(f"[User]\nIcon=/var/lib/AccountsService/icons/{user}\nSystemAccount=false\n")
+
+
+# --- screens
+
+def displays(folder):
+    """The connected screens. The id comes from the screen itself, and is the same in Windows."""
+    found = []
+    for path in sorted(folder.glob("card*-*/edid")):
+        data = path.read_bytes()
+        if len(data) < 128 or not data.startswith(b"\0\xff\xff\xff\xff\xff\xff\0"): continue
+        maker = int.from_bytes(data[8:10], "big")
+        code = "".join(chr(64 + (maker >> shift & 31)) for shift in (10, 5, 0)) + f"{int.from_bytes(data[10:12], 'little'):04X}"
+        texts = [data[at + 5:at + 18].split(b"\n")[0].decode("ascii", "replace").strip() for at in (54, 72, 90, 108) if data[at:at + 4] == b"\0\0\0\xff"]
+        mode = re.match(r"(\d+)x(\d+)", (path.parent / "modes").read_text())
+        found.append({"name": path.parent.name.split("-", 1)[1], "id": code, "serial": texts[0] if texts else "", "size": tuple(map(int, mode.groups())) if mode else None})
+    return found
+
+
+def matched(answers, found):
+    """{connector: answer}. Two screens of the same kind are told apart by their serial number, or else go in order."""
+    result, left = {}, list(answers)
+    exact = lambda s, a: a.get("id") == s["id"] and a.get("serial") == s["serial"]
+    alike = lambda s, a: a.get("id") == s["id"] and not (a.get("serial") and s["serial"])
+    for test in (exact, alike):
+        for screen in found:
+            answer = next((a for a in left if test(screen, a)), None) if screen["name"] not in result else None
+            if answer: result[screen["name"]] = answer; left.remove(answer)
+    anyone = next((a for a in answers if "id" not in a), None)
+    for screen in found:
+        if screen["name"] in result: continue
+        same = next((a for a in answers if a.get("id") == screen["id"]), anyone)
+        if same and "scale" in same: result[screen["name"]] = {"scale": same["scale"]}  # only what holds for all of them
+    return result
+
+
+def whole(value, width, height):
+    """The nearest scale that leaves whole pixels; Hyprland refuses others. Scales go in steps of 1/120."""
+    steps = [n for n in range(60, 481) if width * 120 % n == 0 and height * 120 % n == 0]
+    return min(steps, key=lambda n: abs(n / 120 - value)) / 120
+
+
+def arrange(old, new, first):
+    """Put screens of the sizes `new` next to each other as the rectangles `old` were: {name: (x, y)}, or {} if that fails.
+
+    Windows places screens in their own pixels and Wayland after the scale, so the numbers themselves are of no use.
+    """
+    def along(a, b, axis):
+        """Where b begins along the side that it shares with a."""
+        (a0, al), (b0, bl), an, bn = (old[a][axis], old[a][axis + 2]), (old[b][axis], old[b][axis + 2]), new[a][axis], new[b][axis]
+        if a0 == b0: return 0
+        if a0 + al == b0 + bl: return an - bn
+        return round((b0 - a0) / (al if b0 > a0 else bl) * (an if b0 > a0 else bn))
+
+    placed = {first: (0, 0)}; grown = True
+    while grown and len(placed) < len(old):
+        grown = False
+        for a in list(placed):
+            for b in old:
+                if b in placed: continue
+                (ax, ay, aw, ah), (bx, by, bw, bh), (x, y) = old[a], old[b], placed[a]
+                if by < ay + ah and ay < by + bh:
+                    if bx == ax + aw: placed[b] = (x + new[a][0], y + along(a, b, 1))
+                    elif bx + bw == ax: placed[b] = (x - new[b][0], y + along(a, b, 1))
+                elif bx < ax + aw and ax < bx + bw:
+                    if by == ay + ah: placed[b] = (x + along(a, b, 0), y + new[a][1])
+                    elif by + bh == ay: placed[b] = (x + along(a, b, 0), y - new[b][1])
+                grown = grown or b in placed
+    if len(placed) < len(old): return {}
+    names = list(placed)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if all(placed[a][k] < placed[b][k] + new[b][k] and placed[b][k] < placed[a][k] + new[a][k] for k in (0, 1)): return {}
+    left, top = min(x for x, _ in placed.values()), min(y for _, y in placed.values())
+    return {name: (x - left, y - top) for name, (x, y) in placed.items()}
+
+
+def plan(answers, found, wm):
+    """{connector: {scale, rotation, position, main}}: what to set for each screen."""
+    chosen = {name: {k: answer[k] for k in ("scale", "rotation", "main") if k in answer} for name, answer in matched(answers, found).items()}
+    answer_of, old, new = matched(answers, found), {}, {}
+    for screen in found:
+        name = screen["name"]; answer, mine = answer_of.get(name, {}), chosen.get(name, {})
+        if not screen["size"]: continue
+        if wm == "hyprland" and "scale" in mine: mine["scale"] = whole(mine["scale"], *screen["size"])
+        if "scale" in mine and "position" in answer and "size" in answer:
+            old[name] = (*answer["position"], *answer["size"])
+            size = screen["size"][::-1] if mine.get("rotation") in (90, 270) else screen["size"]
+            new[name] = tuple((round if wm == "niri" else int)(pixels / mine["scale"]) for pixels in size)
+    if len(found) > 1 and len(old) == len(found):  # one that is unknown could be anywhere
+        for name, place in arrange(old, new, next((n for n in old if chosen[n].get("main")), next(iter(old)))).items(): chosen[name]["position"] = place
+    return {name: mine for name, mine in chosen.items() if mine}
+
+
+def screen_config(wm, chosen):
+    """(file in ~/.config, lines to add) for a window manager that we can set this for, or None."""
+    number = lambda value: f"{value:.6f}".rstrip("0").rstrip(".")
+    lines = []
+    for name, s in chosen.items():
+        scale, turn, place = s.get("scale"), s.get("rotation", 0), s.get("position", ())
+        if wm == "niri":
+            inside = [f"scale {number(scale)}"] * bool(scale) + [f'transform "{turn}"'] * bool(turn) + [f"position x={x} y={y}" for x, y in [place][:len(place)]] + ["focus-at-startup"] * bool(s.get("main"))
+            lines += [f'output "{name}" {{', *(f"    {line}" for line in inside), "}"]
+        elif wm == "hyprland":
+            lines.append(f'hl.monitor({{ output = "{name}", mode = "preferred", position = "{f"{place[0]}x{place[1]}" if place else "auto"}", '
+                         f'scale = {number(scale) if scale else chr(34) + "auto" + chr(34)}' + f", transform = {turn // 90}" * bool(turn) + " })")
+        elif wm == "mango":
+            lines.append(f"monitor_rule=name:^{name}$" + (f",scale:{number(scale)}" if scale else "") + (f",x:{place[0]},y:{place[1]}" if place else "") + (f",rr:{turn // 90}" if turn else ""))
+        elif wm in ("sway", "scroll"):  # these turn clockwise, unlike the others
+            lines.append(f"output {name}" + (f" scale {number(scale)}" if scale else "") + (f" transform {360 - turn}" if turn else "") + (f" position {place[0]} {place[1]}" if place else ""))
+        elif wm == "umbriel":
+            lines += ["", f"[output.{name}]"] + [f"scale = {number(scale)}"] * bool(scale) + [f'transform = "{turn}"'] * bool(turn) + [f"position = [{x}, {y}]" for x, y in [place][:len(place)]]
+    file = {"niri": "niri/dms/outputs.kdl", "hyprland": "hypr/dms/outputs.lua", "mango": "mango/dms/outputs.conf", "sway": "sway/config", "scroll": "scroll/config", "umbriel": "umbriel/config.toml"}.get(wm)
+    return (file, "\n".join(lines) + "\n") if file and lines else None
+
+
+def write_screens(answers, home, owner):
+    wm = answers.get("desktop", {}).get("window_manager", "niri")
+    found = screen_config(wm, plan(answers.get("screens", []), displays(LIVE_DISPLAYS), wm))
+    if not found: return
+    path = home / ".config" / found[0]; before = path.read_text() if path.exists() else ""
+    path.write_text(before + ("\n" if before and not before.endswith("\n") else "") + found[1]); os.chown(path, *owner)
+
+
 def installed(root, user):
     state = Path("/run/duxova/answers.json")
     if not state.exists(): return
     answers = json.loads(state.read_text())
     entry = next((line.split(":") for line in (root / "etc/passwd").read_text().splitlines() if line.startswith(f"{user}:")), None)
     if not entry: raise ValueError(f"no account {user}")
-    home = root / entry[5].lstrip("/")
-    for name, changes in zip((".config/dms/settings.json", ".local/state/dms/session.json"), dux(answers.get("settings", {}))):
-        path = home / name
-        if not changes: continue
-        path.write_text(json.dumps((json.loads(path.read_text()) if path.exists() else {}) | changes, indent=2, ensure_ascii=False) + "\n")
-        os.chown(path, int(entry[2]), int(entry[3]))
+    home, owner = root / entry[5].lstrip("/"), (int(entry[2]), int(entry[3]))
+    shell, session = dux(answers.get("settings", {}))
+    steps = (lambda: merge(home / ".config/dms/settings.json", shell, owner), lambda: merge(home / ".local/state/dms/session.json", session, owner),
+             lambda: write_wallpaper(answers, home, Path(entry[5]), owner), lambda: write_picture(answers, root, user), lambda: write_screens(answers, home, owner))
+    for step in steps:  # one that fails does not keep the others away
+        try: step()
+        except (OSError, ValueError) as error: print(f"answers: {error}", file=sys.stderr)
 
 
 # --- commands
@@ -332,10 +520,10 @@ def main(arguments):
     try:
         match arguments:
             case ["check", file]:
-                bad = sound(json.loads(Path(file).read_text()))[1]
+                bad = sound(from_disk(Path(file)))[1]
                 print("\n".join(bad) or "good"); return bool(bad)
             case ["put", target, file]:
-                answers = json.loads(Path(file).read_text()); bad = sound(answers)[1]
+                answers = from_disk(Path(file)); bad = sound(answers)[1]
                 if bad: print("\n".join(bad), file=sys.stderr); return 1
                 write(target, pack(answers))
             case ["show", target]:
