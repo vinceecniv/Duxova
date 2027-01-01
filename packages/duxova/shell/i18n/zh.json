@@ -92,7 +92,6 @@
  "restart_note": "完成。重新启动后即可使用。",
  "relogin_note": "完成。注销并重新登录后即可使用。",
  "snapshots_title": "快照",
- "snapshots_text": "回到更新之前的系统状态。",
  "snap_intro": "系统在较早时刻的状态，不包含你自己的文件。",
  "snap_new": "立即创建",
  "snap_list": "较早的时刻",

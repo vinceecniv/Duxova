@@ -3,6 +3,6 @@
   "Toggle log": "Registro"
  },
  "ChoicePage": {
-  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "Dica: após a instalação, o chip de segurança pode desbloquear o disco para você. Ative-o no aplicativo Duxova."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Se você esquecer esta frase secreta, perde seus arquivos. Anote-a. Depois da instalação, você pode alterá-la no aplicativo Duxova ou deixar o chip de segurança desbloquear o disco com um PIN curto ou automaticamente."
  }
 }

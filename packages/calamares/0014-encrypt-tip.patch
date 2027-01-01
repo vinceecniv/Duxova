@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Duxova <duxova@localhost>
 Date: Wed, 30 Dec 2026 22:30:00 +0100
-Subject: [PATCH] A tip about unlocking with the TPM, and translations of the branding go first
+Subject: [PATCH] What to know about the passphrase of the disk, and translations of the branding go first
 
 ---
 --- a/src/libcalamares/utils/Retranslator.cpp	2026-12-30 23:33:03.749939708 +0100
@@ -20,56 +20,47 @@ Subject: [PATCH] A tip about unlocking with the TPM, and translations of the bra
  void
 --- a/src/modules/partition/gui/ChoicePage.cpp	2026-12-30 23:33:03.750048300 +0100
 +++ b/src/modules/partition/gui/ChoicePage.cpp	2026-12-30 23:33:03.837824873 +0100
-@@ -51,6 +51,7 @@
- #include <QButtonGroup>
- #include <QComboBox>
- #include <QDir>
-+#include <QFile>
- #include <QFutureWatcher>
- #include <QLabel>
- #include <QListView>
-@@ -116,6 +117,11 @@
+@@ -116,6 +116,11 @@
  
      Calamares::unmarginLayout( m_itemsLayout );
  
-+    m_tpmTip = new QLabel;
-+    m_tpmTip->setWordWrap( true );
-+    m_tpmTip->hide();
-+    m_rightLayout->insertWidget( m_rightLayout->indexOf( m_encryptWidget ) + 1, m_tpmTip );
++    m_encryptTip = new QLabel;
++    m_encryptTip->setWordWrap( true );
++    m_encryptTip->hide();
++    m_rightLayout->insertWidget( m_rightLayout->indexOf( m_encryptWidget ) + 1, m_encryptTip );
 +
      // Drive selector + preview
      CALAMARES_RETRANSLATE_SLOT( &ChoicePage::retranslate );
  
-@@ -139,6 +145,7 @@
+@@ -139,6 +144,7 @@
      m_drivesLabel->setText( tr( "Select storage de&vice:", "@label" ) );
      m_previewBeforeLabel->setText( tr( "Current:", "@label" ) );
      m_previewAfterLabel->setText( tr( "After:", "@label" ) );
-+    m_tpmTip->setText( tr( "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app." ) );
++    m_encryptTip->setText( tr( "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically." ) );
  
      updateSwapChoicesTr();
      updateChoiceButtonsTr();
-@@ -658,8 +665,16 @@
+@@ -658,8 +664,15 @@
  }
  
  void
-+ChoicePage::updateTpmTip()
++ChoicePage::updateEncryptTip()
 +{
-+    m_tpmTip->setVisible( !m_encryptWidget->isHidden() && m_encryptWidget->isEncryptionCheckboxChecked()
-+                          && QFile::exists( QStringLiteral( "/sys/class/tpm/tpm0" ) ) );
++    m_encryptTip->setVisible( !m_encryptWidget->isHidden() && m_encryptWidget->isEncryptionCheckboxChecked() );
 +}
 +
 +void
  ChoicePage::onEncryptWidgetStateChanged()
  {
-+    updateTpmTip();
++    updateEncryptTip();
      EncryptWidget::Encryption state = m_encryptWidget->state();
      if ( m_config->installChoice() == InstallChoice::Erase )
      {
-@@ -1215,6 +1230,7 @@
+@@ -1215,6 +1228,7 @@
  
      layout->activate();
      m_previewAfterFrame->setUpdatesEnabled( true );
-+    updateTpmTip();
++    updateEncryptTip();
  
      updateNextEnabled();
  }
@@ -79,8 +70,8 @@ Subject: [PATCH] A tip about unlocking with the TPM, and translations of the bra
      QPointer< PartitionSplitterWidget > m_afterPartitionSplitterWidget;
      QPointer< QComboBox > m_bootloaderComboBox;
      QPointer< QLabel > m_efiLabel;
-+    QLabel* m_tpmTip = nullptr;
-+    void updateTpmTip();
++    QLabel* m_encryptTip = nullptr;
++    void updateEncryptTip();
      QPointer< QComboBox > m_efiComboBox;
  
      int m_lastSelectedDeviceIndex = -1;

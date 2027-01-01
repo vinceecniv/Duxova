@@ -210,7 +210,7 @@ install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins
 cp -r plugins/* %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/
 install -d %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/duxova
 install -m644 shell/plugin/* translated/Words.js %{buildroot}%{_sysconfdir}/xdg/quickshell/dms-plugins/duxova/
-install -d %{buildroot}%{_datadir}/applications && install -m644 translated/{duxova-*,zz-duxova-*}.desktop %{buildroot}%{_datadir}/applications/
+install -d %{buildroot}%{_datadir}/applications && install -m644 translated/zz-duxova-welcome.desktop %{buildroot}%{_datadir}/applications/
 # The Software Depot in the launcher, as its own "Add" button does it. It looks in the home directory
 # only; a link there stays current with this package and can still be removed in its settings.
 depot=%{_sysconfdir}/xdg/quickshell/dms-plugins/dankSoftwareDepot entry=io.github.vinceecniv.DuxSoftwareDepot.desktop
@@ -396,7 +396,7 @@ done
 %{_unitdir}/user@.service.d/duxova-keyring.conf
 %{_prefix}/local/share/applications/btrfs-assistant.desktop
 %{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg
-%{_datadir}/applications/{duxova-*,zz-duxova-*}.desktop
+%{_datadir}/applications/zz-duxova-welcome.desktop
 %{_datadir}/polkit-1/actions/org.duxova.policy
 
 %files tools

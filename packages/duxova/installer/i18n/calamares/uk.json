@@ -3,6 +3,6 @@
   "Toggle log": "Журнал"
  },
  "ChoicePage": {
-  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "Порада: після встановлення чип безпеки може сам розблоковувати диск. Увімкніть це в застосунку Duxova."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Якщо ви забудете цю парольну фразу, файли буде втрачено. Запишіть її. Після встановлення її можна змінити в застосунку Duxova або доручити чипу безпеки розблоковувати диск коротким PIN-кодом чи автоматично."
  }
 }

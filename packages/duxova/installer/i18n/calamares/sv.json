@@ -3,6 +3,6 @@
   "Toggle log": "Logg"
  },
  "ChoicePage": {
-  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "Tips: efter installationen kan säkerhetschippet låsa upp disken åt dig. Slå på det i Duxova-appen."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Glömmer du den här lösenfrasen är dina filer borta. Skriv ner den. Efter installationen kan du ändra den i Duxova-appen, eller låta säkerhetschippet låsa upp disken med en kort PIN-kod eller automatiskt."
  }
 }

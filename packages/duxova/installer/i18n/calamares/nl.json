@@ -31,7 +31,7 @@
   "Reuse %1 as home partition for %2": "%1 opnieuw gebruiken als home-partitie voor %2",
   "No swap": "Geen wisselgeheugen",
   "Bootloader location:": "Locatie van de bootloader:",
-  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "Tip: na de installatie kan de beveiligingschip de schijf voor je ontgrendelen. Zet het aan in de Duxova-app."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Vergeet je deze wachtwoordzin, dan ben je je bestanden kwijt. Schrijf hem op. Na de installatie kun je hem wijzigen in de Duxova-app, of de beveiligingschip de schijf laten ontgrendelen met een korte pincode of automatisch."
  },
  "ClearMountsJob": {
   "Clearing mounts for partitioning operations on %1…": "Koppelpunten vrijmaken om %1 te partitioneren…"

@@ -3,6 +3,6 @@
   "Toggle log": "日志"
  },
  "ChoicePage": {
-  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "提示：安装完成后，安全芯片可以替你解锁磁盘。请在 Duxova 应用中开启。"
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "如果忘记此密码短语，文件将无法找回。请写下来。安装后，您可以在 Duxova 应用中更改它，或让安全芯片用简短的 PIN 码或自动解锁磁盘。"
  }
 }

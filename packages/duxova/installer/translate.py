@@ -68,7 +68,7 @@ for f in sorted((here / "i18n/calamares").glob("*.json")):
         + "</context>" for name, messages in json.loads(f.read_text()).items())
     write(f"lang/calamares-duxova_{f.stem}.ts", f'<?xml version="1.0" encoding="utf-8"?><!DOCTYPE TS><TS version="2.1" language="{f.stem}">{contexts}</TS>\n')
 
-# The welcome and Snapshots windows
+# The welcome window
 windows = {f.stem: json.loads(f.read_text()) for f in sorted((here.parent / "shell/i18n").glob("*.json"))}
 english = windows["en"]
 for language, t in windows.items():  # the installer explains the window managers already
@@ -80,10 +80,11 @@ for language, t in windows.items():
         if value.count("%1") != english[key].count("%1"): sys.exit(f"{language}: %1 in {key}")
 write("Words.js", ".pragma library\nvar all = " + json.dumps(windows, ensure_ascii=False)
       + ';\nfunction forLocale(name) { return all[name.split("_")[0]] || all.en; }\n')
-for name, title, comment, icon, keywords in (("welcome", "window_name", "welcome_comment", "duxova-logo", "welcome;tour;setup;settings;channel;stable;git;niri;hyprland;nvidia;steam;"),
-                                             ("snapshots", "snapshots_title", "snapshots_text", "duxova-snapshots", "snapshot;restore;rollback;btrfs;")):
-    lines = ["[Desktop Entry]", "Type=Application", f"Exec=dms ipc call duxova {name}", f"Icon={icon}", "Terminal=false", "Categories=System;", f"Keywords={keywords}"]
-    for field, key in (("Name", title), ("Comment", comment)):
-        lines += [f"{field}={english[key]}"] + [f"{field}[{language}]={t[key]}" for language, t in windows.items() if language != "en"]
-    # The launcher of Dux Shell lists apps by file name, and the welcome window belongs at the end.
-    write(f"{'zz-' if name == 'welcome' else ''}duxova-{name}.desktop", "\n".join(lines) + "\n")
+keywords = "welcome;tour;setup;settings;channel;stable;git;niri;hyprland;nvidia;steam;snapshot;restore;rollback;btrfs;backup;encryption;passphrase;luks;tpm;pin;"
+lines = ["[Desktop Entry]", "Type=Application", "Exec=dms ipc call duxova welcome", "Icon=duxova-logo", "Terminal=false", "Categories=System;", f"Keywords={keywords}"]
+for field, key in (("Name", "window_name"), ("Comment", "welcome_comment")):
+    lines += [f"{field}={english[key]}"] + [f"{field}[{language}]={t[key]}" for language, t in windows.items() if language != "en"]
+# So that the names of its pages find it too.
+lines += [f"Keywords[{language}]={keywords}" + "".join(t[key] + ";" for key in ("snapshots_title", "restore", "tab_backup", "disk_title", "hint_disk")) for language, t in windows.items() if language != "en"]
+# The launcher of Dux Shell lists apps by file name, and this window belongs at the end.
+write("zz-duxova-welcome.desktop", "\n".join(lines) + "\n")

@@ -3,6 +3,6 @@
   "Toggle log": "로그"
  },
  "ChoicePage": {
-  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "팁: 설치 후에는 보안 칩이 디스크 잠금을 대신 해제할 수 있습니다. Duxova 앱에서 켜세요."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "이 암호문을 잊어버리면 파일을 되찾을 수 없습니다. 적어 두세요. 설치 후 Duxova 앱에서 바꾸거나, 보안 칩이 짧은 PIN 또는 자동으로 디스크 잠금을 해제하게 할 수 있습니다."
  }
 }

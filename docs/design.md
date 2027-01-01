@@ -71,7 +71,8 @@ cannot warn about an update before it is installed; that would need a file onlin
 At the first login it is a tour with "Next" along every page. Opened later it has a list of pages at the left, like the
 Settings of Dux Shell, and a row of icons when it is narrow. It follows their design: only titles on the grey background, all
 other text in cards, and a page with a back arrow instead of a dialog. Snapshots and backups are one page, so that
-nobody takes a snapshot for a backup of their files. The version under the
+nobody takes a snapshot for a backup of their files. The launcher has one entry for
+all of it, with the names of the pages as keywords. The version under the
 logo is that of `duxova-desktop`, which the window is part of.
 
 ## Plugins
@@ -263,7 +264,7 @@ Mozilla's privacy notice comes as a bar instead of a tab.
 - Login screen: the list of sessions is a widget of Dux Greeter with a switch in the settings. Our plugin turns it on when a second session file appears in `/usr/share/wayland-sessions` and off when one is left; `greeter-settings.json` has it off until the first login.
 - Snapshots without one of snapper's own cleanups stay forever; "Keep" clears the cleanup and stores the old one in the userdata. A named snapshot has `duxova-named` there.
 - Patch 0012 of Calamares: the scan dialog shows only when the scan takes longer than 0.4 s.
-- Patch 0014: a tip about unlocking with the TPM under the passphrase, only when the computer has one; and the
+- Patch 0014: under the passphrase, that forgetting it loses the files and what the Duxova app can do later; and the
   translations of the branding win from those of Calamares, so that we can correct them.
 - Patch 0015: after a success the last page counts down 15 seconds and restarts. Clearing the checkbox stops it; after
   a failure it never runs.

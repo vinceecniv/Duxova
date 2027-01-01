@@ -24,7 +24,7 @@ Works in a VM: encrypted install, snapshots and rollback (also from the boot men
 Not tested yet:
 - Real hardware, NVIDIA, and Secure Boot with it (also `duxova nvidia --secure-boot`, for turning it on later)
 - Hyprland, MangoWC, Sway, labwc, Scroll and Miracle WM in daily use (they start)
-- The passphrase and PIN code questions in an install from a new ISO (tested after an update; the PIN code in Dutch only)
+- The PIN code question at startup in another language than Dutch
 - Dux Files stable on the git runtime; Chinese and Korean input
 - The translations, by native speakers
 

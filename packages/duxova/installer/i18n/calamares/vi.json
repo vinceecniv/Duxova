@@ -24,7 +24,7 @@
   "Reuse %1 as home partition for %2": "Dùng lại %1 làm phân vùng home cho %2",
   "No swap": "Không có swap",
   "Bootloader location:": "Vị trí trình khởi động:",
-  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "Mẹo: sau khi cài đặt, chip bảo mật có thể mở khóa ổ đĩa cho bạn. Bật tính năng này trong ứng dụng Duxova."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Nếu quên cụm mật khẩu này, bạn sẽ mất các tệp của mình. Hãy ghi lại. Sau khi cài đặt, bạn có thể đổi nó trong ứng dụng Duxova, hoặc để chip bảo mật mở khóa ổ đĩa bằng mã PIN ngắn hoặc tự động."
  },
  "ClearMountsJob": {
   "Clearing mounts for partitioning operations on %1…": "Đang gỡ điểm gắn để phân vùng %1…"

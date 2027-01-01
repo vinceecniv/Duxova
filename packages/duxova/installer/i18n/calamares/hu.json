@@ -3,6 +3,6 @@
   "Toggle log": "Napló"
  },
  "ChoicePage": {
-  "Tip: after the installation, the security chip can unlock the disk for you. Turn it on in the Duxova app.": "Tipp: telepítés után a biztonsági chip feloldhatja helyetted a lemezt. Kapcsold be a Duxova alkalmazásban."
+  "If you forget this passphrase, your files are lost. Write it down. After the installation you can change it in the Duxova app, or let the security chip unlock the disk with a short PIN code or automatically.": "Ha elfelejted ezt a jelmondatot, a fájljaid elvesznek. Írd le. A telepítés után a Duxova alkalmazásban módosíthatod, vagy a biztonsági chip is feloldhatja a lemezt rövid PIN-kóddal vagy automatikusan."
  }
 }
