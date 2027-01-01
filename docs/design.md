@@ -142,7 +142,7 @@ Duxova, not only for Calamares:
 - **Private.** Duxova Liftoff encrypts the answers on a stick with a random code per stick. Its start button hands the code to the installer through a UEFI variable; otherwise the live session asks for it. A fixed key would be in this public source. Encrypted answers stay on the stick after an installation, readable ones are erased.
 - **Visible.** With answers of Liftoff the installer shows its rocket at each step that was filled in, and at the first slide. Not as a wallpaper: the window covers that, and it does not say which steps.
 - **Safe.** An answer that is missing or wrong is asked. The disk is selected only when it is the only one, or has the serial number in the file. Erasing always needs a confirmation, except in a virtual machine with an empty disk.
-- **Secrets.** The password of the account is a hash, and Liftoff never puts the passphrase of the disk on a stick.
+- **Secrets.** The password of the account is a hash, and the passphrase of the disk only goes on a stick encrypted, with a longer code.
 - **Patches of Calamares.** 0016 goes past a page once, so Back works; 0017 takes a hash as password; 0018 selects a disk; 0019 darkens the window behind a dialog; 0020 asks for full colors. Calamares 3.4.2 has `autoProceed` itself, with the same name; then 0016 can go if Back works there.
 
 ## Background

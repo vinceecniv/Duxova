@@ -51,9 +51,10 @@ Rectangle {
                     spacing: 10
                     Text {
                         Layout.preferredWidth: 22
-                        text: parent.parent.filled ? "rocket_launch" : parent.parent.done ? "check" : (sideBar.icons[index] ?? "circle")
+                        text: parent.parent.filled ? "" : parent.parent.done ? "check" : (sideBar.icons[index] ?? "circle")
                         font { family: symbols.name; pixelSize: 22 }
-                        color: parent.parent.filled ? "#EFB8C8" : parent.parent.ink
+                        color: parent.parent.ink
+                        Image { anchors.centerIn: parent; visible: parent.parent.parent.filled; source: "liftoff-step.svg"; sourceSize: Qt.size(22, 22) }
                     }
                     Text {
                         Layout.fillWidth: true

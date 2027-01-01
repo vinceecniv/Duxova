@@ -40,7 +40,7 @@ IMAGES = ("picture", "wallpaper")
 LOCKED = Path("/run/duxova/locked")  # there while the live session waits for the code
 # Duxova Liftoff leaves the code here when it restarts this computer from the stick.
 CODE_VARIABLE = Path(f"/sys/firmware/efi/efivars/DuxovaLiftoffCode-{PARTITION}")
-CODE = re.compile(r"[2-9A-HJKMNP-Z]{8}")  # no letters that look like a digit
+CODE = re.compile(r"(?:[2-9A-HJKMNP-Z]{4}){2,3}")  # no letters that look like a digit; the long one guards a passphrase
 SEALING, ABOUT = "scrypt-17-8-1 aes-256-gcm", b"duxova-answers-1"
 BRANDING = Path("/usr/share/calamares/branding/duxova")
 STEPS = ("welcome", "locale", "keyboard", "packagechooser_wm", "partition", "users")  # in the order of settings.conf
@@ -178,7 +178,7 @@ FORMAT = {
     "disk": {"erase": yes_no, "serial": text(PLAIN), "encrypt": yes_no, "passphrase": text(PLAIN)},
     "wifi": [{"name": lambda value: isinstance(value, str) and 0 < len(value.encode()) <= 32 and re.fullmatch(PLAIN, value) is not None,
               "password": text(r"[\x20-\x7e]{8,63}|[0-9a-fA-F]{64}"), "security": one_of("wpa", "wpa3", "open"), "hidden": yes_no}],
-    "settings": {"power": {"plugged_in": POWER, "battery": POWER}, "theme": one_of("light", "dark"), "clock": one_of("12h", "24h"),
+    "settings": {"power": {"plugged_in": POWER, "battery": POWER}, "theme": one_of("light", "dark", "auto"), "clock": one_of("12h", "24h"),
                  "temperature": one_of("celsius", "fahrenheit"), "first_day_of_week": one_of(*DAYS)},
 }
 
@@ -282,9 +282,9 @@ def installer(answers, disk, hands_off):
         config["packagechooser_wm"] = {"default": answers["desktop"]["window_manager"]}; done.append("packagechooser@wm")
     partition = {}
     if "encrypt" in wanted: partition["preCheckEncryption"] = wanted["encrypt"]
+    if wanted.get("encrypt") and "passphrase" in wanted: partition["initialPassphrase"] = wanted["passphrase"]  # for the disk that somebody chooses
     if disk and wanted.get("erase"):
         partition |= {"initialPartitioningChoice": "erase", "initialDevice": disk}
-        if wanted.get("encrypt") and "passphrase" in wanted: partition["initialPassphrase"] = wanted["passphrase"]
         # Without an answer about the encryption, or without its passphrase, this page still has a question.
         if wanted.get("encrypt") is False or "initialPassphrase" in partition: done.append("partition")
     if partition: config["partition"] = partition
@@ -426,7 +426,8 @@ def dux(settings):
     if "clock" in settings: shell["clockFormat"] = settings["clock"]
     if "temperature" in settings: shell["useFahrenheit"] = settings["temperature"] == "fahrenheit"
     if "first_day_of_week" in settings: shell["firstDayOfWeek"] = DAYS.index(settings["first_day_of_week"])
-    if "theme" in settings: session["isLightMode"] = settings["theme"] == "light"
+    if settings.get("theme") == "auto": session["themeModeAutoEnabled"] = True  # dark from 18:00 to 6:00, as Dux Shell starts with
+    elif "theme" in settings: session["isLightMode"] = settings["theme"] == "light"
     return shell, session
 
 
@@ -608,8 +609,8 @@ def main(arguments):
             case ["seal", target, file]:
                 answers = from_disk(Path(file)); bad = sound(answers)[1]
                 if bad: print("\n".join(bad), file=sys.stderr); return 1
-                code = "".join(secrets.choice("23456789ABCDEFGHJKMNPQRSTUVWXYZ") for _ in range(8))
-                write(target, pack(seal(answers, code))); print(f"{code[:4]}-{code[4:]}")
+                code = "".join(secrets.choice("23456789ABCDEFGHJKMNPQRSTUVWXYZ") for _ in range(12 if "passphrase" in answers.get("disk", {}) else 8))
+                write(target, pack(seal(answers, code))); print("-".join(re.findall("....", code)))
             case ["open"]: unlock(sys.stdin.readline().strip())
             case ["skip"]: LOCKED.unlink(missing_ok=True)
             case ["show", target]:

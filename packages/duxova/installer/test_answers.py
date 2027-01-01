@@ -41,6 +41,13 @@ class Place(unittest.TestCase):
         with self.assertRaises(ValueError): a.write(self.iso, b"x")
 
 
+class Passphrase(unittest.TestCase):
+    def test_waits_for_the_choice_of_a_disk(self):
+        config, done, _ = a.installer({"disk": {"encrypt": True, "passphrase": "geheim zin"}}, None, False)
+        self.assertEqual(config["partition"], {"preCheckEncryption": True, "initialPassphrase": "geheim zin"}); self.assertNotIn("partition", done)
+        self.assertNotIn("initialPassphrase", a.installer({"disk": {"encrypt": False, "passphrase": "geheim zin"}}, None, False)[0]["partition"])
+
+
 class Sealed(unittest.TestCase):
     """Encrypted answers, and the live session that opens them."""
     def setUp(self):
@@ -60,7 +67,7 @@ class Sealed(unittest.TestCase):
         self.assertNotEqual(a.seal(FULL, "ABCD2345")["sealed"]["data"], self.sealed["sealed"]["data"])
     def test_code(self):
         self.assertEqual(a.unseal(self.sealed, " abcd-2345 "), FULL)
-        for wrong in ("ABCD2346", "", "ABCD234", "ABCD-234O", "ABCD23456"):
+        for wrong in ("ABCD2346", "", "ABCD234", "ABCD-234O", "ABCD23456", "ABCD-2345-ABCD"):
             with self.subTest(wrong), self.assertRaises(a.WrongCode): a.unseal(self.sealed, wrong)
         changed = {"sealed": self.sealed["sealed"] | {"data": encoded(b"x" * 40)}}
         with self.assertRaises(a.WrongCode): a.unseal(changed, "ABCD2345")
@@ -77,7 +84,8 @@ class Sealed(unittest.TestCase):
     def test_code_of_another_stick(self): a.CODE_VARIABLE.write_bytes(b"\7\0\0\0ABCD2346"); self.run_("live"); self.assertTrue(a.LOCKED.exists())
     def test_command(self):
         file = self.folder / "a.json"; file.write_text(json.dumps(FULL)); code = self.run_("seal", str(self.iso), str(file))[1].strip()
-        self.assertRegex(code, r"^[2-9A-Z]{4}-[2-9A-Z]{4}$"); self.assertEqual(a.unseal(a.read(self.iso), code), FULL)
+        self.assertRegex(code, r"^[2-9A-Z]{4}(-[2-9A-Z]{4}){2}$"); self.assertEqual(a.unseal(a.read(self.iso), code), FULL)  # long: there is a passphrase
+        file.write_text(json.dumps({k: v for k, v in FULL.items() if k != "disk"})); self.assertRegex(self.run_("seal", str(self.iso), str(file))[1], r"^[2-9A-Z]{4}-[2-9A-Z]{4}\n$")
         self.assertIn("(encrypted)", self.run_("show", str(self.iso))[1])
 
 
@@ -162,6 +170,7 @@ class System(unittest.TestCase):
         self.assertEqual([a.closest(m) for m in (0, 10, 4, 0.1, 1440)], [0, 600, 180, 15, 10800])
     def test_dux(self):
         self.assertEqual(a.dux(FULL["settings"]), ({"acMonitorTimeout": 600, "acSuspendTimeout": 0, "batteryLockTimeout": 180, "clockFormat": "24h", "firstDayOfWeek": 1}, {"isLightMode": True}))
+        self.assertEqual(a.dux({"theme": "auto"})[1], {"themeModeAutoEnabled": True})
         self.assertEqual(a.dux({}), ({}, {}))
     def test_installed(self):
         home = self.root / "home/testp"; (home / ".config/dms").mkdir(parents=True); (home / ".local/state/dms").mkdir(parents=True); (self.root / "etc").mkdir()

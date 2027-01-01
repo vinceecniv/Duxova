@@ -47,8 +47,9 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
 | `rotation` | 0, 90, 180 or 270 degrees counterclockwise |
 | `main` | The screen that has the focus at the start; only Niri can choose it |
 | `disk.serial` | As `lsblk -o SERIAL` shows it. Without it the disk is selected only if there is just one |
-| `disk.passphrase` | For a virtual machine. Leave it out on a stick, unless the answers are encrypted; the installer asks for it |
+| `disk.passphrase` | Only in encrypted answers or for a virtual machine; otherwise the installer asks for it |
 | `wifi.security` | `wpa` (also WPA2), `wpa3` or `open` |
+| `theme` | `light`, `dark`, or `auto`: dark from 18:00 to 6:00 |
 | `power` | Minutes, 0 is never. Dux Shell gets the nearest time that it offers |
 
 ## In an ISO or on a stick
@@ -81,13 +82,13 @@ because this source is public.
 }
 ```
 
-`system` is readable to ask for the code in the right language. The code is eight of `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, used
-without the dash. The key is scrypt of it (N = 2^17, r = 8, p = 1, 32 bytes) with `salt` (16 bytes). `data` is the whole answer
+`system` is readable to ask for the code in the right language. The code is eight of `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, or twelve
+when the passphrase of the disk is in it, used without the dashes. The key is scrypt of it (N = 2^17, r = 8, p = 1, 32 bytes) with `salt` (16 bytes). `data` is the whole answer
 file as JSON in AES-256-GCM with `nonce` (12 bytes) and the additional data `duxova-answers-1`, with the tag of 16 bytes behind
 it. All three are base64.
 
 What it does not do: eight characters are about 40 bits. Scrypt makes each guess slow, so this holds for a lost stick; it is
-not made for somebody with a data center and years.
+not made for somebody with a data center and years. Twelve are about 60 bits, because a passphrase protects more and longer.
 
 ## For other programs
 

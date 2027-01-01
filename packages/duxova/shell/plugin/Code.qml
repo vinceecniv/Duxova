@@ -12,6 +12,7 @@ Page {
 
     readonly property var words: Words.forLocale(Qt.locale().name)
     readonly property string typed: field.text.replace(/[\s-]/g, "").toUpperCase()
+    readonly property bool whole: typed.length === 8 || typed.length === 12
     property string problem: ""
     property bool opened: false
 
@@ -21,7 +22,7 @@ Page {
     busy: opener.running
 
     function submit() {
-        if (typed.length !== 8 || busy)
+        if (!whole || busy)
             return;
         problem = "";
         opener.start(["sudo", "-n", "/usr/libexec/duxova/answers", "open"], typed);
@@ -63,6 +64,7 @@ Page {
                     enabled: !root.busy
                     placeholderText: "ABCD-2345"
                     hidePlaceholderOnFocus: false
+                    font.family: Theme.monoFontFamily  // as Liftoff shows it: no two letters look alike
                     Accessible.name: root.words.code_title
                     onTextChanged: root.problem = ""
                     onAccepted: root.submit()
@@ -83,7 +85,7 @@ Page {
 
                     DButton {
                         iconName: "lock_open"
-                        enabled: root.typed.length === 8 && !root.busy
+                        enabled: root.whole && !root.busy
                         text: root.words.code_open
                         onClicked: root.submit()
                     }

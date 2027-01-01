@@ -19,7 +19,7 @@ Fedora 45 with Dux Shell. Start with README.md; docs/design.md has every decisio
 - `CompositorService.qml` and `SettingsSpec.js` of Dux Shell show what its settings pages check.
 
 ## State on 1 January 2027
-Works in a VM: encrypted install, snapshots and rollback (also from the boot menu after an interrupted start, and from the window), all of the welcome window, the disk with a passphrase, a PIN code, the chip alone or no passphrase, one password at startup, the login screen, Niri and Umbriel sessions, an answer file (docs/answers.md) from an ISO and a stick (also encrypted, with the code of Duxova Liftoff), with the wallpaper, the photo and the screens of the old system.
+Works in a VM: encrypted install, snapshots and rollback (also from the boot menu after an interrupted start, and from the window), all of the welcome window, the disk with a passphrase, a PIN code, the chip alone or no passphrase, one password at startup, the login screen, Niri and Umbriel sessions, an answer file (docs/answers.md) from an ISO and a stick (also encrypted, with the code and the passwords of Duxova Liftoff), with the wallpaper, the photo and the screens of the old system.
 
 Not tested yet:
 - Real hardware, NVIDIA, and Secure Boot with it (also `duxova nvidia --secure-boot`, for turning it on later)
