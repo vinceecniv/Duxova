@@ -57,6 +57,8 @@ Requires:       flatpak flatpak-libs python3-gobject-base
 Requires:       mpv-material-osc qalculate
 # Apps from outside the repositories (AppImages) that show their window with the WebKitGTK of the system. 127 MB.
 Requires:       webkitgtk6.0
+# Older AppImages do not start without FUSE 2: the library, and fusermount of fuse.
+Requires:       fuse-libs fuse
 %description desktop
 %{summary}. Includes the Software Depot, Emoji Picker and Calculator plugins.
 
