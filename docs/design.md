@@ -165,6 +165,13 @@ months later, for somebody who does not know why. Who doubts can try Duxova from
 erase names the systems on that disk, which `os-prober` finds, and so does the last question before the installation.
 A disk with something we do not know is called "everything on this disk", never empty.
 
+## Settings of another Dux Shell
+
+Duxova Liftoff takes along what somebody made of Dux Shell (`dux_shell` in docs/answers.md). Dux Shell has a list of what its own
+profiles never contain; Liftoff follows it, except for what is about a person: mouse, night light, place and time limits.
+The installer replaces our defaults instead of adding to them, because Dux Shell does not write a setting that is at its default.
+It leaves out what Duxova does not have, and a Niri file that Niri does not read.
+
 ## Passwords
 
 Any length is fine, for the account and for the disk. A weak one gets a warning that says what it is worth, and the choice

@@ -169,7 +169,7 @@ class System(unittest.TestCase):
     def test_times(self):
         self.assertEqual([a.closest(m) for m in (0, 10, 4, 0.1, 1440)], [0, 600, 180, 15, 10800])
     def test_dux(self):
-        self.assertEqual(a.dux(FULL["settings"]), ({"acMonitorTimeout": 600, "acSuspendTimeout": 0, "batteryLockTimeout": 180, "clockFormat": "24h", "firstDayOfWeek": 1}, {"isLightMode": True}))
+        self.assertEqual(a.dux(FULL["settings"]), ({"acMonitorTimeout": 600, "acSuspendTimeout": 0, "batteryLockTimeout": 180, "clockFormat": "24h", "firstDayOfWeek": 1}, {"isLightMode": True, "themeModeAutoEnabled": False}))
         self.assertEqual(a.dux({"theme": "auto"})[1], {"themeModeAutoEnabled": True})
         self.assertEqual(a.dux({}), ({}, {}))
     def test_installed(self):
@@ -201,6 +201,33 @@ class Personal(unittest.TestCase):
         a.write_wallpaper({"desktop": {"wallpaper": encoded(JPG)}}, self.home, Path("/home/testp"), self.owner)
         self.assertEqual(json.loads(session.read_text()), {"terminalOverride": "kitty", "wallpaperPath": "/home/testp/.local/share/backgrounds/wallpaper.jpg"})
         self.assertEqual((self.home / ".local/share/backgrounds/wallpaper.jpg").read_bytes(), JPG)
+    def test_settings_of_dux_shell(self):
+        config, state = self.home / ".config", self.home / ".local/state/dms/session.json"; (config / "dms").mkdir(); inside = Path("/home/testp")
+        for folder in ("usr/share/icons/Bibata", "usr/share/applications", "usr/bin"): (self.root / folder).mkdir(parents=True)
+        for file in ("usr/share/applications/org.gnome.Maps.desktop", "usr/bin/kitty"): (self.root / file).touch()
+        (config / "dms/settings.json").write_text('{"launcherStyle": "spotlight", "acPostLockMonitorTimeout": 30, "iconThemeDark": "dux-icons", "cursorSettings": {"theme": "Bibata", "size": 24}}')
+        (config / "dms/plugin_settings.json").write_text('{"duxova": {"enabled": true}}'); state.write_text('{"wallpaperPath": "/usr/share/a.jpg"}')
+        (config / "niri/config.kdl").write_text("ours"); (config / "niri/dms/binds.kdl").write_text("ours")
+        came = {"settings": {"configVersion": 55, "acPostLockMonitorTimeout": None, "batteryLowThreshold": None, "iconThemeDark": "Papirus", "cursorSettings": {"theme": "Gone", "size": 32}},
+                "session": {"wallpaperPath": None, "terminalOverride": "ghostty", "dockPins": {"dock": ["dms_settings", "org.gnome.maps", "steam", "gone", {"id": "1", "apps": ["gone"]}, {"id": "2", "apps": ["gone", "steam"]}]}},
+                "plugin_settings": {"weather": {"enabled": True}}, "plugins": {"lockfileVersion": 1, "plugins": {"weather": {}}},
+                "files": {"niri/config.kdl": "broken", "niri/dms/binds.kdl": "mine", "dms/theme.json": "{}"}}
+        answers = {"duxova_answers": 1, "extras": ["gaming"], "dux_shell": came}; self.assertEqual(a.sound(answers)[1], [])
+        self.assertNotIn("Papirus", json.dumps(a.without_secrets(answers)))
+        with mock.patch.object(a, "niri_reads", lambda path: path.read_text() != "broken"), contextlib.redirect_stderr(io.StringIO()): a.write_shell(answers, self.root, self.home, inside, self.owner)
+        # Our launcher style is gone: the old computer had the default of Dux Shell.
+        self.assertEqual(json.loads((config / "dms/settings.json").read_text()), {"configVersion": 55, "acPostLockMonitorTimeout": 30, "iconThemeDark": "dux-icons",
+                         "cursorSettings": {"theme": "Bibata", "size": 32}, "customThemeFile": "/home/testp/.config/dms/theme.json"})
+        self.assertEqual(json.loads(state.read_text()), {"wallpaperPath": "/usr/share/a.jpg", "dockPins": {"dock": ["dms_settings", "org.gnome.maps", "steam", {"id": "2", "apps": ["steam"]}]}})
+        self.assertEqual(json.loads((config / "dms/plugin_settings.json").read_text()), {"duxova": {"enabled": True}, "weather": {"enabled": True}})
+        self.assertEqual((config / "niri/config.kdl").read_text(), "ours"); self.assertEqual((config / "niri/dms/binds.kdl").read_text(), "mine")
+        a.write_extras(answers, self.root, "testp"); self.assertEqual(json.loads((self.root / "var/lib/duxova/extras.json").read_text())["extras"], ["plugins", "gaming"])
+    def test_without_dux_shell_nothing_changes(self):
+        state = self.home / ".local/state/dms/session.json"; state.write_text('{"terminalOverride": "gone"}'); before = state.read_text()
+        a.write_shell({}, self.root, self.home, Path("/home/testp"), self.owner); self.assertFalse((self.home / ".config/dms").exists()); self.assertEqual(state.read_text(), before)
+    def test_only_known_files(self):
+        good, bad = a.sound({"duxova_answers": 1, "dux_shell": {"files": {"../.bashrc": "x", "dms/theme.json": "{}"}}})
+        self.assertEqual(good["dux_shell"], {"files": {"dms/theme.json": "{}"}}); self.assertEqual(len(bad), 1)
     def test_picture(self):
         a.write_picture({"user": {"picture": encoded(PNG)}}, self.root, "testp"); base = self.root / "var/lib/AccountsService"
         self.assertEqual((base / "icons/testp").read_bytes(), PNG); self.assertIn("Icon=/var/lib/AccountsService/icons/testp\n", (base / "users/testp").read_text())

@@ -45,6 +45,7 @@ SEALING, ABOUT = "scrypt-17-8-1 aes-256-gcm", b"duxova-answers-1"
 BRANDING = Path("/usr/share/calamares/branding/duxova")
 STEPS = ("welcome", "locale", "keyboard", "packagechooser_wm", "partition", "users")  # in the order of settings.conf
 LIVE_DISPLAYS = Path("/sys/class/drm")
+SHELL_FILES = ("niri/config.kdl", "niri/dms/binds.kdl", "niri/dms/windowrules.kdl", "dms/theme.json")  # in ~/.config
 
 
 # --- the reserved part
@@ -158,6 +159,8 @@ def image(most):
     return test
 
 
+def values(value): return isinstance(value, dict) and len(json.dumps(value)) <= 1 << 20
+def contents(value): return isinstance(value, str) and len(value) <= 1 << 19 and "\0" not in value
 def scale(value): return isinstance(value, (int, float)) and not isinstance(value, bool) and 0.5 <= value <= 4
 
 def pair(low, high): return lambda value: isinstance(value, list) and len(value) == 2 and all(type(v) is int and low <= v <= high for v in value)
@@ -181,6 +184,7 @@ FORMAT = {
               "password": text(r"[\x20-\x7e]{8,63}|[0-9a-fA-F]{64}"), "security": one_of("wpa", "wpa3", "open"), "hidden": yes_no}],
     "settings": {"power": {"plugged_in": POWER, "battery": POWER}, "theme": one_of("light", "dark", "auto"), "clock": one_of("12h", "24h"),
                  "temperature": one_of("celsius", "fahrenheit"), "first_day_of_week": one_of(*DAYS)},
+    "dux_shell": {"settings": values, "session": values, "plugin_settings": values, "plugins": values, "files": {name: contents for name in SHELL_FILES}},
 }
 
 
@@ -220,7 +224,7 @@ def sound(answers):
 def without_secrets(value):
     if isinstance(value, list): return [without_secrets(v) for v in value]
     if not isinstance(value, dict): return value
-    short = {**{k: "(hidden)" for k in SECRETS}, **{k: "(image)" for k in IMAGES}}
+    short = {**{k: "(hidden)" for k in SECRETS}, **{k: "(image)" for k in IMAGES}, "dux_shell": "(settings)"}
     return {k: short[k] if k in short and v else without_secrets(v) for k, v in value.items()}
 
 
@@ -428,7 +432,7 @@ def dux(settings):
     if "temperature" in settings: shell["useFahrenheit"] = settings["temperature"] == "fahrenheit"
     if "first_day_of_week" in settings: shell["firstDayOfWeek"] = DAYS.index(settings["first_day_of_week"])
     if settings.get("theme") == "auto": session["themeModeAutoEnabled"] = True  # dark from 18:00 to 6:00, as Dux Shell starts with
-    elif "theme" in settings: session["isLightMode"] = settings["theme"] == "light"
+    elif "theme" in settings: session |= {"isLightMode": settings["theme"] == "light", "themeModeAutoEnabled": False}
     return shell, session
 
 
@@ -437,6 +441,70 @@ def merge(path, changes, owner):
     if not changes: return
     path.write_text(json.dumps((json.loads(path.read_text()) if path.exists() else {}) | changes, indent=2, ensure_ascii=False) + "\n")
     os.chown(path, *owner)
+
+
+def instead(before, came):
+    """Settings of another Dux Shell in place of ours. It leaves out what is at its default, so a setting that did not come is
+    not ours either; null says that it belongs to one computer, and then ours stays."""
+    return {k: v for k, v in came.items() if v is not None} | {k: before[k] for k, v in came.items() if v is None and k in before}
+
+
+def only_here(shell, session, before, root, extras):
+    """Leave out what this system does not have: a theme, a terminal and apps in the dock."""
+    def theme(name, old): return name == old or name.startswith(("dux-icons", "System")) or (root / "usr/share/icons" / Path(name).name).is_dir()
+    for key in ("iconThemeDark", "iconThemeLight"):
+        if isinstance(shell.get(key), str) and not theme(shell[key], before.get(key)):
+            shell.pop(key)
+            if key in before: shell[key] = before[key]
+    cursor = shell.get("cursorSettings"); old = before.get("cursorSettings", {}).get("theme", "")
+    if isinstance(cursor, dict) and isinstance(cursor.get("theme"), str) and not theme(cursor["theme"], old): cursor["theme"] = old or "System Default"
+    terminal = session.get("terminalOverride")
+    if terminal and not (isinstance(terminal, str) and (root / "usr/bin" / Path(terminal).name).exists()): session.pop("terminalOverride")
+    apps = {path.stem.lower() for path in (root / "usr/share/applications").glob("*.desktop")} | ({"steam"} if "gaming" in extras else set())
+    def there(pin):
+        if isinstance(pin, dict): return bool(pin.get("apps"))
+        return isinstance(pin, str) and (pin.startswith("dms_") or pin.lower() in apps)
+    def pins(value):
+        if isinstance(value, dict): return {k: pins(v) for k, v in value.items()}
+        if not isinstance(value, list): return value
+        return [p for p in (p | {"apps": [x for x in p["apps"] if there(x)]} if isinstance(p, dict) and isinstance(p.get("apps"), list) else p for p in value) if there(p)]
+    for key in ("dockPins", "barPinnedApps"):
+        if key in session: session[key] = pins(session[key])
+
+
+def niri_reads(config):
+    try: return subprocess.run(["niri", "validate", "-c", config], capture_output=True).returncode == 0
+    except OSError: return False
+
+
+def write_shell(answers, root, home, inside, owner):
+    """What somebody made of Dux Shell on another computer. The answers about one thing, such as the theme, come after it."""
+    came = answers.get("dux_shell", {}); files = came.get("files", {}); config = home / ".config"
+    if not came: return
+    def put(path, text):
+        missing = [folder for folder in path.parents if not folder.exists()]
+        path.parent.mkdir(parents=True, exist_ok=True); path.write_text(text)
+        for made in (*missing, path): os.chown(made, *owner)
+    def known(path): return json.loads(path.read_text()) if path.exists() else {}
+    for name in SHELL_FILES:
+        if name not in files: continue
+        path = config / name; before = path.read_text() if path.exists() else None
+        put(path, files[name])
+        # A desktop that does not start is worse than one without these keys.
+        if name.startswith("niri/") and not niri_reads(config / "niri/config.kdl"):
+            print(f"answers: niri does not read {name}", file=sys.stderr)
+            if before is None: path.unlink()
+            else: path.write_text(before)
+    paths = {"settings": config / "dms/settings.json", "session": home / ".local/state/dms/session.json"}
+    old = {name: known(path) for name, path in paths.items()}
+    new = {name: instead(old[name], came[name]) if came.get(name) else dict(old[name]) for name in paths}
+    if "dms/theme.json" in files: new["settings"]["customThemeFile"] = str(inside / ".config/dms/theme.json")
+    only_here(new["settings"], new["session"], old["settings"], root, answers.get("extras", []))
+    for name, path in paths.items():
+        if new[name] != old[name]: put(path, json.dumps(new[name], indent=2, ensure_ascii=False) + "\n")
+    if came.get("plugin_settings"):
+        path = config / "dms/plugin_settings.json"; put(path, json.dumps(known(path) | came["plugin_settings"], indent=2, ensure_ascii=False) + "\n")
+    if came.get("plugins", {}).get("plugins"): put(config / "dms/plugins.lock.json", json.dumps(came["plugins"], indent=2) + "\n")
 
 
 def write_wallpaper(answers, home, inside, owner):
@@ -583,6 +651,7 @@ def write_screens(answers, home, owner):
 def write_extras(answers, root, user):
     """They need internet and can be large, so they come after the first start: duxova-extras.timer."""
     extras = list(dict.fromkeys(answers.get("extras", [])))
+    if answers.get("dux_shell", {}).get("plugins", {}).get("plugins"): extras.insert(0, "plugins")
     if not extras: return
     folder = root / "var/lib/duxova"; folder.mkdir(parents=True, exist_ok=True)
     (folder / "extras.json").write_text(json.dumps({"user": user, "extras": extras})); (folder / "extras.json").chmod(0o644)
@@ -596,7 +665,7 @@ def installed(root, user):
     if not entry: raise ValueError(f"no account {user}")
     home, owner = root / entry[5].lstrip("/"), (int(entry[2]), int(entry[3]))
     shell, session = dux(answers.get("settings", {}))
-    steps = (lambda: merge(home / ".config/dms/settings.json", shell, owner), lambda: merge(home / ".local/state/dms/session.json", session, owner),
+    steps = (lambda: write_shell(answers, root, home, Path(entry[5]), owner), lambda: merge(home / ".config/dms/settings.json", shell, owner), lambda: merge(home / ".local/state/dms/session.json", session, owner),
              lambda: write_wallpaper(answers, home, Path(entry[5]), owner), lambda: write_picture(answers, root, user), lambda: write_screens(answers, home, owner),
              lambda: write_extras(answers, root, user))
     for step in steps:  # one that fails does not keep the others away

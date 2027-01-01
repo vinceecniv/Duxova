@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Fri, 1 Jan 2027 12:00:00 +0100
+Subject: [PATCH] Tell that the partition page is ready
+
+With an answer file the installer reaches this page while the disks are still
+being scanned. Without encryption nothing changed after that, so the button to go
+on stayed off until somebody touched a choice.
+---
+diff --git a/src/modules/partition/PartitionViewStep.cpp b/src/modules/partition/PartitionViewStep.cpp
+index f356c71..a4e842e 100644
+--- a/src/modules/partition/PartitionViewStep.cpp
++++ b/src/modules/partition/PartitionViewStep.cpp
+@@ -100,6 +100,8 @@ PartitionViewStep::continueLoading()
+ 
+     connect( m_core, &PartitionCoreModule::hasRootMountPointChanged, this, &PartitionViewStep::nextPossiblyChanged );
+     connect( m_choicePage, &ChoicePage::nextStatusChanged, this, &PartitionViewStep::nextPossiblyChanged );
++    // This page can be the current one already, and its first choice was made before anybody listened.
++    nextPossiblyChanged( false );
+ }
+ 
+ PartitionViewStep::~PartitionViewStep()

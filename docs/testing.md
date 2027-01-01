@@ -28,6 +28,8 @@ tests/dms-includes.sh          # does Dux Shell accept our default configs?
 - After running an ISO, remove `/vm/<name>.vars` before booting the installed disk.
 - New packages in a running VM: serve `out/repo` with `python3 -m http.server` in the container, add it as a repo at `http://10.0.2.2:<port>` and run `dnf upgrade --setopt=allow_vendor_change=1 --repo=<name> "duxova-*"`. Then `restorecon /etc/ld.so.cache`, and `systemctl --user restart dms` as the user.
 
+Test an answer file with encryption and without: the installer then waits for other things.
+
 `tests/windows-disk.sh` makes a disk that looks like one with Windows; start with it as `--disk`, or as `--disk2` next to an empty one.
 
 A second screen (`SECOND=1`) is a second graphics card without 3D. Duxova arranges it, but Niri does not draw on it.

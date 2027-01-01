@@ -22,6 +22,13 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
   "disk": { "erase": true, "serial": "S4EWNX0M", "encrypt": true },
   "wifi": [ { "name": "Home", "password": "correct horse", "security": "wpa", "hidden": false } ],
   "extras": [ "gaming", "input-ja" ],
+  "dux_shell": {
+    "settings": { "configVersion": 55, "launcherStyle": "spotlight", "batteryLowThreshold": null },
+    "session": { "dockPins": { "dock": [ "dev.duxlabs.files" ] } },
+    "plugin_settings": {},
+    "plugins": { "lockfileVersion": 1, "plugins": {} },
+    "files": { "niri/dms/binds.kdl": "binds { … }" }
+  },
   "settings": {
     "power": {
       "plugged_in": { "screen_off": 10, "lock": 15, "sleep": 0 },
@@ -50,6 +57,9 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
 | `disk.serial` | As `lsblk -o SERIAL` shows it. Without it the disk is selected only if there is just one |
 | `disk.passphrase` | Only in encrypted answers or for a virtual machine; otherwise the installer asks for it |
 | `extras` | Any of `gaming`, `backup`, `tailscale`, `input-zh`, `input-ja` and `input-ko`. They are installed after the first start, as soon as there is internet |
+| `dux_shell` | From another computer with Dux Shell. `settings`, `session` and `plugin_settings` are its JSON files. A setting that is missing had the default of Dux Shell; `null` keeps that of Duxova, for what belongs to one computer. Icons, cursors, a terminal and apps in the dock that Duxova does not have are left out |
+| `dux_shell.plugins` | Its `plugins.lock.json`: these plugins come after the first start, in the same version |
+| `dux_shell.files` | Texts for `~/.config`: `niri/config.kdl`, `niri/dms/binds.kdl`, `niri/dms/windowrules.kdl` and `dms/theme.json`. A file that Niri does not read is left out |
 | `wifi.security` | `wpa` (also WPA2), `wpa3` or `open` |
 | `theme` | `light`, `dark`, or `auto`: dark from 18:00 to 6:00 |
 | `power` | Minutes, 0 is never. Dux Shell gets the nearest time that it offers |

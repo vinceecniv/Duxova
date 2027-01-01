@@ -407,12 +407,19 @@ def cmd_input(args):
 EXTRAS_FILE = Path("/var/lib/duxova/extras.json")
 EXTRAS_TEXTS = Path("/usr/share/duxova/extras-notify")
 EXTRAS = {
+    "plugins": ("Dux Shell", lambda yes: add_plugins()),  # those of the old computer, in the same version
     "gaming": ("Steam", lambda yes: cmd_gaming(yes)),
     "backup": ("Pika Backup", lambda yes: add_backup()),
     "tailscale": ("Tailscale", lambda yes: cmd_tailscale(argparse.Namespace(action="on", yes=True))),
     "input-zh": ("中文", None), "input-ja": ("日本語", None), "input-ko": ("한국어", None),  # together: they share a profile
 }
 EXTRAS_TRIES = 20
+
+
+def add_plugins():
+    user = calling_user()
+    if user and subprocess.run(["runuser", "-u", user.pw_name, "--", "env", f"HOME={user.pw_dir}", "dms", "plugins", "restore", f"{user.pw_dir}/.config/dms/plugins.lock.json"], check=False).returncode != 0:
+        die("the plugins of Dux Shell could not be installed")
 
 
 def add_backup():
