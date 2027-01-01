@@ -49,6 +49,21 @@ class Extras(unittest.TestCase):
         self.assertEqual(on, "# note\nluks-1 UUID=1 none discard,tpm2-device=auto\nluks-2 UUID=2 none tpm2-device=auto\n")
         self.assertEqual(cli.crypttab_with(on, True), on)
         self.assertEqual(cli.crypttab_with(on, False), "# note\nluks-1 UUID=1 none discard\nluks-2 UUID=2 none\n")
+    def test_tpm_mode(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cli, "TPM_DRACUT", RealPath(d) / "c"):
+            self.assertEqual(cli.tpm_mode(), "")
+            for text, mode in (('add_dracutmodules+=" tpm2-tss "\n', "auto"), ('# auto\nx\n', "auto"), ('# pin\nx\n', "pin")):
+                cli.TPM_DRACUT.write_text(text); self.assertEqual(cli.tpm_mode(), mode)
+    def test_firmware_that_measures_nothing(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cli, "TPM_PCR", RealPath(d) / "7"):
+            self.assertFalse(cli.tpm_measures())
+            cli.TPM_PCR.write_text("0" * 64 + "\n"); self.assertFalse(cli.tpm_measures())
+            cli.TPM_PCR.write_text("0" * 63 + "A\n"); self.assertTrue(cli.tpm_measures())
+    def test_auto_login(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cli, "GREETD", RealPath(d) / "c"):
+            self.assertFalse(cli.auto_login())
+            cli.GREETD.write_text('[default_session]\nuser = "greeter"\n'); self.assertFalse(cli.auto_login())
+            cli.GREETD.write_text('[initial_session]\nuser = "ann"\n'); self.assertTrue(cli.auto_login())
     def test_fcitx_profile(self):
         text = cli.fcitx_profile("us-intl", ["pinyin", "mozc"])
         self.assertIn("[Groups/0/Items/0]\nName=keyboard-us-intl", text); self.assertIn("[Groups/0/Items/2]\nName=mozc", text)
@@ -95,5 +110,15 @@ class Report(unittest.TestCase):
         journal = "\n".join([entry("kernel", 0), entry("niri", 1000), entry("brave", 1000), entry("sudo", 0), entry("box", 0, CONTAINER_ID="x"), entry("bytes", 0, MESSAGE=[1, 2])])
         self.assertEqual(cli.system_errors(journal), "kernel: kernel failed\nniri: niri failed")
     def test_each_message_once(self): self.assertEqual(cli.last_lines("a 1\nb\na 2\n", 5), "b\na 2  (x2)")
+
+class NoPassphrase(unittest.TestCase):
+    def test_crypttab(self):
+        empty = cli.crypttab_with(cli.crypttab_with("duxova UUID=1 none discard,tpm2-device=auto\n", False), True, cli.EMPTY_OPTION)
+        self.assertEqual(empty, "duxova UUID=1 none discard,try-empty-password=yes\n")
+        self.assertEqual(cli.crypttab_with(empty, False, cli.EMPTY_OPTION), "duxova UUID=1 none discard\n")
+    def test_keys_go_by_file(self):
+        def same(one, two): return ["sh", "-c", 'test "$(cat "$1")" = secret && test ! -s "$2"', "sh", one, two]
+        self.assertTrue(cli.with_keys(same, "secret", ""))
+        self.assertFalse(cli.with_keys(same, "other", ""))
 
 unittest.main()

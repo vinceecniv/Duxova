@@ -53,7 +53,7 @@ SettingsRow {
         }
         onFailed: text => {
             root.problem = text !== "";
-            root.message = text === "" ? "" : root.words.failed.arg(text.replace(/^duxova(-snapshot)?: /, ""));
+            root.message = text === "" ? "" : /passphrase is not right/.test(text) ? root.words.pass_wrong : /too many wrong codes/.test(text) ? root.words.tpm_locked : root.words.failed.arg(text.replace(/^duxova(-snapshot)?: /, ""));
             root.tell();
         }
     }
@@ -68,7 +68,7 @@ SettingsRow {
         StyledText {
             width: parent.width
             text: runner.running ? root.words.busy : root.message
-            color: root.problem ? Theme.error : Theme.primary
+            color: root.problem ? root.page.errorColor : Theme.primary
             font.pixelSize: Theme.fontSizeSmall
             wrapMode: Text.WordWrap
         }

@@ -1,0 +1,15 @@
+[Unit]
+Description=Open the keyring after an automatic login of user %i
+After=user-runtime-dir@%i.service
+Before=user@%i.service
+ConditionPathExists=!/run/duxova-keyring-done
+
+[Service]
+Type=notify
+NotifyAccess=all
+ExecCondition=/usr/bin/grep -q ^.initial_session /etc/greetd/config.toml
+ExecStart=/usr/libexec/duxova/keyring-unlock %i
+# The passphrase is in the keyring of root in the kernel.
+KeyringMode=shared
+TimeoutStartSec=10
+RuntimeMaxSec=60

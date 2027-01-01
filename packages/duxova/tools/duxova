@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import urllib.request
 from pathlib import Path
 
@@ -310,6 +311,12 @@ CMDLINE = Path("/etc/kernel/cmdline")
 CRYPTTAB = Path("/etc/crypttab")
 TPM_DRACUT = Path("/etc/dracut.conf.d/50-duxova-tpm.conf")
 TPM_OPTION = "tpm2-device=auto"
+TPM_PCR = Path("/sys/class/tpm/tpm0/pcr-sha256/7")
+PIN_LENGTH, PASSPHRASE_LENGTH = 6, 8
+# Without a passphrase the disk has an empty one, which systemd then tries by itself.
+EMPTY_OPTION = "try-empty-password=yes"
+EMPTY_DRACUT = Path("/etc/dracut.conf.d/50-duxova-no-passphrase.conf")
+CHASSIS = Path("/sys/class/dmi/id/chassis_type")
 
 
 def calling_user():
@@ -374,13 +381,14 @@ def luks_devices():
     return found
 
 
-def crypttab_with(text, enabled):
+def crypttab_with(text, enabled, option=None):
+    option = option or TPM_OPTION
     lines = []
     for line in text.splitlines():
         fields = line.split()
         if len(fields) > 1 and not line.startswith("#"):
-            options = [o for o in (fields[3] if len(fields) > 3 else "").split(",") if o and o != TPM_OPTION]
-            options += [TPM_OPTION] if enabled else []
+            options = [o for o in (fields[3] if len(fields) > 3 else "").split(",") if o and o != option]
+            options += [option] if enabled else []
             line = " ".join([*fields[:2], fields[2] if len(fields) > 2 else "none", ",".join(options)]).rstrip()
         lines.append(line)
     return "\n".join(lines) + "\n"
@@ -392,9 +400,25 @@ def secure_boot():
     return False
 
 
+def tpm_mode():
+    """"pin", "auto", or "" when the chip is not used."""
+    try:
+        return "pin" if "# pin\n" in TPM_DRACUT.read_text() else "auto"
+    except OSError:
+        return ""
+
+
+def tpm_measures():
+    """Some firmware leaves the chip alone. Then everything starts "the same way", so also what a thief starts."""
+    try:
+        return int(TPM_PCR.read_text(), 16) != 0
+    except (OSError, ValueError):
+        return False
+
+
 def cmd_tpm(args):
     if args.action == "status":
-        print("on" if TPM_DRACUT.exists() else "off")
+        print({"pin": "on, with a PIN code", "auto": "on, automatic"}.get(tpm_mode(), "off"))
         return
     need_root()
     devices = luks_devices()
@@ -405,32 +429,128 @@ def cmd_tpm(args):
             if subprocess.run(["systemd-cryptenroll", "--wipe-slot=tpm2", device], check=False).returncode != 0:
                 die("the key could not be removed")
     else:
+        pin = args.action == "pin"
         if not Path("/sys/class/tpm/tpm0").exists():
             die("this computer has no TPM 2.0 chip, or it is turned off in the firmware settings")
-        if not secure_boot():
-            # The chip releases the key to anything that starts the same way; without Secure Boot that is any USB stick.
-            die("turn on Secure Boot in the firmware settings first; without it the chip protects nothing")
+        # Without a PIN code the chip releases the key to anything that starts the same way; without Secure Boot that is anything.
+        if not pin and not secure_boot():
+            die("turn on Secure Boot in the firmware settings first; without it only a PIN code protects")
+        if not pin and not tpm_measures():
+            die("the firmware of this computer does not tell the chip what it starts, so only a PIN code protects")
+        if EMPTY_DRACUT.exists():
+            die("set a passphrase first")
+        if not pin and auto_login():
+            die("turn off automatic login first; otherwise anyone who turns on the computer reaches your files")
         if sys.stdin.isatty():
             import getpass
             passphrase = getpass.getpass("Passphrase of the disk: ")
+            code = getpass.getpass(f"New PIN code, at least {PIN_LENGTH} characters: ") if pin else ""
+            if pin and code != getpass.getpass("The PIN code again: "):
+                die("the two PIN codes are not the same; nothing was changed")
         else:
             passphrase = sys.stdin.readline().rstrip("\n")
+            code = sys.stdin.readline().rstrip("\n") if pin else ""
+        if pin and len(code) < PIN_LENGTH:
+            die(f"the PIN code needs at least {PIN_LENGTH} characters; nothing was changed")
+        check_passphrase(devices, passphrase)
         for device in devices:
+            # The old key goes only after the new one is there.
             done = subprocess.run(["systemd-cryptenroll", "--wipe-slot=tpm2", "--tpm2-device=auto", "--tpm2-pcrs=7",
-                                   "--unlock-key-file=/dev/stdin", device], input=passphrase, text=True, check=False)
+                                   f"--tpm2-with-pin={'yes' if pin else 'no'}", "--unlock-key-file=/dev/stdin", device],
+                                  input=passphrase, text=True, check=False, stderr=subprocess.PIPE, env=os.environ | ({"NEWPIN": code} if pin else {}))
             if done.returncode != 0:
-                die("the passphrase is not right, or the chip refused; nothing was changed")
-    enabled = args.action == "on"
+                if "No locks available" in done.stderr:  # ENOLCK is how systemd says it
+                    die("the security chip refuses for now, after too many wrong codes; try again later")
+                die("the security chip refused: " + (done.stderr.strip().splitlines() or ["no reason given"])[-1])
+    enabled = args.action != "off"
     CRYPTTAB.write_text(crypttab_with(CRYPTTAB.read_text(), enabled))
     if enabled:
-        TPM_DRACUT.write_text('add_dracutmodules+=" tpm2-tss "\n')
+        TPM_DRACUT.write_text(f'# {args.action}\nadd_dracutmodules+=" tpm2-tss "\n')
         TPM_DRACUT.chmod(0o644)
     else:
         TPM_DRACUT.unlink(missing_ok=True)
     if subprocess.run(["dracut", "--force", "--regenerate-all"], check=False).returncode != 0:
         die("the startup files could not be renewed; the passphrase keeps working")
-    print("Done. " + ("The disk unlocks by itself from the next start. The passphrase keeps working."
-                      if enabled else "The next start asks for the passphrase again."))
+    print("Done. " + {"pin": "The next start asks for the PIN code. The passphrase keeps working.",
+                      "auto": "The disk unlocks by itself from the next start. The passphrase keeps working.",
+                      "off": "The next start asks for the passphrase again."}[args.action])
+
+
+def auto_login():
+    """Somebody is logged in without a password at startup; see Settings > Greeter."""
+    try:
+        return "initial_session" in tomllib.loads(GREETD.read_text())
+    except (OSError, tomllib.TOMLDecodeError):
+        return False
+
+
+def with_keys(command, *texts):
+    """Passphrases by a file in memory: not in the arguments, where others can see them, and it can be empty."""
+    files = []
+    for text in texts:
+        files.append(os.memfd_create("passphrase"))
+        os.write(files[-1], text.encode())
+    try:
+        return subprocess.run(command(*[f"/proc/self/fd/{file}" for file in files]), pass_fds=files, check=False).returncode == 0
+    finally:
+        for file in files:
+            os.close(file)
+
+
+def check_passphrase(devices, passphrase):
+    for device in devices:
+        if not with_keys(lambda key, d=device: ["cryptsetup", "open", "--test-passphrase", "--disable-external-tokens", f"--key-file={key}", d], passphrase):
+            die("the passphrase is not right; nothing was changed")
+
+
+def cmd_passphrase(args):
+    need_root()
+    devices = luks_devices()
+    if not devices:
+        die("the disk is not encrypted")
+    remove, empty = args.action == "remove", EMPTY_DRACUT.exists()
+    if remove and empty:
+        die("the disk has no passphrase")
+    if sys.stdin.isatty():
+        import getpass
+        if remove:
+            print("Without a passphrase the encryption protects nothing: anyone with this computer or its disk can read all files.")
+        old = "" if empty else getpass.getpass("Current passphrase of the disk: ")
+        new = "" if remove else getpass.getpass(f"New passphrase, at least {PASSPHRASE_LENGTH} characters: ")
+        if not remove and new != getpass.getpass("The new passphrase again: "):
+            die("the two are not the same; nothing was changed")
+    else:
+        old = sys.stdin.readline().rstrip("\n")
+        new = "" if remove else sys.stdin.readline().rstrip("\n")
+    if not remove and len(new) < PASSPHRASE_LENGTH:
+        die(f"the passphrase needs at least {PASSPHRASE_LENGTH} characters; nothing was changed")
+    check_passphrase(devices, old)  # of all of them, so that not one disk has the new passphrase and another the old one
+    for device in devices:
+        # cryptsetup adds the new one before the old one goes.
+        if not with_keys(lambda before, after, d=device: ["cryptsetup", "luksChangeKey", "--batch-mode", f"--key-file={before}", d, after], old, new):
+            die("the passphrase could not be changed")
+    if remove or empty:
+        if remove:  # the chip has nothing left to protect
+            for device in devices:
+                subprocess.run(["systemd-cryptenroll", "--wipe-slot=tpm2", device], check=False)
+            TPM_DRACUT.unlink(missing_ok=True)
+            EMPTY_DRACUT.write_text('install_items+=" /etc/crypttab "\n')
+            EMPTY_DRACUT.chmod(0o644)
+        else:
+            EMPTY_DRACUT.unlink()
+        text = CRYPTTAB.read_text()
+        CRYPTTAB.write_text(crypttab_with(crypttab_with(text, False) if remove else text, remove, EMPTY_OPTION))
+        if subprocess.run(["dracut", "--force", "--regenerate-all"], check=False).returncode != 0:
+            die("the startup files could not be renewed; " + ("press Enter at the question for the passphrase" if remove else "the new passphrase works"))
+    print("Done. " + ("The disk has no passphrase any more." if remove else "The passphrase has been changed." if tpm_mode() else "The next start asks for the new passphrase."))
+
+
+def portable():
+    """A laptop or tablet, by the type of case in the firmware (SMBIOS)."""
+    try:
+        return int(CHASSIS.read_text()) in (8, 9, 10, 11, 14, 30, 31, 32)
+    except (OSError, ValueError):
+        return False
 
 
 def cmd_info(_args):
@@ -453,7 +573,8 @@ def cmd_info(_args):
         "fonts_done": MS_FONTS_DIR.is_dir(),
         "input": [language for language, (packages, _) in INPUT.items() if installed(packages[0])],
         "encrypted": "crypt" in root.split(), "tpm": Path("/sys/class/tpm/tpm0").exists(), "secure_boot": secure_boot(),
-        "tpm_done": TPM_DRACUT.exists(),
+        "tpm_mode": tpm_mode(), "tpm_measures": tpm_measures(), "portable": portable(), "auto_login": auto_login(),
+        "no_passphrase": EMPTY_DRACUT.exists(),
         "backup_done": any(Path(base, "app/org.gnome.World.PikaBackup").exists()
                            for base in ("/var/lib/flatpak", Path.home() / ".local/share/flatpak")),
     }))
@@ -655,15 +776,19 @@ def main():
     typing.add_argument("language", nargs="+", choices=list(INPUT))
     typing.set_defaults(run=cmd_input)
     tpm = sub.add_parser("tpm", help="unlock the encrypted disk with the security chip of the computer")
-    tpm.add_argument("action", nargs="?", default="status", choices=["status", "on", "off"])
+    tpm.add_argument("action", nargs="?", default="status", choices=["status", "pin", "auto", "off"],
+                     help="pin: type a short code at startup; auto: type nothing, which does not stop a skilled thief")
     tpm.set_defaults(run=cmd_tpm)
+    passphrase = sub.add_parser("passphrase", help="change or remove the passphrase of the encrypted disk")
+    passphrase.add_argument("action", nargs="?", choices=["change", "remove"], default="change")
+    passphrase.set_defaults(run=cmd_passphrase)
     sub.add_parser("report", help="describe this system for a bug report, without personal data").set_defaults(run=cmd_report)
     sub.add_parser("info", help="state of the extras, as JSON").set_defaults(run=cmd_info)
     snapshot = sub.add_parser("snapshot", help="same as duxova-snapshot")
     snapshot.add_argument("rest", nargs=argparse.REMAINDER)
     snapshot.set_defaults(run=lambda a: os.execvp("duxova-snapshot", ["duxova-snapshot", *(a.rest or ["list"])]))
     args = parser.parse_args()
-    changes = args.command in ("nvidia", "ms-fonts", "gaming", "input") or getattr(args, "action", "status") not in ("status", "list") \
+    changes = args.command in ("nvidia", "ms-fonts", "gaming", "input", "passphrase") or getattr(args, "action", "status") not in ("status", "list") \
         or getattr(args, "channel", None)
     if changes and os.geteuid() == 0 and "DUXOVA_INHIBIT" not in os.environ and shutil.which("systemd-inhibit"):
         # Keep the computer on until it is done.

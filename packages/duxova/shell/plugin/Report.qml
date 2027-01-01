@@ -10,6 +10,7 @@ SettingsRow {
     id: root
 
     required property var words
+    required property color errorColor
     property bool shown: false
     property bool copied: false
     property string problem: ""
@@ -21,7 +22,7 @@ SettingsRow {
     function share() {
         Quickshell.execDetached(["wl-copy", "--type", "text/plain;charset=utf-8", "--", report.text]);
         copied = true;
-        Qt.openUrlExternally("https://github.com/vinceecniv/Duxova/issues/new?template=problem.yml");
+        Qt.openUrlExternally("https://github.com/vinceecniv/Duxova/issues");
     }
 
     Runner {
@@ -56,7 +57,7 @@ SettingsRow {
             width: parent.width
             visible: root.problem !== ""
             text: root.problem
-            color: Theme.error
+            color: root.errorColor
             wrapMode: Text.Wrap
         }
 

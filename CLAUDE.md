@@ -18,13 +18,13 @@ Fedora 45 with Dux Shell. Start with README.md; docs/design.md has every decisio
 - Dux Icons only recolours `dev.duxlabs.*`. Ours are matugen templates in `desktop/skel/.config/matugen/config.toml`.
 - `CompositorService.qml` and `SettingsSpec.js` of Dux Shell show what its settings pages check.
 
-## State on 31 December 2026
-Works in a VM: encrypted install, snapshots and rollback (also from the boot menu after an interrupted start, and from the window), all of the welcome window, the login screen, Niri and Umbriel sessions.
+## State on 1 January 2027
+Works in a VM: encrypted install, snapshots and rollback (also from the boot menu after an interrupted start, and from the window), all of the welcome window, the disk with a passphrase, a PIN code, the chip alone or no passphrase, one password at startup, the login screen, Niri and Umbriel sessions.
 
 Not tested yet:
 - Real hardware, NVIDIA, and Secure Boot with it
 - Hyprland, MangoWC, Sway, labwc, Scroll and Miracle WM in daily use (they start)
-- The passphrase question in an install from a new ISO (tested after an update, in Dutch and Japanese)
+- The passphrase and PIN code questions in an install from a new ISO (tested after an update; the PIN code in Dutch only)
 - Dux Files stable on the git runtime; Chinese and Korean input
 - The translations, by native speakers
 

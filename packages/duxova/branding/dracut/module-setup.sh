@@ -2,7 +2,7 @@
 # The question for the passphrase in the language of the system. systemd has it in English only.
 
 check() {
-    require_binaries plymouth sed || return 1
+    require_binaries plymouth sed grep || return 1
     return 0
 }
 
@@ -15,7 +15,7 @@ install() {
     language=$(sed -n 's/^LANG="\?\([a-z]*\).*/\1/p' "${dracutsysrootdir-}/etc/locale.conf" 2> /dev/null)
     [[ $language && -s ${dracutsysrootdir-}$texts/$language ]] || return 0
 
-    inst_multiple sed sleep
+    inst_multiple sed sleep grep /usr/lib/systemd/systemd-reply-password
     inst_simple "$texts/$language" /usr/share/duxova/boot-prompt/text
     inst_script "$moddir/duxova-ask-password" /usr/libexec/duxova-ask-password
     inst_simple "$moddir/language.conf" /usr/lib/systemd/system/systemd-ask-password-plymouth.service.d/language.conf

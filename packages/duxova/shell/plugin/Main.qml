@@ -7,7 +7,7 @@ import qs.Modules.Plugins
 import qs.Services
 import "Words.js" as Words
 
-// Opens the windows: at the first login, from the launcher, or with `dms ipc call duxova welcome`.
+// Opens the window: at the first login, from the launcher, or with `dms ipc call duxova welcome`.
 PluginComponent {
     id: root
 
@@ -18,17 +18,17 @@ PluginComponent {
         loader.item.visible = true;
     }
 
-    // Our windows belong to the process of Dux Shell, so the dock and the bar would show its icon. They look up the
+    // Our window belongs to the process of Dux Shell, so the dock and the bar would show its icon. They look up the
     // icon of Dux Shell's own windows by title in coreApps; let that search find ours too. The list itself stays as it
-    // is, or the launcher would show them twice.
+    // is, or the launcher would show it twice.
     function nameWindows() {
         const words = Words.forLocale(Qt.locale().name);
-        const ours = [["welcome", words.window_name, "duxova-logo"], ["snapshots", words.snapshots_title, "duxova-snapshots"]].map(([id, name, icon]) => ({
-                    name: name,
-                    icon: icon,
-                    comment: "", action: "", categories: [],
-                    builtInPluginId: "duxova_" + id
-                }));
+        const ours = [{
+                name: words.window_name,
+                icon: "duxova-logo",
+                comment: "", action: "", categories: [],
+                builtInPluginId: "duxova_welcome"
+            }];
         const apps = AppSearchService.coreApps;
         if (Array.isArray(apps))
             Object.defineProperty(apps, "find", {
@@ -85,7 +85,8 @@ PluginComponent {
         }
 
         function snapshots(): string {
-            root.open(snapshotsLoader);
+            root.open(welcomeLoader);
+            welcomeLoader.item.go(welcomeLoader.item.snapshotsStep);
             return "OK";
         }
     }
@@ -103,8 +104,9 @@ PluginComponent {
         id: firstTime
         interval: 2500
         onTriggered: {
+            welcomeLoader.active = true;
+            welcomeLoader.item.guided = true;  // before it is shown: it is another size
             root.open(welcomeLoader);
-            welcomeLoader.item.guided = true;
         }
     }
 
@@ -155,21 +157,11 @@ PluginComponent {
             loader.active = false;
     }
 
-    // Not called "welcome" and "snapshots": a property with that name in the window would win from the id.
     LazyLoader {
         id: welcomeLoader
         Welcome {
             onVisibleChanged: Qt.callLater(root.unload, welcomeLoader)
             onBusyChanged: Qt.callLater(root.unload, welcomeLoader)
-            onSnapshotsRequested: root.open(snapshotsLoader)
-        }
-    }
-
-    LazyLoader {
-        id: snapshotsLoader
-        Snapshots {
-            onVisibleChanged: Qt.callLater(root.unload, snapshotsLoader)
-            onBusyChanged: Qt.callLater(root.unload, snapshotsLoader)
         }
     }
 }

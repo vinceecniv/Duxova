@@ -6,12 +6,14 @@ import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 import qs.Services
 import qs.Widgets
-import "Words.js" as Words
 
-Page {
+// The page with the snapshots of the system, and the backup of the user's own files next to it.
+Column {
     id: root
 
-    readonly property var words: Words.forLocale(Qt.locale().name)
+    required property var page
+    readonly property var words: page.words
+    readonly property var info: page.info
     property var snapshots: []
     property int booted: 0
     property bool loaded: false
@@ -22,11 +24,10 @@ Page {
     property var changes: null  // {updated: [[name, old, new]], added: [], removed: []}
     property string problem: ""
 
-    title: words.snapshots_title
-    property int jobs: 0
     property var space: null  // {used, free, own: {number: bytes}}
-    property var info: null
-    busy: runner.running || jobs > 0
+
+    width: parent?.width ?? 0
+    spacing: page.spacing
 
     function describe(snapshot) {
         if (snapshot.named)
@@ -112,14 +113,6 @@ Page {
     }
 
     Process {
-        running: true
-        command: ["duxova", "info"]
-        stdout: StdioCollector {
-            onStreamFinished: root.info = JSON.parse(text)
-        }
-    }
-
-    Process {
         id: list
         running: true
         command: ["duxova-snapshot", "list", "--json"]
@@ -139,6 +132,7 @@ Page {
 
     Runner {
         id: runner
+        onRunningChanged: root.page.jobs += running ? 1 : -1
         onSucceeded: {
             if (root.question === "restore")
                 root.restored = true;
@@ -198,10 +192,9 @@ Page {
 
     SettingsCard {
         title: root.words.own_title
-        visible: root.info !== null
 
         Extra {
-            page: root
+            page: root.page
             iconName: "backup"
             title: root.words.backup_title
             subtitle: root.words.backup_text
@@ -211,13 +204,15 @@ Page {
         }
     }
 
-    StyledText {
+    SettingsCard {
         visible: root.problem !== ""
-        width: parent.width
-        text: root.problem
-        color: Theme.error
-        font.pixelSize: Theme.fontSizeMedium
-        wrapMode: Text.WordWrap
+
+        SettingsRow {
+            iconName: "error"
+            iconColor: root.page.errorColor
+            subtitle: root.problem
+            subtitleColor: root.page.errorColor
+        }
     }
 
     SettingsCard {
@@ -370,6 +365,7 @@ Page {
                             enabled: !runner.running
                             busy: runner.running
                             danger: root.question === "delete"
+                            backgroundColor: danger ? root.page.errorColor : Theme.buttonBg
                             text: root.question === "delete" ? root.words.delete : root.question === "rename" ? root.words.snap_save : root.words.restore
                             onClicked: root.question === "rename" ? nameField.save() : root.act(root.question === "delete" ? ["delete", String(row.modelData.number)] : ["rollback", "--yes", String(row.modelData.number)])
                         }

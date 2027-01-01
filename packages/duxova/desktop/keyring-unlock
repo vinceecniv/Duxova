@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+"""Opens the keyring of a user who is logged in automatically, with what was typed at startup to unlock the disk.
+
+Usage: keyring-unlock UID, as root, before the user's services start.
+
+An ordinary login gives the password to the keyring by PAM; an automatic one has none. systemd keeps the passphrase (or
+the PIN code) for two and a half minutes in the kernel. Only if it is the login password as well, the keyring gets it.
+"""
+import os, pwd, subprocess, sys, time, tomllib
+from pathlib import Path
+
+GREETD, DONE = Path("/etc/greetd/config.toml"), Path("/run/duxova-keyring-done")
+HELPER, CHECK = "/usr/libexec/oo7-daemon-login", "/usr/bin/unix_chkpwd"
+KEYS = ("cryptsetup", "tpm2-pin", "luks2-pin")  # the names systemd-cryptsetup gives them
+
+
+def automatic_user(text):
+    try:
+        return tomllib.loads(text).get("initial_session", {}).get("user")
+    except tomllib.TOMLDecodeError:
+        return None
+
+
+def typed():
+    """What was typed at startup; several answers are separated by a zero byte."""
+    for name in KEYS:
+        found = subprocess.run(["keyctl", "search", "@u", "user", name], capture_output=True, text=True, check=False)
+        if found.returncode == 0:
+            yield from filter(None, subprocess.run(["keyctl", "pipe", found.stdout.strip()], capture_output=True, check=False).stdout.split(b"\0"))
+
+
+def is_password(user, secret):
+    return subprocess.run([CHECK, user, "nonull"], input=secret + b"\0", capture_output=True, check=False).returncode == 0
+
+
+def main():
+    user = pwd.getpwuid(int(sys.argv[1]))
+    if DONE.exists() or not GREETD.exists() or automatic_user(GREETD.read_text()) != user.pw_name:
+        return
+    DONE.touch()  # greetd logs in by itself once per start; after that there is a password again
+    secret = next((s for s in typed() if is_password(user.pw_name, s)), None)
+    if secret is None:
+        return
+    runtime = f"/run/user/{user.pw_uid}"
+    helper = subprocess.Popen([HELPER], stdin=subprocess.PIPE, user=user.pw_uid, group=user.pw_gid, extra_groups=[],
+                              env={"XDG_RUNTIME_DIR": runtime, "HOME": user.pw_dir, "PATH": "/usr/bin"})
+    helper.stdin.write(secret); helper.stdin.close()
+    for _ in range(40):  # the keyring looks for the helper when it starts, so that has to be there first
+        if Path(runtime, "oo7-daemon-login.sock").exists() or helper.poll() is not None: break
+        time.sleep(.05)
+    subprocess.run(["systemd-notify", "--ready"], check=False)
+    helper.wait()
+
+
+if __name__ == "__main__":
+    main()

@@ -68,7 +68,10 @@ cannot warn about an update before it is installed; that would need a file onlin
 
 ## Welcome window
 
-At the first login it is a tour with "Next". Opened later it has tabs, to go straight to one page. The version under the
+At the first login it is a tour with "Next" along every page. Opened later it has a list of pages at the left, like the
+Settings of Dux Shell, and a row of icons when it is narrow. It follows their design: only titles on the grey background, all
+other text in cards, and a page with a back arrow instead of a dialog. Snapshots and backups are one page, so that
+nobody takes a snapshot for a backup of their files. The version under the
 logo is that of `duxova-desktop`, which the window is part of.
 
 ## Plugins
@@ -144,11 +147,31 @@ On by default in the installer. KPMcore 26.12 formats LUKS2 with 4096-byte secto
 refuses for a partition whose size is not a multiple of that; patch 0008 rounds it down. Test with a
 disk of 40 GiB (does not fit by itself) and not only with one that happens to fit.
 
-The TPM is opt-in (`duxova tpm on`, or the welcome window). The key is bound to PCR 7, so to the Secure
-Boot state; without Secure Boot it is refused, since the chip would then protect nothing. The passphrase
-keeps working. Somebody who takes the whole computer reaches the login screen without a passphrase.
+The TPM is opt-in, in the Duxova window under Disk and startup. The passphrase keeps working with both ways:
 
-systemd asks for the passphrase in English only. The dracut module `46duxova-prompt` changes the text of the
+- `duxova tpm pin`, recommended for a laptop: a short code at startup. The chip counts wrong codes and then refuses
+  for a while, so a thief with the whole computer cannot guess it.
+- `duxova tpm auto`: nothing to type. The key is bound to PCR 7, so to Secure Boot and its keys. That protects a disk
+  that is taken out, not a whole computer that is stolen: `/boot` is not encrypted and the initramfs is not signed, so
+  a changed one gets the key too. Binding to the initramfs as well (PCR 9) would ask for the passphrase after every
+  kernel and for every snapshot in the boot menu. Refused without Secure Boot, when the firmware measures nothing
+  (PCR 7 is zero), and together with automatic login, which would leave nothing between a thief and the files.
+
+systemd asks for the PIN code again and again until the chip locks itself. `duxova-ask-password` cancels the question
+after three wrong codes; then systemd asks for the passphrase, which somebody who forgot the PIN code needs.
+
+`duxova passphrase remove` gives the disk an empty passphrase, which systemd tries by itself (`try-empty-password` in
+`/etc/crypttab`). Nothing is protected then, and the window says so. Decrypting for real means rewriting the whole
+disk of a running system; this takes seconds and setting a passphrase undoes it.
+
+Neither notices a changed `/boot` when the owner types the code afterwards; only a signed UKI would.
+
+One password at startup: with automatic login of Dux Shell (Settings > Greeter) the disk's passphrase or PIN code is all
+there is to type; the lock screen still asks for the password. Such a login has no password for the keyring.
+`keyring-unlock` takes what was typed at startup from the kernel's keyring, where systemd keeps it for 2.5 minutes,
+and gives it to oo7 only if it is the login password too.
+
+systemd asks for the passphrase and the PIN code in English only, the latter as "LUKS2 token PIN". The dracut module `46duxova-prompt` changes the text of the
 question before systemd's own agent shows it; that agent still does the asking, so a mistake in ours gives the
 English question and not a disk that stays shut. The language is that of `/etc/locale.conf` when the initramfs
 is made, so a change shows after the next kernel. Two things Plymouth needs there: the `C.UTF-8` locale, which
@@ -175,10 +198,10 @@ Firefox gets the colors from Pywalfox: Dux Shell writes them and calls `/usr/bin
 addons.mozilla.org by policy at the first start and can be turned off. `60-duxova-ddc.rules` gives the person at
 the computer the I2C buses of display adapters, for the brightness of external monitors.
 
-## Welcome and snapshots windows
+## How the welcome window works
 
-A daemon plugin of Dux Shell in `packages/duxova/shell/plugin`, so they take its widgets and colors.
-`dms ipc call duxova welcome` and `... snapshots` open them. The welcome window has four steps and reuses
+A daemon plugin of Dux Shell in `packages/duxova/shell/plugin`, so it takes its widgets and colors.
+`dms ipc call duxova welcome` opens it, `... snapshots` on that page. It reuses
 Dux Shell's own parts and texts (`qs.Modals.Greeter`, `SettingsLayoutPicker`). Texts: `shell/i18n`, 16 languages, turned into
 `Words.js` and the launcher entries by `installer/translate.py`. Changes go through `pkexec` to the
 `duxova` and `duxova-snapshot` commands, which do the work and also run in a terminal.
@@ -229,7 +252,7 @@ Mozilla's privacy notice comes as a bar instead of a tab.
 - The launcher on Mod and Mod+Space is the Spotlight style (`launcherStyle`); the button in the bar has its own menu.
 - The LUKS mapper is named `duxova`, so the passphrase question shows no long disk id.
 - `build/stage-root.sh` empties the files of `/var/log` but keeps the folders. A service that has to make its own folder again gives it the wrong SELinux label; `tuned-ppd` (power profiles) then fails, only with SELinux enforcing. Test installs with SELinux on.
-- Snapshots window: room is `compsize` of the system with the snapshots minus without, since they share most data. `snapshot-space` has its own polkit action, so looking needs no password.
+- Snapshots: room is `compsize` of the system with the snapshots minus without, since they share most data. `snapshot-space` has its own polkit action, so looking needs no password.
 - fastfetch: a shell function shows the logo as an image in kitty, from the icon that matugen colors. The config keeps the logo as text, because fastfetch shows that of Fedora when it cannot draw an image (console, no pixel size).
 - Terminal: `desktop/shell.sh` (in `/etc/profile.d`) has the prompt, fzf, zoxide and the `ll`, `la`, `lt` aliases. No starship: Fedora lacks it and its Copr was a year behind in December 2026.
 - The welcome window is called "Duxova" in the launcher, as it is useful later too.

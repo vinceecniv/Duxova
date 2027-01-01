@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The question for the disk passphrase, per language, and a small font where the one of the boot screen has no letters.
+"""The questions for the passphrase and the PIN code of the disk, per language, and a small font where the one of the boot screen has no letters.
 
 Usage: boot-prompt.py <output dir>
 """
@@ -10,9 +10,11 @@ here, out = Path(__file__).parent, Path(sys.argv[1])
 CJK = {"ja": "Noto Sans CJK JP", "ko": "Noto Sans CJK KR", "zh": "Noto Sans CJK SC"}
 out.mkdir(parents=True, exist_ok=True)
 for file in sorted((here.parent / "shell/i18n").glob("*.json")):
-    text = json.loads(file.read_text())["boot_passphrase"]
-    if set(text) & set("|&\\:\n"): sys.exit(f"{file.stem}: a character in boot_passphrase that sed or systemd reads as more than text")
-    (out / file.stem).write_text(text + "\n")
+    words = json.loads(file.read_text())
+    lines = [words["boot_passphrase"], words["boot_pin"]]
+    text = "".join(lines)
+    if set(text) & set("|&\\:\n"): sys.exit(f"{file.stem}: a character in boot_passphrase or boot_pin that sed or systemd reads as more than text")
+    (out / file.stem).write_text("\n".join(lines) + "\n")
     if file.stem in CJK:
         from fontTools import subset
         from fontTools.ttLib import TTFont

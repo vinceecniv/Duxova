@@ -37,9 +37,11 @@ p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name"
 p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--tpm", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("args", nargs="*"); a = p.parse_args()
 if a.action == "start":
     vars_ = RUN / f"{a.name}.vars"
-    if not vars_.exists(): shutil.copy(f"/usr/share/edk2/ovmf/OVMF_VARS{'.secboot' if a.tpm else ''}.fd", vars_)
+    # The 2 MB firmware leaves the TPM alone: all PCRs stay zero, and a key bound to them is bound to nothing.
+    firmware, kind = (("_4M.secboot.qcow2", "qcow2") if a.tpm else (".fd", "raw"))
+    if not vars_.exists(): shutil.copy(f"/usr/share/edk2/ovmf/OVMF_VARS{firmware}", vars_)
     cmd = ["qemu-system-x86_64", "-enable-kvm", "-machine", "q35", "-cpu", "host", "-smp", "4", "-m", a.mem,
-           "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/edk2/ovmf/OVMF_CODE.fd", "-drive", f"if=pflash,format=raw,file={vars_}",
+           "-drive", f"if=pflash,format={kind},readonly=on,file=/usr/share/edk2/ovmf/OVMF_CODE{firmware}", "-drive", f"if=pflash,format={kind},file={vars_}",
            *(["-device", "virtio-vga-gl,xres=1280,yres=800", "-display", "gtk,gl=on,show-menubar=off,window-close=on"] if a.window else
              ["-device", "virtio-vga,xres=1280,yres=800", "-display", "none"] if a.no_gl or not Path("/dev/dri/renderD128").exists() else
              ["-device", "virtio-vga-gl,xres=1280,yres=800", "-display", "egl-headless,rendernode=/dev/dri/renderD128"]), "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
@@ -49,7 +51,7 @@ if a.action == "start":
     if a.tpm:  # a TPM 2.0 chip and Secure Boot with Microsoft's keys
         state = RUN / f"{a.name}.tpm"; state.mkdir(exist_ok=True)
         subprocess.run(["swtpm", "socket", "--tpm2", "--tpmstate", f"dir={state}", "--ctrl", f"type=unixio,path={state}/sock", "--daemon", "--terminate"], check=True)
-        cmd = [c.replace("OVMF_CODE.fd", "OVMF_CODE.secboot.fd") for c in cmd]; cmd[cmd.index("q35")] = "q35,smm=on"
+        cmd[cmd.index("q35")] = "q35,smm=on"
         cmd += ["-global", "driver=cfi.pflash01,property=secure,value=on", "-chardev", f"socket,id=tpm,path={state}/sock", "-tpmdev", "emulator,id=tpm0,chardev=tpm", "-device", "tpm-crb,tpmdev=tpm0"]
     if a.disk: cmd += ["-drive", f"file={a.disk},if=virtio,format=qcow2,discard=unmap"]
     if a.iso: cmd += ["-drive", f"file={a.iso},media=cdrom,readonly=on,format=raw"]

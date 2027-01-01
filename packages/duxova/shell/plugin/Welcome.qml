@@ -34,17 +34,21 @@ Page {
         ["Alt+L", I18n.tr("Lock screen")]
     ]
     property var languages: []
-    signal snapshotsRequested
+    readonly property int snapshotsStep: 3
+    property bool snapshotsOpened: false
+    onStepChanged: snapshotsOpened = snapshotsOpened || step === snapshotsStep
 
     title: words.window_name
-    steps: 5
     tabs: [
-        {text: words.tab_start, icon: "waving_hand"},
-        {text: words.look_title, icon: "palette"},
-        {text: words.tab_extras, icon: "extension"},
-        {text: words.tab_system, icon: "deployed_code"},
-        {text: words.tab_more, icon: "more_horiz"}
+        {text: words.tab_start, icon: "waving_hand", accent: "purple", hint: words.hint_start},
+        {text: words.look_title, icon: "palette", accent: "pink", hint: words.hint_look},
+        {text: words.tab_extras, icon: "extension", accent: "green", hint: words.hint_extras},
+        {text: words.tab_backup, icon: "history", accent: "yellow", hint: words.hint_backup},
+        {text: words.disk_title, icon: "encrypted", accent: "orange", hint: words.hint_disk, hidden: known && !info.encrypted},
+        {text: words.tab_system, icon: "deployed_code", accent: "blue", hint: words.hint_system},
+        {text: words.tab_more, icon: "more_horiz", accent: "teal", hint: words.hint_more}
     ]
+    subTitle: sub === "unlock" ? words.tpm_title : words.pass_title
     property int jobs: 0
     busy: jobs > 0
 
@@ -384,16 +388,6 @@ Page {
 
             Extra {
                 page: root
-                iconName: "backup"
-                title: root.words.backup_title
-                subtitle: root.words.backup_text
-                done: root.info.backup_done === true
-                command: ["flatpak", "install", "--noninteractive", "-y", "flathub", "org.gnome.World.PikaBackup"]
-                openCommand: ["flatpak", "run", "org.gnome.World.PikaBackup"]
-            }
-
-            Extra {
-                page: root
                 iconName: "match_case"
                 title: root.words.fonts_title
                 subtitle: root.words.fonts_text
@@ -402,37 +396,6 @@ Page {
                 command: ["pkexec", "/usr/bin/duxova", "--yes", "ms-fonts"]
                 linkText: root.words.license
                 link: "https://corefonts.sourceforge.net/eula.htm"
-            }
-
-            Extra {
-                page: root
-                id: tpm
-                visible: root.info.encrypted === true && root.info.tpm === true
-                iconName: "lock_open"
-                title: root.words.tpm_title
-                subtitle: root.info.secure_boot === false && !done ? root.words.tpm_secure_boot : root.words.tpm_text
-                done: root.info.tpm_done === true
-                ready: root.info.secure_boot === true && passphrase.text !== ""
-                buttonText: root.words.enable
-                input: passphrase.text
-                command: ["pkexec", "/usr/bin/duxova", "tpm", "on"]
-                doneText: root.words.restart_note
-                onFinished: passphrase.text = ""
-
-                body: Item {
-                    visible: !tpm.done && root.info.secure_boot === true
-                    width: parent.width
-                    height: visible ? passphrase.implicitHeight : 0
-                    DTextField {
-                        id: passphrase
-                        x: root.textStart
-                        width: Math.min(320, parent.width - x)
-                        placeholderText: root.words.passphrase
-                        echoMode: TextInput.Password
-                        showPasswordToggle: true
-                        onAccepted: tpm.run()
-                    }
-                }
             }
 
             Extra {
@@ -477,8 +440,84 @@ Page {
         }
     }
 
+    // Made when it is first looked at: it measures the disk.
+    Loader {
+        visible: root.step === root.snapshotsStep
+        active: root.snapshotsOpened
+        width: parent.width
+        sourceComponent: Snapshots {
+            page: root
+        }
+    }
+
     Column {
-        visible: root.step === 3
+        visible: root.step === 4 && root.sub === ""
+        width: parent.width
+        spacing: root.spacing
+
+        SettingsCard {
+            Extra {
+                page: root
+                id: tpm
+                visible: root.info.tpm === true && !root.info.no_passphrase
+                iconName: "lock_open"
+                title: root.words.tpm_title
+                subtitle: root.words[{pin: "tpm_is_pin", auto: "tpm_is_auto"}[root.info.tpm_mode] ?? "tpm_text"]
+                once: false
+                button: false
+                doneText: root.words.restart_note
+                clickable: true
+                showChevron: true
+                onClicked: root.sub = "unlock"
+                onFinished: reader.running = true
+            }
+
+            Extra {
+                page: root
+                id: passphrase
+                iconName: "password"
+                title: root.words.pass_title
+                subtitle: root.info.no_passphrase ? root.words.pass_open : root.words.pass_text
+                once: false
+                button: false
+                command: ["pkexec", "/usr/bin/duxova", "passphrase"]
+                doneText: root.words.pass_done
+                onFinished: reader.running = true
+                clickable: true
+                showChevron: true
+                onClicked: root.sub = "passphrase"
+            }
+
+            // Dux Shell has the switch itself, and a command that only works as the user with sudo.
+            SettingsRow {
+                readonly property bool unsafe: root.info.tpm_mode === "auto"
+                visible: !root.info.no_passphrase
+                iconName: unsafe ? "warning" : "login"
+                title: root.words.login_title
+                subtitle: unsafe ? root.words.login_unsafe : root.words.login_text
+
+                DButton {
+                    visible: root.info.tpm_mode !== "auto" || SettingsData.greeterAutoLogin
+                    variant: "tonal"
+                    text: root.words.key_settings
+                    onClicked: PopoutService.openSettingsWithTab("greeter")
+                }
+            }
+        }
+    }
+
+    Unlock {
+        page: root
+        job: tpm
+    }
+
+    Passphrase {
+        page: root
+        job: passphrase
+    }
+
+    Column {
+        visible: root.step === 5
         width: parent.width
         spacing: root.spacing
 
@@ -565,24 +604,14 @@ Page {
     }
 
     Column {
-        visible: root.step === 4
+        visible: root.step === 6
         width: parent.width
         spacing: root.spacing
 
         SettingsCard {
-            SettingsRow {
-                iconName: "history"
-                title: root.words.snapshots_title
-                subtitle: root.words.snapshots_text
-                DButton {
-                    variant: "tonal"
-                    text: root.words.open
-                    onClicked: root.snapshotsRequested()
-                }
-            }
-
             Report {
                 words: root.words
+                errorColor: root.errorColor
             }
         }
 

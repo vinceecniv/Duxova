@@ -51,7 +51,7 @@ Requires:       (dux-calendar or dux-calendar-git) (dux-edit or dux-edit-git)
 Requires:       (dux-music or dux-music-git)
 Requires:       bibata-cursor-themes kitty fastfetch btop fzf zoxide eza fd-find tldr git-core bash-completion matugen cava python3-libdnf5 wtype wl-clipboard libnotify
 Requires:       xdg-desktop-portal-gtk xdg-user-dirs oo7-daemon oo7-portal pam_oo7 adw-gtk3-theme
-Requires:       qt6-qtmultimedia i2c-tools fprintd-pam cups-pk-helper acl accountsservice
+Requires:       qt6-qtmultimedia i2c-tools fprintd-pam keyutils cups-pk-helper acl accountsservice
 # The Software Depot reads Flatpak through its typelib.
 Requires:       flatpak flatpak-libs python3-gobject-base
 Requires:       mpv-material-osc qalculate
@@ -60,7 +60,7 @@ Requires:       mpv-material-osc qalculate
 
 %package tools
 Summary:        The duxova command and the package repositories of Duxova
-Requires:       python3 dnf5 rpm sudo cabextract
+Requires:       python3 dnf5 rpm sudo cabextract cryptsetup
 %description tools
 Switch window managers and release channels, install drivers.
 
@@ -223,6 +223,10 @@ done
 install -d $share/matugen && install -m644 desktop/matugen/* $share/matugen/
 install -d $share/qss && install -m644 desktop/qss/* $share/qss/
 install -m755 desktop/btrfs-assistant $libexec/btrfs-assistant
+install -m755 desktop/keyring-unlock $libexec/keyring-unlock
+install -Dm644 desktop/duxova-keyring@.service -t %{buildroot}%{_unitdir}
+install -d %{buildroot}%{_unitdir}/user@.service.d
+printf '[Unit]\nWants=duxova-keyring@%%%%i.service\n' > %{buildroot}%{_unitdir}/user@.service.d/duxova-keyring.conf
 # /usr/local goes before the entry of the package itself.
 install -Dm644 desktop/btop.desktop %{buildroot}%{_prefix}/local/share/applications/btop.desktop
 install -Dm644 desktop/btrfs-assistant.desktop %{buildroot}%{_prefix}/local/share/applications/btrfs-assistant.desktop
@@ -280,6 +284,8 @@ desktop-file-validate %{buildroot}/usr/local/share/applications/calamares.deskto
 python3 snapshots/test_snapshot.py
 python3 tools/test_duxova.py
 python3 desktop/test_user_update.py
+python3 desktop/test_keyring_unlock.py
+python3 branding/test_ask_password.py
 
 %post snapshots
 %systemd_post duxova-snapshot-sync.path duxova-boot-sync.service
@@ -385,6 +391,9 @@ done
 %{_datadir}/duxova/matugen
 %{_datadir}/duxova/qss
 %{_libexecdir}/duxova/btrfs-assistant
+%{_libexecdir}/duxova/keyring-unlock
+%{_unitdir}/duxova-keyring@.service
+%{_unitdir}/user@.service.d/duxova-keyring.conf
 %{_prefix}/local/share/applications/btrfs-assistant.desktop
 %{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg
 %{_datadir}/applications/{duxova-*,zz-duxova-*}.desktop
