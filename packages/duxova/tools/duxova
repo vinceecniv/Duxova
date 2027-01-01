@@ -281,7 +281,7 @@ def cmd_nvidia(args):
     secure = subprocess.run(["mokutil", "--sb-state"], capture_output=True, text=True, check=False).stdout
     dnf("install", "akmod-nvidia", "libva-nvidia-driver", "xorg-x11-drv-nvidia-cuda-libs", yes=args.yes)
     code = None
-    if "SecureBoot enabled" in secure:
+    if "SecureBoot enabled" in secure or args.secure_boot:
         subprocess.run(["kmodgenca", "-a"], check=False)
         code = "".join(secrets.choice("123456789") for _ in range(8))
         with tempfile.NamedTemporaryFile("w") as hashed:
@@ -293,7 +293,7 @@ def cmd_nvidia(args):
     subprocess.run(["akmods", "--force"], check=False)
     subprocess.run(["dracut", "--force"], check=False)
     if code:
-        print("Secure Boot is on. The next start shows a blue screen: choose Enroll MOK, Continue, Yes, and type this code.")
+        print("The key for Secure Boot is ready. The next start shows a blue screen: choose Enroll MOK, Continue, Yes, and type this code.")
         print(f"code: {code}")
     print("Done. Restart to use the NVIDIA driver.")
 
@@ -311,6 +311,8 @@ CMDLINE = Path("/etc/kernel/cmdline")
 CRYPTTAB = Path("/etc/crypttab")
 TPM_DRACUT = Path("/etc/dracut.conf.d/50-duxova-tpm.conf")
 TPM_OPTION = "tpm2-device=auto"
+EFI = Path("/sys/firmware/efi")
+TPM_VERSION = Path("/sys/class/tpm/tpm0/tpm_version_major")
 TPM_PCR = Path("/sys/class/tpm/tpm0/pcr-sha256/7")
 PIN_LENGTH, PASSPHRASE_LENGTH = 6, 8
 # Without a passphrase the disk has an empty one, which systemd then tries by itself.
@@ -400,6 +402,14 @@ def secure_boot():
     return False
 
 
+def has_tpm():
+    """Version 1.2 does not do; systemd needs 2.0."""
+    try:
+        return TPM_VERSION.read_text().strip() == "2"
+    except OSError:
+        return False
+
+
 def tpm_mode():
     """"pin", "auto", or "" when the chip is not used."""
     try:
@@ -430,7 +440,7 @@ def cmd_tpm(args):
                 die("the key could not be removed")
     else:
         pin = args.action == "pin"
-        if not Path("/sys/class/tpm/tpm0").exists():
+        if not has_tpm():
             die("this computer has no TPM 2.0 chip, or it is turned off in the firmware settings")
         # Without a PIN code the chip releases the key to anything that starts the same way; without Secure Boot that is anything.
         if not pin and not secure_boot():
@@ -572,7 +582,7 @@ def cmd_info(_args):
         "gaming": installed("steam") or repo_enabled("rpmfusion-nonfree"),
         "fonts_done": MS_FONTS_DIR.is_dir(),
         "input": [language for language, (packages, _) in INPUT.items() if installed(packages[0])],
-        "encrypted": "crypt" in root.split(), "tpm": Path("/sys/class/tpm/tpm0").exists(), "secure_boot": secure_boot(),
+        "encrypted": "crypt" in root.split(), "tpm": has_tpm(), "efi": EFI.exists(), "secure_boot": secure_boot(),
         "tpm_mode": tpm_mode(), "tpm_measures": tpm_measures(), "portable": portable(), "auto_login": auto_login(),
         "no_passphrase": EMPTY_DRACUT.exists(),
         "backup_done": any(Path(base, "app/org.gnome.World.PikaBackup").exists()
@@ -769,7 +779,9 @@ def main():
     channel.add_argument("component", nargs="?", choices=list(COMPONENTS))
     channel.add_argument("channel", nargs="?")
     channel.set_defaults(run=cmd_channel)
-    sub.add_parser("nvidia", help="install the NVIDIA driver").set_defaults(run=cmd_nvidia)
+    nvidia = sub.add_parser("nvidia", help="install the NVIDIA driver")
+    nvidia.add_argument("--secure-boot", action="store_true", help="also prepare its key while Secure Boot is still off")
+    nvidia.set_defaults(run=cmd_nvidia)
     sub.add_parser("ms-fonts", help="download Arial, Verdana, Georgia and other Microsoft fonts").set_defaults(run=cmd_ms_fonts)
     sub.add_parser("gaming", help="install Steam, GameMode and MangoHud").set_defaults(run=cmd_gaming)
     typing = sub.add_parser("input", help="type Chinese, Japanese or Korean")

@@ -22,7 +22,7 @@ Fedora 45 with Dux Shell. Start with README.md; docs/design.md has every decisio
 Works in a VM: encrypted install, snapshots and rollback (also from the boot menu after an interrupted start, and from the window), all of the welcome window, the disk with a passphrase, a PIN code, the chip alone or no passphrase, one password at startup, the login screen, Niri and Umbriel sessions.
 
 Not tested yet:
-- Real hardware, NVIDIA, and Secure Boot with it
+- Real hardware, NVIDIA, and Secure Boot with it (also `duxova nvidia --secure-boot`, for turning it on later)
 - Hyprland, MangoWC, Sway, labwc, Scroll and Miracle WM in daily use (they start)
 - The passphrase and PIN code questions in an install from a new ISO (tested after an update; the PIN code in Dutch only)
 - Dux Files stable on the git runtime; Chinese and Korean input

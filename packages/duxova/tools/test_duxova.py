@@ -121,4 +121,11 @@ class NoPassphrase(unittest.TestCase):
         self.assertTrue(cli.with_keys(same, "secret", ""))
         self.assertFalse(cli.with_keys(same, "other", ""))
 
+class SecurityChip(unittest.TestCase):
+    def test_only_version_2(self):
+        with tempfile.NamedTemporaryFile("w+") as file, mock.patch.object(cli, "TPM_VERSION", Path(file.name)):
+            self.assertFalse(cli.has_tpm())
+            for version, wanted in (("1", False), ("2", True)):
+                Path(file.name).write_text(version + "\n"); self.assertEqual(cli.has_tpm(), wanted)
+
 unittest.main()

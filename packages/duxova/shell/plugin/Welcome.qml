@@ -488,6 +488,44 @@ Page {
                 onClicked: root.sub = "passphrase"
             }
 
+            // What is missing for the security chip, and the way to it.
+            SettingsRow {
+                visible: root.info.tpm === false && !root.info.no_passphrase
+                iconName: "memory"
+                title: root.words.tpm_missing
+                subtitle: root.words.tpm_missing_text
+
+                FirmwareButton {}
+            }
+
+            SettingsRow {
+                visible: root.info.efi === true && root.info.secure_boot === false && !root.info.no_passphrase
+                iconName: "gpp_maybe"
+                title: root.words.sb_off
+                subtitle: root.words.sb_off_text + (root.info.tpm_mode ? " " + root.words.sb_again : "")
+
+                FirmwareButton {
+                    visible: possible && (root.info.nvidia_done !== true || prepare.done)
+                }
+            }
+
+            // A driver from before Secure Boot has no key that the firmware knows, and would not load any more.
+            Extra {
+                page: root
+                id: prepare
+                visible: root.info.efi === true && root.info.secure_boot === false && root.info.nvidia_done === true && !root.info.no_passphrase
+                iconName: "developer_board"
+                title: root.words.sb_nvidia
+                subtitle: root.words.sb_nvidia_text
+                buttonText: root.words.sb_prepare
+                command: ["pkexec", "/usr/bin/duxova", "--yes", "nvidia", "--secure-boot"]
+                onFinished: {
+                    const code = /code: (\d+)/.exec(output);
+                    if (code)
+                        message = root.words.nvidia_code.arg(code[1]);
+                }
+            }
+
             // Dux Shell has the switch itself, and a command that only works as the user with sudo.
             SettingsRow {
                 readonly property bool unsafe: root.info.tpm_mode === "auto"
@@ -500,7 +538,11 @@ Page {
                     visible: root.info.tpm_mode !== "auto" || SettingsData.greeterAutoLogin
                     variant: "tonal"
                     text: root.words.key_settings
-                    onClicked: PopoutService.openSettingsWithTab("greeter")
+                    onClicked: {
+                        // The way the search of the settings does it: to the switch itself, which lights up.
+                        SettingsSearchService.navigateToSection("greeterAutoLogin", true);
+                        PopoutService.openSettingsWithTab("greeter");
+                    }
                 }
             }
         }

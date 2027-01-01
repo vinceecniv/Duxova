@@ -166,6 +166,10 @@ disk of a running system; this takes seconds and setting a passphrase undoes it.
 
 Neither notices a changed `/boot` when the owner types the code afterwards; only a signed UKI would.
 
+The page tells what is missing, with a restart into the firmware settings: no TPM 2.0, or Secure Boot off. Turning on
+Secure Boot later is fine, as shim, GRUB and the kernel are signed by Fedora. It changes PCR 7, so a PIN code from
+before has to be set again. With the NVIDIA driver `duxova nvidia --secure-boot` has to make and enroll its key first.
+
 One password at startup: with automatic login of Dux Shell (Settings > Greeter) the disk's passphrase or PIN code is all
 there is to type; the lock screen still asks for the password. Such a login has no password for the keyring.
 `keyring-unlock` takes what was typed at startup from the kernel's keyring, where systemd keeps it for 2.5 minutes,

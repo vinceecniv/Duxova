@@ -114,7 +114,7 @@ Column {
         Way {
             value: "auto"
             title: root.words.tpm_auto
-            subtitle: root.info.secure_boot === false ? root.words.tpm_secure_boot : root.info.auto_login ? root.words.login_unsafe : root.words.tpm_auto_text
+            subtitle: root.info.secure_boot === false ? root.words.tpm_secure_boot : root.info.tpm_measures === false ? root.words.tpm_blind : root.info.auto_login ? root.words.login_unsafe : root.words.tpm_auto_text
             points: [
                 Point {
                     text: root.words.tpm_disk
