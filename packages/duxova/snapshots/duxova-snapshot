@@ -13,6 +13,7 @@ kernel both have, and hides snapshots without one.
 import argparse
 import contextlib
 import datetime
+import fcntl
 import json
 import os
 import re
@@ -20,12 +21,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SNAPSHOTS = Path(os.environ.get("DUXOVA_SNAPSHOTS", "/.snapshots"))
 BOOT = Path(os.environ.get("DUXOVA_BOOT", "/boot"))
 STATE = Path("/run/duxova")
+CACHE = Path(os.environ.get("DUXOVA_CACHE", "/var/cache/duxova"))
+SPACE_AGE = 24 * 3600
 MENU_LIMIT = 15
 ROOT_SUBVOL = "root"
 SNAP_SUBVOL = "snapshots"
@@ -110,10 +114,41 @@ def measure(compsize, du):
 
 
 def space():
-    """What the snapshots take. They share most data with the system, so only the difference counts."""
-    paths = [str(s["path"]) for s in snapshots()]
-    disk = shutil.disk_usage("/")
-    result = {"used": 0, "free": disk.free, "own": {}}
+    """What the snapshots take: what is known from the last time at once, and then a new one if that is needed.
+
+    Measuring takes a minute with many snapshots. The result is kept as a whole and not per snapshot: they share data,
+    so one more or less changes the size of the others.
+    """
+    CACHE.mkdir(parents=True, exist_ok=True)
+    cache = CACHE / "space.json"
+
+    def known():
+        with contextlib.suppress(OSError, ValueError, KeyError, TypeError):
+            data = json.loads(cache.read_text())
+            fresh = data["of"] == [[s["number"], s["date"]] for s in snapshots()] and 0 <= time.time() - data["time"] < SPACE_AGE
+            return {"used": data["used"], "free": shutil.disk_usage("/").free, "own": data["own"]}, fresh
+        return None, False
+
+    result, fresh = known()
+    if result:
+        yield result
+    if fresh:
+        return
+    with open(CACHE / "space.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # a window that was closed and opened again waits for the first measurement
+        result, fresh = known()
+        if not fresh:
+            found = snapshots()
+            result = measure_space([str(s["path"]) for s in found])
+            new = cache.with_suffix(".new")
+            new.write_text(json.dumps({**result, "time": time.time(), "of": [[s["number"], s["date"]] for s in found]}))
+            new.replace(cache)
+    yield result
+
+
+def measure_space(paths):
+    """They share most data with the system, so only the difference counts."""
+    result = {"used": 0, "free": shutil.disk_usage("/").free, "own": {}}
     if paths:
         idle = ["nice", "ionice", "-c", "idle"]
         def start(*cmd): return subprocess.Popen([*idle, *cmd], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
@@ -413,7 +448,7 @@ def main():
     name = sub.add_parser("rename", help="give a snapshot a name")
     name.add_argument("number", type=int)
     name.add_argument("name")
-    sub.add_parser("space", help="show how much room the snapshots take, as JSON")
+    sub.add_parser("space", help="show how much room the snapshots take, as JSON: the last known, then a new line if it is measured again")
     sub.add_parser("sync", help="update the snapshots in the boot menu")
     sub.add_parser("dnf-pre")
     sub.add_parser("dnf-post")
@@ -447,7 +482,8 @@ def main():
         for snap in snapshots():
             print(f"{snap['number']:>5}  {menu_title(snap)}")
     elif args.command == "space":
-        print(json.dumps(space()))
+        for result in space():
+            print(json.dumps(result), flush=True)
     elif args.command == "create":
         run("snapper", "-c", "root", "create", "-c", "number", "-d", args.description)
         sync()

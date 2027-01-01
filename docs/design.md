@@ -257,7 +257,7 @@ Mozilla's privacy notice comes as a bar instead of a tab.
 - The launcher on Mod and Mod+Space is the Spotlight style (`launcherStyle`); the button in the bar has its own menu.
 - The LUKS mapper is named `duxova`, so the passphrase question shows no long disk id.
 - `build/stage-root.sh` empties the files of `/var/log` but keeps the folders. A service that has to make its own folder again gives it the wrong SELinux label; `tuned-ppd` (power profiles) then fails, only with SELinux enforcing. Test installs with SELinux on.
-- Snapshots: room is `compsize` of the system with the snapshots minus without, since they share most data. `snapshot-space` has its own polkit action, so looking needs no password.
+- Snapshots: room is `compsize` of the system with the snapshots minus without, since they share most data. That takes a minute with many snapshots, so the last result is kept in `/var/cache/duxova` and shown at once; it measures again when the list changed or after a day. `snapshot-space` has its own polkit action, so looking needs no password.
 - fastfetch: a shell function shows the logo as an image in kitty, from the icon that matugen colors. The config keeps the logo as text, because fastfetch shows that of Fedora when it cannot draw an image (console, no pixel size).
 - Terminal: `desktop/shell.sh` (in `/etc/profile.d`) has the prompt, fzf, zoxide and the `ll`, `la`, `lt` aliases. No starship: Fedora lacks it and its Copr was a year behind in December 2026.
 - The welcome window is called "Duxova" in the launcher, as it is useful later too.

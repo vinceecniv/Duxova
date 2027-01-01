@@ -1,4 +1,5 @@
 import importlib.machinery, importlib.util, os, sys, tempfile, unittest
+from unittest import mock
 from pathlib import Path
 sys.dont_write_bytecode = True
 os.environ["TZ"] = "UTC"
@@ -54,6 +55,18 @@ class Space(unittest.TestCase):
     def test_reads_both_tools(self):
         self.assertEqual(snap.measure("Type Perc\nTOTAL       57%     3029458406   5306944950\nnone 100% 17", "")[0], 3029458406)
         self.assertEqual(snap.measure("", "     Total   Exclusive  Set shared  Filename\n5253677056    17207296  3005239296  /.snapshots/12/snapshot\n")[1], {12: 17207296})
+
+    def test_measures_only_when_needed(self):
+        runs = []; found = [{"number": 1, "date": "a", "path": "/1"}]
+        def measured(paths): runs.append(paths); return {"used": len(runs), "free": 1, "own": {1: 5}}
+        with tempfile.TemporaryDirectory() as cache, mock.patch.multiple(snap, CACHE=Path(cache), snapshots=lambda: found, measure_space=measured):
+            used = lambda: [r["used"] for r in snap.space()]
+            self.assertEqual([used(), used()], [[1], [1]])
+            found.append({"number": 2, "date": "b", "path": "/2"})
+            self.assertEqual([used(), used()], [[1, 2], [2]])
+            with mock.patch.object(snap, "SPACE_AGE", 0): self.assertEqual(used(), [2, 3])
+            (Path(cache) / "space.json").write_text("{broken")
+            self.assertEqual(used(), [4])
 
 class Changes(unittest.TestCase):
     def test_compare(self):

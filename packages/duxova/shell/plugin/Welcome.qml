@@ -84,8 +84,13 @@ Page {
         spacing: root.spacing
 
         DShapeHero {
-            id: hero
+            id: banner
             width: parent.width
+            backdrop: Component {
+                Backdrop {
+                    hero: banner
+                }
+            }
 
             Column {
                 width: parent.width
@@ -94,7 +99,7 @@ Page {
                 Wordmark {
                     anchors.horizontalCenter: parent.horizontalCenter
                     height: 80
-                    ink: hero.contentColor
+                    ink: banner.contentColor
                 }
 
                 StyledText {
@@ -103,7 +108,7 @@ Page {
                     text: root.words.welcome_title
                     font.pixelSize: Theme.fontSizeXXLarge
                     font.weight: Theme.fontWeightBold
-                    color: hero.contentColor
+                    color: banner.contentColor
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                 }
@@ -113,7 +118,7 @@ Page {
                     width: parent.width
                     text: root.words.welcome_text
                     font.pixelSize: Theme.fontSizeMedium
-                    color: hero.contentColor
+                    color: banner.contentColor
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                 }
@@ -123,7 +128,7 @@ Page {
                     width: parent.width
                     text: root.info.version ? "Duxova " + root.info.version : " "
                     font.pixelSize: Theme.fontSizeSmall
-                    color: hero.contentColor
+                    color: banner.contentColor
                     opacity: 0.7
                     horizontalAlignment: Text.AlignHCenter
                 }
@@ -593,12 +598,16 @@ Page {
                     doneText: root.words.relogin_note
                     onFinished: reader.running = true
 
-                    DActionButton {
+                    clickable: component.modelData === "apps"
+                    Accessible.description: clickable ? root.words.per_app : ""
+                    onClicked: root.appsOpen = !root.appsOpen
+
+                    DIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: component.modelData === "apps"
-                        iconName: root.appsOpen ? "expand_less" : "expand_more"
-                        tooltipText: root.words.per_app
-                        onClicked: root.appsOpen = !root.appsOpen
+                        name: root.appsOpen ? "expand_less" : "expand_more"
+                        size: Theme.iconSize
+                        color: Theme.surfaceVariantText
                     }
                     DButtonGroup {
                         enabled: root.jobs === 0

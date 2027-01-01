@@ -101,8 +101,9 @@ Column {
         id: measure
         running: true
         command: ["pkexec", "/usr/libexec/duxova/snapshot-space"]
-        stdout: StdioCollector {
-            onStreamFinished: {
+        // First what was known, then the new numbers if it measures again.
+        stdout: SplitParser {
+            onRead: text => {
                 try {
                     root.space = JSON.parse(text);
                 } catch (error) {
@@ -186,7 +187,22 @@ Column {
             visible: root.space !== null || measure.running
             iconName: "hard_drive"
             title: root.words.space_title
-            subtitle: root.space ? root.words.space_text.arg(root.size(root.space.used)).arg(root.size(root.space.free)) : root.words.space_busy
+            minHeight: SettingsMetrics.rowMinHeightTwoLine
+            Accessible.description: measured.words
+
+            // The subtitle of a row cannot have a color per dot. This is in exactly the same place.
+            supporting: Item {
+                width: measured.implicitWidth
+                height: measured.implicitHeight - Theme.spacingXS
+                Waiting {
+                    id: measured
+                    y: -Theme.spacingXS
+                    waiting: root.space === null
+                    words: root.space ? root.words.space_text.arg(root.size(root.space.used)).arg(root.size(root.space.free)) : root.words.space_busy
+                    color: Theme.surfaceVariantText
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
         }
     }
 
@@ -235,12 +251,15 @@ Column {
                 title: root.describe(modelData)
                 subtitle: root.when(modelData.time) + "  ·  #" + modelData.number + (modelData.kept ? "  ·  " + root.words.snap_kept : "")
 
-                DActionButton {
+                clickable: !runner.running
+                onClicked: root.ask(row.modelData.number, row.open ? root.question : "details")
+                Accessible.description: subtitle + ". " + root.words.snap_changes
+
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    enabled: !runner.running
-                    iconName: row.open ? "expand_less" : "expand_more"
-                    tooltipText: root.words.snap_changes
-                    onClicked: root.ask(row.modelData.number, row.open ? root.question : "details")
+                    name: row.open ? "expand_less" : "expand_more"
+                    size: Theme.iconSize
+                    color: Theme.surfaceVariantText
                 }
                 DButton {
                     enabled: !runner.running && !root.restored
@@ -260,9 +279,10 @@ Column {
                         spacing: Theme.spacingXS
                         visible: root.question === "details"
 
-                        StyledText {
+                        Waiting {
                             width: parent.width
-                            text: {
+                            waiting: !root.changes
+                            words: {
                                 const c = root.changes;
                                 if (!c)
                                     return root.words.space_busy;
