@@ -26,3 +26,5 @@ tests/dms-includes.sh          # does Dux Shell accept our default configs?
 - The live session needs `--mem` 3600 or more, an installed system 2800.
 - After running an ISO, remove `/vm/<name>.vars` before booting the installed disk.
 - New packages in a running VM: serve `out/repo` with `python3 -m http.server` in the container, add it as a repo at `http://10.0.2.2:<port>` and run `dnf upgrade --setopt=allow_vendor_change=1 --repo=<name> "duxova-*"`. Then `restorecon /etc/ld.so.cache`, and `systemctl --user restart dms` as the user.
+
+A second screen (`SECOND=1`) is a second graphics card without 3D. Duxova arranges it, but Niri does not draw on it.

@@ -33,7 +33,7 @@ def press(name, combo):
     qmp(name, {"execute": "send-key", "arguments": {"keys": keys, "hold-time": 40}}); time.sleep(0.06)
 
 
-p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--usb"); p.add_argument("--disk")
+p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--usb"); p.add_argument("--port", action="store_true", help="a USB port, for the action plug FILE"); p.add_argument("--disk")
 p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--tpm", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("--second", action="store_true", help="a second screen"); p.add_argument("args", nargs="*"); a = p.parse_args()
 if a.action == "start":
     vars_ = RUN / f"{a.name}.vars"
@@ -57,7 +57,11 @@ if a.action == "start":
     if a.disk: cmd += ["-drive", f"file={a.disk},if=virtio,format=qcow2,discard=unmap"]
     if a.iso: cmd += ["-drive", f"file={a.iso},media=cdrom,readonly=on,format=raw"]
     if a.usb: cmd += ["-drive", f"file={a.usb},if=none,id=stick,format=raw", "-device", "qemu-xhci", "-device", "usb-storage,drive=stick,removable=on,bootindex=1"]
+    if a.port and not a.usb: cmd += ["-device", "qemu-xhci"]
     subprocess.Popen(cmd, stdout=open(RUN / f"{a.name}.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
+elif a.action == "plug":
+    qmp(a.name, {"execute": "blockdev-add", "arguments": {"driver": "raw", "node-name": "stick", "file": {"driver": "file", "filename": a.args[0]}}})
+    qmp(a.name, {"execute": "device_add", "arguments": {"driver": "usb-storage", "id": "stick", "drive": "stick", "removable": True}})
 elif a.action == "shot":
     qmp(a.name, {"execute": "screendump", "arguments": {"filename": a.args[0], "format": "png"}})
 elif a.action == "key":
