@@ -102,6 +102,7 @@
  "snap_manual": "Made by you",
  "snap_before_restore": "Before restoring a snapshot",
  "snap_booted": "You are in snapshot %1 now",
+ "snap_booted_text": "System changes are lost at the next start. Restore it to keep this state.",
  "today": "Today, %1",
  "restore": "Restore",
  "delete": "Delete",

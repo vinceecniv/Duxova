@@ -86,5 +86,8 @@ for field, key in (("Name", "window_name"), ("Comment", "welcome_comment")):
     lines += [f"{field}={english[key]}"] + [f"{field}[{language}]={t[key]}" for language, t in windows.items() if language != "en"]
 # So that the names of its pages find it too.
 lines += [f"Keywords[{language}]={keywords}" + "".join(t[key] + ";" for key in ("snapshots_title", "restore", "tab_backup", "disk_title", "hint_disk")) for language, t in windows.items() if language != "en"]
+# For the notification in a snapshot, which is a shell script: one text per line, in this order.
+for language, t in windows.items():
+    write(f"snapshot-notify/{language}", "".join(t[key] + "\n" for key in ("snap_booted", "snap_booted_text", "restore", "restored", "failed")))
 # The launcher of Dux Shell lists apps by file name, and this window belongs at the end.
 write("zz-duxova-welcome.desktop", "\n".join(lines) + "\n")

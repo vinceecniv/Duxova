@@ -102,6 +102,7 @@
  "snap_manual": "自分で作成",
  "snap_before_restore": "スナップショット復元の前",
  "snap_booted": "現在スナップショット %1 で動作中です",
+ "snap_booted_text": "変更は次の起動で失われます。この状態を保つには復元してください。",
  "today": "今日 %1",
  "restore": "復元",
  "delete": "削除",

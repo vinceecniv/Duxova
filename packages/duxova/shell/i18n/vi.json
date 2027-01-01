@@ -102,6 +102,7 @@
  "snap_manual": "Do bạn tạo",
  "snap_before_restore": "Trước khi khôi phục ảnh chụp nhanh",
  "snap_booted": "Bạn đang ở ảnh chụp nhanh %1",
+ "snap_booted_text": "Thay đổi sẽ mất ở lần khởi động tới. Hãy khôi phục để giữ trạng thái này.",
  "today": "Hôm nay, %1",
  "restore": "Khôi phục",
  "delete": "Xóa",

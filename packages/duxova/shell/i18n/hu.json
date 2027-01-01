@@ -102,6 +102,7 @@
  "snap_manual": "Te készítetted",
  "snap_before_restore": "Pillanatkép visszaállítása előtt",
  "snap_booted": "Most a(z) %1. pillanatképben vagy",
+ "snap_booted_text": "A módosítások a következő indításkor elvesznek. Állítsd vissza, hogy megmaradjanak.",
  "today": "Ma, %1",
  "restore": "Visszaállítás",
  "delete": "Törlés",

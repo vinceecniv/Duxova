@@ -247,6 +247,7 @@ install -m755 snapshots/duxova-snapshot-notify $libexec/snapshot-notify
 install -Dm644 snapshots/duxova-snapshot-notify.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/duxova-snapshot-notify.desktop
 install -Dm644 snapshots/duxova.actions %{buildroot}%{_sysconfdir}/dnf/libdnf5-plugins/actions.d/duxova.actions
 install -m644 snapshots/snapper-root $share/snapper-root
+install -d $share/snapshot-notify && install -m644 translated/snapshot-notify/* $share/snapshot-notify/
 install -Dm755 snapshots/snapshot-space %{buildroot}%{_libexecdir}/duxova/snapshot-space
 install -Dm755 snapshots/42_duxova_snapshots %{buildroot}%{_sysconfdir}/grub.d/42_duxova_snapshots
 install -m755 snapshots/13_duxova_menu %{buildroot}%{_sysconfdir}/grub.d/13_duxova_menu
@@ -282,6 +283,7 @@ install -Dm644 rendered/installer/calamares.svg %{buildroot}/usr/local/share/ico
 %check
 desktop-file-validate %{buildroot}/usr/local/share/applications/calamares.desktop
 python3 snapshots/test_snapshot.py
+python3 snapshots/test_notify.py
 python3 tools/test_duxova.py
 python3 desktop/test_user_update.py
 python3 desktop/test_keyring_unlock.py
@@ -407,6 +409,7 @@ done
 %{_bindir}/duxova-snapshot
 %{_libexecdir}/duxova/snapshot-notify
 %{_datadir}/duxova/snapper-root
+%{_datadir}/duxova/snapshot-notify
 %{_libexecdir}/duxova/snapshot-space
 %{_sysconfdir}/xdg/autostart/duxova-snapshot-notify.desktop
 %config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/actions.d/duxova.actions

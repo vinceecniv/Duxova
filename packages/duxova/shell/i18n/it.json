@@ -102,6 +102,7 @@
  "snap_manual": "Creato da te",
  "snap_before_restore": "Prima del ripristino di uno snapshot",
  "snap_booted": "Ora sei nello snapshot %1",
+ "snap_booted_text": "Le modifiche vanno perse al prossimo avvio. Ripristinalo per mantenere questo stato.",
  "today": "Oggi, %1",
  "restore": "Ripristina",
  "delete": "Elimina",

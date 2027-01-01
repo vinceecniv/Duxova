@@ -102,6 +102,7 @@
  "snap_manual": "Skapad av dig",
  "snap_before_restore": "Före återställning av en ögonblicksbild",
  "snap_booted": "Du är nu i ögonblicksbild %1",
+ "snap_booted_text": "Ändringar försvinner vid nästa start. Återställ den för att behålla det här läget.",
  "today": "I dag, %1",
  "restore": "Återställ",
  "delete": "Ta bort",

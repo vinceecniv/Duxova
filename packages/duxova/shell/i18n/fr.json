@@ -102,6 +102,7 @@
  "snap_manual": "Créé par vous",
  "snap_before_restore": "Avant la restauration d'un instantané",
  "snap_booted": "Vous êtes dans l'instantané %1",
+ "snap_booted_text": "Les modifications seront perdues au prochain démarrage. Restaurez-le pour garder cet état.",
  "today": "Aujourd'hui, %1",
  "restore": "Restaurer",
  "delete": "Supprimer",

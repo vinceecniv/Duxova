@@ -1,12 +1,23 @@
 #!/usr/bin/sh
-# Shown at login in a snapshot booted from the GRUB menu.
+# Shown at login in a snapshot booted from the GRUB menu, in the language of the user.
 number=$(duxova-snapshot status) || exit 0
-answer=$(notify-send -a Duxova -i duxova-logo -u critical -A restore="Restore this snapshot" \
-    "You are in snapshot $number" \
-    "Changes to the system are lost at the next restart. Restore the snapshot to keep this state.")
+texts=${TEXTS:-/usr/share/duxova/snapshot-notify}
+language=${LC_ALL:-${LC_MESSAGES:-$LANG}}; language=${language%%[_.@]*}
+[ -f "$texts/$language" ] || language=en
+{ read -r title; read -r text; read -r restore; read -r restored; read -r failed; } < "$texts/$language"
+# Puts $2 in the place of %1.
+fill() { printf '%s%s%s' "${1%%\%1*}" "$2" "${1#*\%1}"; }
+notify() { notify-send -a Duxova -i duxova-logo "$@"; }
+
+# At login this runs before Dux Shell can show anything, and then the notification would be lost.
+tries=0
+until busctl --user status org.freedesktop.Notifications > /dev/null 2>&1 || [ $((tries += 1)) -gt 60 ]; do sleep 1; done
+
+answer=$(notify -u critical -A restore="$restore" "$(fill "$title" "$number")" "$text")
 [ "$answer" = restore ] || exit 0
-if pkexec /usr/bin/duxova-snapshot rollback --yes "$number"; then
-    notify-send -a Duxova -i duxova-logo "Snapshot $number is restored" "Restart to use the restored system."
-else
-    notify-send -a Duxova -i duxova-logo -u critical "Restoring failed" "Run: duxova-snapshot rollback $number"
-fi
+error=$(pkexec /usr/bin/duxova-snapshot rollback --yes "$number" 2>&1 > /dev/null); status=$?
+case $status in
+    0) notify "$restore" "$restored" ;;  # a long title is cut off
+    126) ;;  # the question for the password was closed
+    *) notify -u critical "$restore" "$(fill "$failed" "$(printf '%s' "$error" | tail -n 1)")" ;;
+esac
