@@ -1,0 +1,359 @@
+#!/usr/bin/python3
+"""The answer file of Duxova: what somebody chose before the installation.
+
+It lies in a reserved part of the ISO, so it works the same on a stick and in an ISO for a virtual machine.
+docs/answers.md describes the format. Every answer is optional; one that is missing or wrong is asked as usual.
+
+answers check FILE           say what is wrong with a file (JSON)
+answers put TARGET FILE      put a file in an ISO or on a stick
+answers show TARGET          print the file that is in it, without the secrets
+answers erase [TARGET]       empty the reserved part
+answers live                 at the start of the live session: language, keyboard, networks and the installer
+answers installed ROOT USER  after the installation: settings of the new system
+"""
+import json
+import os
+import re
+import stat
+import struct
+import subprocess
+import sys
+import uuid
+from pathlib import Path
+
+VERSION = 1
+MAGIC = b"DUXOVA-ANSWERS\n"
+PARTITION = uuid.UUID("3b2f7c64-9a1e-4d0b-8c55-d0c0a7a45001")  # the type of the reserved part, see build/stage-iso.sh
+WINDOW_MANAGERS = ("niri", "hyprland", "mango", "sway", "labwc", "scroll", "miracle", "umbriel")
+# What Dux Shell offers; it shows any other time as "never".
+TIMEOUTS = (0, 15, 30, 60, 120, 180, 300, 600, 900, 1200, 1800, 3600, 5400, 7200, 10800)
+DAYS = ("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
+SECRETS = ("password", "password_hash", "passphrase")
+
+
+# --- the reserved part
+
+def reserved(file):
+    """Offset and size of the reserved part, from the partition table: a CD drive has no partition devices."""
+    for block in (512, 2048, 4096):
+        file.seek(block); header = file.read(92)
+        if header[:8] != b"EFI PART": continue
+        start, count, size = struct.unpack("<QII", header[72:88])
+        if not 128 <= size <= 4096 or count > 1024: return None
+        file.seek(start * block); table = file.read(count * size)
+        for i in range(0, len(table), size):
+            if table[i:i + 16] == PARTITION.bytes_le:
+                first, last = struct.unpack("<QQ", table[i + 32:i + 48])
+                return first * block, (last - first + 1) * block
+    return None
+
+
+def read(target):
+    """The answers in an ISO or on a stick, or None."""
+    with open(target, "rb") as file:
+        place = reserved(file)
+        if not place: return None
+        file.seek(place[0]); data = file.read(place[1])
+    if not data.startswith(MAGIC): return None
+    answers = json.loads(data[len(MAGIC):].rstrip(b"\0"))
+    if not isinstance(answers, dict): raise ValueError("not a list of answers")
+    return answers
+
+
+def write(target, data):
+    with open(target, "r+b") as file:
+        place = reserved(file)
+        if not place: raise ValueError(f"{target} has no place for answers")
+        if len(data) > place[1]: raise ValueError(f"the answers do not fit: {len(data)} of {place[1]} bytes")
+        file.seek(place[0]); file.write(data.ljust(place[1], b"\0")); file.flush(); os.fsync(file.fileno())
+
+
+def pack(answers):
+    return MAGIC + json.dumps(answers, ensure_ascii=False).encode()
+
+
+# --- what a good answer is
+
+def text(pattern, most=255):
+    def test(value): return isinstance(value, str) and len(value) <= most and re.fullmatch(pattern, value) is not None
+    return test
+
+
+def one_of(*values): return lambda value: isinstance(value, str) and value in values
+def yes_no(value): return isinstance(value, bool)
+def minutes(value): return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1440
+def zone(value): return text(r"[A-Za-z_]+(/[A-Za-z0-9_+-]+){1,2}")(value) and Path("/usr/share/zoneinfo", value).is_file()
+
+
+PLAIN = r"[^\x00-\x1f\x7f]+"  # one line
+POWER = {"screen_off": minutes, "lock": minutes, "sleep": minutes}
+FORMAT = {
+    "duxova_answers": lambda value: value == VERSION,
+    "unattended": yes_no,
+    "system": {"language": text(r"[a-z]{2,3}_[A-Z]{2}"), "time_zone": zone, "hostname": text(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"),
+               "keyboard": {"layout": text(r"[a-z]{2,10}"), "variant": text(r"[A-Za-z0-9_-]*", 40)}},
+    "user": {"full_name": text(r"[^\x00-\x1f\x7f:,]+"), "name": text(r"[a-z_][a-z0-9_-]{0,30}"), "password_hash": text(r"\$(y|6|2b)\$[./A-Za-z0-9$=,]+")},
+    "desktop": {"window_manager": one_of(*WINDOW_MANAGERS)},
+    "disk": {"erase": yes_no, "serial": text(PLAIN), "encrypt": yes_no, "passphrase": text(PLAIN)},
+    "wifi": [{"name": lambda value: isinstance(value, str) and 0 < len(value.encode()) <= 32 and re.fullmatch(PLAIN, value) is not None,
+              "password": text(r"[\x20-\x7e]{8,63}|[0-9a-fA-F]{64}"), "security": one_of("wpa", "wpa3", "open"), "hidden": yes_no}],
+    "settings": {"power": {"plugged_in": POWER, "battery": POWER}, "theme": one_of("light", "dark"), "clock": one_of("12h", "24h"),
+                 "temperature": one_of("celsius", "fahrenheit"), "first_day_of_week": one_of(*DAYS)},
+}
+
+
+def sift(value, form=FORMAT, where=""):
+    """(the good answers, [what is left out])."""
+    if callable(form): return (value, []) if form(value) else (None, [f"{where}: not a valid answer"])
+    if isinstance(form, list):
+        if not isinstance(value, list): return None, [f"{where}: not a list"]
+        good, bad = [], []
+        for i, item in enumerate(value):
+            g, b = sift(item, form[0], f"{where}[{i}]"); bad += b
+            if g and not b: good.append(g)  # half a network is no network
+        return good, bad
+    if not isinstance(value, dict): return None, [f"{where or 'file'}: not a group of answers"]
+    good, bad = {}, []
+    for key, item in value.items():
+        path = f"{where}.{key}" if where else str(key)
+        if key not in form: bad.append(f"{path}: unknown"); continue
+        if item is None: continue  # left open on purpose
+        g, b = sift(item, form[key], path); bad += b
+        if g is not None: good[key] = g
+    return good, bad
+
+
+def sound(answers):
+    """The good answers of a file, with what is left out. A file of another version is left alone."""
+    if answers.get("duxova_answers") != VERSION: return {}, [f"duxova_answers: this version of Duxova reads {VERSION}"]
+    good, bad = sift(answers)
+    for network in good.get("wifi", []):
+        if network.get("security") != "open" and "password" not in network: bad.append("wifi: a network without a password")
+    good["wifi"] = [n for n in good.get("wifi", []) if n.get("name") and (n.get("security") == "open" or "password" in n)]
+    # A variant belongs to a layout.
+    if "layout" not in good.get("system", {}).get("keyboard", {}): good.get("system", {}).pop("keyboard", None)
+    return good, bad
+
+
+def without_secrets(value):
+    if isinstance(value, list): return [without_secrets(v) for v in value]
+    if not isinstance(value, dict): return value
+    return {k: "(hidden)" if k in SECRETS and v else without_secrets(v) for k, v in value.items()}
+
+
+# --- the live session
+
+def disks():
+    """The disks somebody can install on: not the one this system runs from, and nothing that can be read only."""
+    out = json.loads(subprocess.run(["lsblk", "-Jbdo", "PATH,TYPE,RO,SIZE,SERIAL"], capture_output=True, text=True, check=True).stdout)
+    live = live_disk()
+    return [d for d in out["blockdevices"] if d["type"] == "disk" and not d["ro"] and d["size"] >= 20 << 30 and d["path"] != live
+            and not d["path"].startswith(("/dev/zram", "/dev/loop"))]
+
+
+def live_disk():
+    """The stick or CD drive that this live session started from."""
+    source = subprocess.run(["findmnt", "-no", "SOURCE", "/run/initramfs/live"], capture_output=True, text=True).stdout.strip()
+    if not source: return None
+    parent = subprocess.run(["lsblk", "-no", "PKNAME", source], capture_output=True, text=True).stdout.split()
+    return f"/dev/{parent[0]}" if parent else source
+
+
+def choose_disk(disk, found):
+    """The one disk that is meant. With more than one, the answers must say which."""
+    if "serial" in disk: found = [d for d in found if (d.get("serial") or "").strip() == disk["serial"].strip()]
+    return found[0]["path"] if len(found) == 1 else None
+
+
+def is_empty(path):
+    """No partitions and no file system. Anything unclear counts as not empty."""
+    result = subprocess.run(["wipefs", "--noheadings", path], capture_output=True, text=True)
+    return result.returncode == 0 and not result.stdout.strip()
+
+
+def virtual():
+    return subprocess.run(["systemd-detect-virt", "--vm", "--quiet"]).returncode == 0
+
+
+def installer(answers, disk, hands_off):
+    """{config file: settings} for Calamares and the pages that need no more questions."""
+    system, user, wanted = answers.get("system", {}), answers.get("user", {}), answers.get("disk", {})
+    config, done = {}, []
+    if "language" in system:
+        # Or the country of the network would choose the language.
+        config["welcome"] = {"geoip": {"style": "none"}}; done.append("welcome")
+    if "time_zone" in system:
+        region, place = system["time_zone"].split("/", 1)
+        config["locale"] = {"region": region, "zone": place, "geoip": {"style": "none"}}; done.append("locale")
+    if "keyboard" in system: config["keyboard"] = {"guessLayout": False}; done.append("keyboard")
+    if "window_manager" in answers.get("desktop", {}):
+        config["packagechooser_wm"] = {"default": answers["desktop"]["window_manager"]}; done.append("packagechooser@wm")
+    partition = {}
+    if "encrypt" in wanted: partition["preCheckEncryption"] = wanted["encrypt"]
+    if disk and wanted.get("erase"):
+        partition |= {"initialPartitioningChoice": "erase", "initialDevice": disk}
+        if wanted.get("encrypt") and "passphrase" in wanted: partition["initialPassphrase"] = wanted["passphrase"]
+        # Without an answer about the encryption, or without its passphrase, this page still has a question.
+        if wanted.get("encrypt") is False or "initialPassphrase" in partition: done.append("partition")
+    if partition: config["partition"] = partition
+    users = {}
+    presets = {name: {"value": user[key], "editable": True} for name, key in (("fullName", "full_name"), ("loginName", "name")) if key in user}
+    if presets: users["presets"] = presets
+    if "password_hash" in user: users["userPasswordHash"] = user["password_hash"]
+    if "hostname" in system: users["hostname"] = {"location": "EtcFile", "writeHostsFile": True, "template": system["hostname"]}
+    if users: config["users"] = users
+    if all(key in user for key in ("full_name", "name", "password_hash")): done.append("users")
+    settings = {}
+    # Nobody needs to confirm anything only where nothing can be lost.
+    if hands_off and {"welcome", "locale", "keyboard", "packagechooser@wm", "partition", "users"} <= set(done):
+        done.append("summary"); settings["prompt-install"] = False
+    return config, done, settings
+
+
+def configure(folder, config, done, settings):
+    import yaml
+    for name, changes in config.items():
+        path = folder / "modules" / f"{name}.conf"; path.touch(); path.chmod(0o600)  # it can hold a passphrase
+        path.write_text(yaml.safe_dump(yaml.safe_load(path.read_text()) | changes, allow_unicode=True, sort_keys=False))
+    path = folder / "settings.conf"; main = yaml.safe_load(path.read_text()) | settings
+    for page in done:
+        module, _, name = page.partition("@"); name = name or module
+        for instance in main["instances"]:
+            if (instance["module"], instance["id"]) == (module, name): instance["autoProceed"] = True; break
+        else: main["instances"].append({"id": name, "module": module, "autoProceed": True})
+    path.write_text(yaml.safe_dump(main, allow_unicode=True, sort_keys=False))
+
+
+def connection(network):
+    """A NetworkManager profile. Names and passwords are written as it reads them back."""
+    name = ";".join(str(b) for b in network["name"].encode()) + ";"
+    lines = ["[connection]", f"id={keyfile(network['name'])}", f"uuid={uuid.uuid4()}", "type=wifi", "", "[wifi]", f"ssid={name}", "mode=infrastructure"]
+    if network.get("hidden"): lines.append("hidden=true")
+    if network.get("security") != "open":
+        kind = "sae" if network.get("security") == "wpa3" else "wpa-psk"
+        lines += ["", "[wifi-security]", f"key-mgmt={kind}", f"psk={keyfile(network['password'])}"]
+    return "\n".join([*lines, "", "[ipv4]", "method=auto", "", "[ipv6]", "method=auto", ""])
+
+
+def keyfile(value):
+    value = value.replace("\\", "\\\\")
+    return re.sub(r"^ | $", r"\\s", value)
+
+
+def write_networks(networks, folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    for i, network in enumerate(networks):
+        path = folder / f"duxova-{i + 1}.nmconnection"
+        path.touch(); path.chmod(0o600); path.write_text(connection(network))
+
+
+def known_locale(wanted):
+    """Not every pair of a language and a country exists, such as English in the Netherlands."""
+    have = subprocess.run(["locale", "-a"], capture_output=True, text=True).stdout.split()
+    have = [name.split(".")[0] for name in have if name.endswith(".utf8")]
+    language = wanted.split("_")[0]; usual = {"en": "en_US", "pt": "pt_BR", "zh": "zh_CN"}.get(language, f"{language}_{language.upper()}")
+    return next((name for name in (wanted, usual, *(n for n in have if n.startswith(f"{language}_")), "en_US") if name in have), "en_US")
+
+
+def live_system(system, root=Path("/")):
+    """Language, time and keyboard of the live session itself."""
+    if "language" in system:
+        language = known_locale(system["language"])
+        (root / "etc/locale.conf").write_text(f"LANG={language}.UTF-8\n")
+        # systemd read that file before we wrote it.
+        if root == Path("/"): subprocess.run(["systemctl", "set-environment", f"LANG={language}.UTF-8"])
+    if "time_zone" in system:
+        clock = root / "etc/localtime"; clock.unlink(missing_ok=True); clock.symlink_to(f"/usr/share/zoneinfo/{system['time_zone']}")
+    keyboard = system.get("keyboard")
+    if keyboard:
+        path = root / "etc/X11/xorg.conf.d/00-keyboard.conf"
+        found = re.sub(r'("XkbLayout" )"[^"]*"', rf'\1"{keyboard["layout"]}"\n  Option "XkbVariant" "{keyboard.get("variant", "")}"', path.read_text())
+        path.write_text(found)
+        with open(root / "etc/environment", "a") as file:
+            file.write(f"XKB_DEFAULT_LAYOUT={keyboard['layout']}\n" + (f"XKB_DEFAULT_VARIANT={keyboard['variant']}\n" if keyboard.get("variant") else ""))
+
+
+def live():
+    target = live_disk()
+    answers = read(target) if target else None
+    if answers is None: print("no answers"); return
+    good, bad = sound(answers)
+    for line in bad: print(f"left out: {line}")
+    if not good: return
+    live_system(good.get("system", {}))
+    write_networks(good.get("wifi", []), Path("/etc/NetworkManager/system-connections"))
+    disk = choose_disk(good.get("disk", {}), disks())
+    hands_off = bool(good.get("unattended") and disk and virtual() and is_empty(disk))
+    config, done, settings = installer(good, disk, hands_off)
+    configure(Path("/etc/calamares"), config, done, settings)
+    state = Path("/run/duxova/answers.json"); state.parent.mkdir(exist_ok=True); state.touch(); state.chmod(0o600); state.write_text(json.dumps(good))
+    print(f"answered: {', '.join(done) or 'nothing of the installer'}" + ("; installs by itself" if "summary" in done else ""))
+
+
+# --- the installed system
+
+def closest(value):
+    """A time that Dux Shell offers. Never becomes never, and anything else stays a time."""
+    seconds = value * 60
+    return 0 if not seconds else min(TIMEOUTS[1:], key=lambda t: abs(t - seconds))
+
+
+def dux(settings):
+    """(settings.json, session.json) of Dux Shell for these answers."""
+    shell, session = {}, {}
+    for source, prefix in (("plugged_in", "ac"), ("battery", "battery")):
+        for key, name in (("screen_off", "MonitorTimeout"), ("lock", "LockTimeout"), ("sleep", "SuspendTimeout")):
+            value = settings.get("power", {}).get(source, {}).get(key)
+            if value is not None: shell[prefix + name] = closest(value)
+    if "clock" in settings: shell["clockFormat"] = settings["clock"]
+    if "temperature" in settings: shell["useFahrenheit"] = settings["temperature"] == "fahrenheit"
+    if "first_day_of_week" in settings: shell["firstDayOfWeek"] = DAYS.index(settings["first_day_of_week"])
+    if "theme" in settings: session["isLightMode"] = settings["theme"] == "light"
+    return shell, session
+
+
+def installed(root, user):
+    state = Path("/run/duxova/answers.json")
+    if not state.exists(): return
+    answers = json.loads(state.read_text())
+    entry = next((line.split(":") for line in (root / "etc/passwd").read_text().splitlines() if line.startswith(f"{user}:")), None)
+    if not entry: raise ValueError(f"no account {user}")
+    home = root / entry[5].lstrip("/")
+    for name, changes in zip((".config/dms/settings.json", ".local/state/dms/session.json"), dux(answers.get("settings", {}))):
+        path = home / name
+        if not changes: continue
+        path.write_text(json.dumps((json.loads(path.read_text()) if path.exists() else {}) | changes, indent=2, ensure_ascii=False) + "\n")
+        os.chown(path, int(entry[2]), int(entry[3]))
+
+
+# --- commands
+
+def main(arguments):
+    try:
+        match arguments:
+            case ["check", file]:
+                bad = sound(json.loads(Path(file).read_text()))[1]
+                print("\n".join(bad) or "good"); return bool(bad)
+            case ["put", target, file]:
+                answers = json.loads(Path(file).read_text()); bad = sound(answers)[1]
+                if bad: print("\n".join(bad), file=sys.stderr); return 1
+                write(target, pack(answers))
+            case ["show", target]:
+                answers = read(target)
+                print("no answers" if answers is None else json.dumps(without_secrets(answers), indent=2, ensure_ascii=False))
+            case ["erase", target]: write(target, b"")
+            case ["erase"]:
+                # A CD drive cannot be written; an ISO for a virtual machine keeps its answers.
+                target = live_disk()
+                if target and stat.S_ISBLK(os.stat(target).st_mode) and read(target) is not None:
+                    if Path(f"/sys/class/block/{Path(target).name}/ro").read_text().strip() == "1": print("read only"); return 0
+                    write(target, b""); print("erased")
+            case ["live"]: live()
+            case ["installed", root, user]: installed(Path(root), user)
+            case _: print(__doc__.strip(), file=sys.stderr); return 2
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as error:
+        print(f"answers: {error}", file=sys.stderr); return 1
+    return 0
+
+
+if __name__ == "__main__": sys.exit(main(sys.argv[1:]))

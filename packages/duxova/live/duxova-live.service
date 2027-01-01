@@ -1,6 +1,6 @@
 [Unit]
 Description=Prepare the Duxova live session
-Before=greetd.service display-manager.service
+Before=greetd.service display-manager.service NetworkManager.service
 ConditionKernelCommandLine=rd.live.image
 
 [Service]

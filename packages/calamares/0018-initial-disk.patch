@@ -1,0 +1,135 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Fri, 1 Jan 2027 12:00:00 +0100
+Subject: [PATCH] Select a disk and fill in a passphrase beforehand
+
+initialDevice and initialPassphrase in partition.conf. The initial choice, such as
+erasing, then counts for that disk only.
+---
+diff --git a/src/modules/partition/Config.cpp b/src/modules/partition/Config.cpp
+index b2f8878..1f57f3e 100644
+--- a/src/modules/partition/Config.cpp
++++ b/src/modules/partition/Config.cpp
+@@ -445,6 +445,8 @@ Config::setConfigurationMap( const QVariantMap& configurationMap )
+ 
+     m_allowManualPartitioning = Calamares::getBool( configurationMap, "allowManualPartitioning", true );
+     m_preCheckEncryption = Calamares::getBool( configurationMap, "preCheckEncryption", false );
++    m_initialDevice = Calamares::getString( configurationMap, "initialDevice" );
++    m_initialPassphrase = Calamares::getString( configurationMap, "initialPassphrase" );
+     m_showNotEncryptedBootMessage = Calamares::getBool( configurationMap, "showNotEncryptedBootMessage", true );
+     m_requiredPartitionTableType = Calamares::getStringList( configurationMap, "requiredPartitionTableType" );
+ 
+diff --git a/src/modules/partition/Config.h b/src/modules/partition/Config.h
+index d2dfec6..500cdce 100644
+--- a/src/modules/partition/Config.h
++++ b/src/modules/partition/Config.h
+@@ -159,6 +159,16 @@ public:
+      */
+     bool preCheckEncryption() const { return m_preCheckEncryption; }
+ 
++    /** @brief The disk (e.g. /dev/sda) to select first.
++     *
++     * With this set, *initialPartitioningChoice* is only for that disk, so that
++     * an answer about one disk never selects the erasing of another.
++     */
++    QString initialDevice() const { return m_initialDevice; }
++
++    /// @brief Passphrase to fill in when the encryption is pre-checked
++    QString initialPassphrase() const { return m_initialPassphrase; }
++
+     /// @brief Show "Boot partition not encrypted" warning (not explicitly disabled in the config file)?
+     bool showNotEncryptedBootMessage() const { return m_showNotEncryptedBootMessage; }
+ 
+@@ -221,6 +231,8 @@ private:
+     bool m_allowZfsEncryption = true;
+     bool m_allowManualPartitioning = true;
+     bool m_preCheckEncryption = false;
++    QString m_initialDevice;
++    QString m_initialPassphrase;
+     bool m_showNotEncryptedBootMessage = true;
+     bool m_isLVMEnabled = true;
+     QStringList m_essentialMounts;
+diff --git a/src/modules/partition/gui/ChoicePage.cpp b/src/modules/partition/gui/ChoicePage.cpp
+index 17840b3..7ef9099 100644
+--- a/src/modules/partition/gui/ChoicePage.cpp
++++ b/src/modules/partition/gui/ChoicePage.cpp
+@@ -54,6 +54,7 @@
+ #include <QFutureWatcher>
+ #include <QLabel>
+ #include <QListView>
++#include <QTimer>
+ #include <QtConcurrent/QtConcurrent>
+ 
+ using Calamares::Partition::findPartitionByPath;
+@@ -192,6 +193,15 @@ ChoicePage::init( PartitionCoreModule* core )
+                  m_drivesCombo->setCurrentIndex( m_lastSelectedDeviceIndex );
+              } );
+     setModelToComboBox( m_drivesCombo, core->deviceModel() );
++    for ( int i = 0; !m_config->initialDevice().isEmpty() && i < core->deviceModel()->rowCount(); ++i )
++    {
++        const auto* device = core->deviceModel()->deviceForIndex( core->deviceModel()->index( i ) );
++        if ( device && device->deviceNode() == m_config->initialDevice() )
++        {
++            m_drivesCombo->setCurrentIndex( i );
++            break;
++        }
++    }
+ 
+     connect( m_drivesCombo, qOverload< int >( &QComboBox::currentIndexChanged ), this, &ChoicePage::applyDeviceChoice );
+     connect( m_encryptWidget, &EncryptWidget::stateChanged, this, &ChoicePage::onEncryptWidgetStateChanged );
+@@ -454,7 +464,9 @@ ChoicePage::continueApplyDeviceChoice()
+     if ( m_lastSelectedDeviceIndex != m_drivesCombo->currentIndex() )
+     {
+         m_lastSelectedDeviceIndex = m_drivesCombo->currentIndex();
+-        m_config->setInstallChoice( m_config->initialInstallChoice() );
++        const bool allowed
++            = m_config->initialDevice().isEmpty() || currd->deviceNode() == m_config->initialDevice();
++        m_config->setInstallChoice( allowed ? m_config->initialInstallChoice() : InstallChoice::NoChoice );
+         checkInstallChoiceRadioButton( m_config->installChoice() );
+     }
+ 
+@@ -1132,6 +1144,12 @@ ChoicePage::updateActionChoicePreview( InstallChoice choice )
+             if ( m_config->preCheckEncryption() && !m_preCheckActivated )
+             {
+                 m_encryptWidget->setEncryptionCheckbox( true );
++                if ( !m_config->initialPassphrase().isEmpty() )
++                {
++                    // Afterwards, because a complete passphrase makes the plan for the disk again.
++                    QTimer::singleShot(
++                        0, this, [ this ] { m_encryptWidget->setPassphrase( m_config->initialPassphrase() ); } );
++                }
+                 m_preCheckActivated = true;
+             }
+         }
+diff --git a/src/modules/partition/gui/EncryptWidget.cpp b/src/modules/partition/gui/EncryptWidget.cpp
+index d04a08c..f2e890d 100644
+--- a/src/modules/partition/gui/EncryptWidget.cpp
++++ b/src/modules/partition/gui/EncryptWidget.cpp
+@@ -140,6 +140,14 @@ EncryptWidget::passphrase() const
+     return QString();
+ }
+ 
++void
++EncryptWidget::setPassphrase( const QString& passphrase )
++{
++    m_ui->m_passphraseLineEdit->setText( passphrase );
++    m_ui->m_confirmLineEdit->setText( passphrase );
++    onPassphraseEdited();
++}
++
+ void
+ EncryptWidget::retranslate()
+ {
+diff --git a/src/modules/partition/gui/EncryptWidget.h b/src/modules/partition/gui/EncryptWidget.h
+index 6f3db75..37d6a1c 100644
+--- a/src/modules/partition/gui/EncryptWidget.h
++++ b/src/modules/partition/gui/EncryptWidget.h
+@@ -52,6 +52,8 @@ public:
+     void setFilesystem( const FileSystem::Type fs );
+ 
+     QString passphrase() const;
++    /// @brief Fill in both fields
++    void setPassphrase( const QString& passphrase );
+ 
+     void retranslate();
+ 

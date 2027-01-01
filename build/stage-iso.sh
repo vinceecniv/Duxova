@@ -52,12 +52,16 @@ printf '[autorun]\r\nicon=duxova.ico\r\nlabel=Duxova %s\r\n' "$version" > "$iso/
 printf '[Volume Info]\nName=Duxova %s\nIconFile=duxova.png\n' "$version" > "$iso/.xdg-volume-info"
 sed "s/@VERSION@/$version/; s/@DATE@/$(date +%F)/; s/\$/\r/" /src/image/README.txt > "$iso/README.txt"
 
+# The place for an answer file (docs/answers.md), at the end so that the drive check can leave it out.
+rm -f /work/answers.img; truncate -s 16M /work/answers.img
+
 name=Duxova-$version-$date-x86_64$suffix.iso
 xorriso -as mkisofs -quiet -V "$label" -iso-level 3 -R -J -joliet-long -o "/out/$name.new" \
   -publisher "Duxova" -appid "Duxova $version, built $(date +%F)" -p "Duxova build/build-iso.sh" \
   -append_partition 2 0xef /work/efi.img -appended_part_as_gpt -partition_offset 16 \
+  -append_partition 3 "$(python3 -c 'import runpy; print(runpy.run_path("/src/packages/duxova/installer/answers")["PARTITION"])')" /work/answers.img \
   -eltorito-alt-boot -e --interval:appended_partition_2:all:: -no-emul-boot "$iso"
-implantisomd5 "/out/$name.new" > /dev/null; checkisomd5 "/out/$name.new"
+python3 /src/build/implant-md5.py "/out/$name.new"; checkisomd5 "/out/$name.new"
 mv "/out/$name.new" "/out/$name"  # a VM may still read the old one
 # Only the newest test version stays; a version without -test is left alone.
 if [ -n "$suffix" ]; then for old in /out/Duxova-*-test.iso; do [ "$old" = "/out/$name" ] || rm -f "$old" "$old.sha256"; done; fi

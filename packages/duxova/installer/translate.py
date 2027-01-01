@@ -2,7 +2,7 @@
 """Put the texts of i18n/<language>.json in the installer files.
 
 Usage: translate.py <output dir>
-Writes modules/{welcome,packagechooser_wm,shellprocess_finish}.conf, strings.js
+Writes modules/{welcome,packagechooser_wm,shellprocess_*}.conf, strings.js
 (for show.qml), calamares.desktop and DuxovaAbout.qml. JSON is valid YAML, so quoting is safe.
 """
 import html, json, sys
@@ -50,7 +50,7 @@ items = "".join(f"  - id: {wm}\n" + translated("name", lambda t: f"{name} {t['re
                 + f'    screenshot: "/usr/share/calamares/branding/duxova/wm-{wm}.png"\n' for wm, name in NAMES.items())
 fill("packagechooser_wm.conf", "# @LABELS@\n", translated("step", lambda t: t["step"], 2))
 source = (out / "modules/packagechooser_wm.conf").read_text(); write("modules/packagechooser_wm.conf", source.replace("# @ITEMS@\n", items))
-fill("shellprocess_finish.conf", "# @NAME@\n", translated("name", lambda t: t["finishing"], 2))
+for job in ("answers", "finish", "erase"): fill(f"shellprocess_{job}.conf", "# @NAME@\n", translated("name", lambda t: t["finishing"], 2))
 fill("welcome.conf", "# @INTRODUCTION@\n", translated("introduction", introduction, 0))
 slides = {language: [[t[f"slide{i}_title"], t[f"slide{i}_text"]] for i in (1, 8, 2, 3, 4, 5, 6, 7)] for language, t in {"en": en, **texts}.items()}
 write("strings.js", ".pragma library\nvar slides = " + json.dumps(slides, ensure_ascii=False) + ";\n")

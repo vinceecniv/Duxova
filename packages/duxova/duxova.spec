@@ -14,7 +14,7 @@ Source1:        plugins.tar.gz
 BuildArch:      noarch
 BuildRequires:  ImageMagick librsvg2-tools grub2-tools-extra google-sans-flex-fonts fontconfig
 BuildRequires:  systemd-rpm-macros desktop-file-utils python3 qt6-linguist
-BuildRequires:  python3-fonttools google-noto-sans-cjk-vf-fonts
+BuildRequires:  python3-fonttools python3-pyyaml google-noto-sans-cjk-vf-fonts
 
 %description
 %{summary}.
@@ -81,6 +81,8 @@ Requires:       snapper btrfs-assistant btrfs-progs compsize libdnf5-plugin-acti
 %package installer
 Summary:        The graphical installer of Duxova
 Requires:       calamares rsync efibootmgr grub2-tools-extra shim-x64 grub2-efi-x64 cryptsetup dosfstools e2fsprogs
+# For the answer file: it changes the settings of Calamares.
+Requires:       python3-pyyaml
 %description installer
 %{summary}. Only on the live image.
 
@@ -281,7 +283,7 @@ install -m644 translated/modules/*.conf %{buildroot}%{_sysconfdir}/calamares/mod
 install -m644 installer/branding/* translated/strings.js rendered/installer/*.png %{buildroot}%{_datadir}/calamares/branding/duxova/
 install -d %{buildroot}%{_datadir}/calamares/branding/duxova/lang && install -m644 translated/lang/*.qm %{buildroot}%{_datadir}/calamares/branding/duxova/lang/
 ln -s %{_datadir}/fonts/material-symbols/MaterialSymbolsRounded.ttf %{buildroot}%{_datadir}/calamares/branding/duxova/symbols.ttf
-install -m755 installer/finish-install live/live-setup live/live-session live/has-3d live/start-installer $libexec/
+install -m755 installer/finish-install installer/answers live/live-setup live/live-session live/has-3d live/start-installer $libexec/
 install -Dm644 live/duxova-live.service %{buildroot}%{_unitdir}/duxova-live.service
 install -m644 live/greetd-live.toml $share/greetd-live.toml
 install -Dm440 live/sudoers %{buildroot}%{_sysconfdir}/sudoers.d/duxova-live
@@ -293,6 +295,7 @@ install -Dm644 rendered/installer/calamares.svg %{buildroot}/usr/local/share/ico
 desktop-file-validate %{buildroot}/usr/local/share/applications/calamares.desktop
 python3 snapshots/test_snapshot.py
 python3 snapshots/test_notify.py
+python3 installer/test_answers.py
 python3 tools/test_duxova.py
 python3 desktop/test_user_update.py
 python3 desktop/test_gtk3_theme.py
@@ -434,6 +437,7 @@ done
 %{_sysconfdir}/calamares
 %{_datadir}/calamares/branding/duxova
 %{_libexecdir}/duxova/finish-install
+%{_libexecdir}/duxova/answers
 
 %files live
 %{_libexecdir}/duxova/live-setup

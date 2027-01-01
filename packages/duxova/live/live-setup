@@ -33,3 +33,5 @@ install -d /run/duxova/rootfs
 for candidate in /run/rootfsbase /run/initramfs/squashfs; do
   if [ -d "$candidate/usr" ]; then mount --bind -o ro "$candidate" /run/duxova/rootfs; break; fi
 done
+# What somebody chose before, on the stick or in the ISO. Without it, or with a wrong one, the installer asks everything.
+/usr/libexec/duxova/answers live || :

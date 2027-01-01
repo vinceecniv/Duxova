@@ -123,6 +123,23 @@ sixteen languages of the Software Depot. `translate.py` puts them in the module 
 slideshow, the launcher and the About card, and stops the build when a language misses a text.
 Calamares brings its own translations for most of the rest; `i18n/calamares` fills what it lacks in Dutch, Portuguese and Vietnamese.
 
+## Answer file
+
+Somebody can make the choices before the installation; [answers.md](answers.md) has the format. It is for all of
+Duxova, not only for Calamares:
+
+| When | What reads it |
+|---|---|
+| Start of the live session (`live-setup`) | Language, keyboard and Wi-Fi of the session, and the configuration of Calamares |
+| Installation | Calamares: pages with an answer go by, the others ask as usual |
+| After it (`shellprocess@answers`) | Settings of Dux Shell for the new account. `networkcfg` brings the Wi-Fi along |
+
+- **Place.** The last partition of the ISO, 16 MiB, found through the partition table. So one way works for a stick and for an ISO in a virtual machine. `build/implant-md5.py` leaves it out of "Check this drive".
+- **Words.** The file says "screen off after 10 minutes" and not `acMonitorTimeout`, so that it survives a change in Dux Shell.
+- **Safe.** An answer that is missing or wrong is asked. The disk is selected only when it is the only one, or has the serial number in the file. Erasing always needs a confirmation, except in a virtual machine with an empty disk.
+- **Secrets.** The password of the account is a hash. That of the Wi-Fi is readable, so the file is erased from the stick after the installation.
+- **Patches of Calamares.** 0016 goes past a page once, so Back works; 0017 takes a hash as password; 0018 selects a disk. Calamares 3.4.2 has `autoProceed` itself, with the same name; then 0016 can go if Back works there.
+
 ## Background
 
 `branding/wallpaper.py` draws the default background of Dux Shell (its "dank" composition) with the

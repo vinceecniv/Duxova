@@ -1,0 +1,132 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Fri, 1 Jan 2027 12:00:00 +0100
+Subject: [PATCH] Go on by itself from a page with autoProceed
+
+The setting is that of upstream (pull request 2456, in 3.4.2), for a page that an
+answer file has filled in. Ours leaves a page only once, so that Back still works.
+---
+diff --git a/src/libcalamares/Settings.cpp b/src/libcalamares/Settings.cpp
+index 32a6e10..40d68d0 100644
+--- a/src/libcalamares/Settings.cpp
++++ b/src/libcalamares/Settings.cpp
+@@ -96,6 +96,8 @@ InstanceDescription::fromSettings( const QVariantMap& m )
+         {
+             r.m_configFileName = c;
+         }
++
++        r.m_autoProceed = m.value( "autoProceed" ).toBool();
+     }
+     return r;
+ }
+diff --git a/src/libcalamares/Settings.h b/src/libcalamares/Settings.h
+index 3ae35c2..62152c0 100644
+--- a/src/libcalamares/Settings.h
++++ b/src/libcalamares/Settings.h
+@@ -63,11 +63,14 @@ public:
+     bool isCustom() const { return m_instanceKey.isCustom(); }
+     int weight() const { return m_weight < 0 ? 1 : m_weight; }
+     bool explicitWeight() const { return m_weight > 0; }
++    bool autoProceed() const { return m_autoProceed; }
+ 
+ private:
+     InstanceKey m_instanceKey;
+     QString m_configFileName;
+     int m_weight = 0;
++    /// @brief Go on to the next page by itself, as soon as that is possible
++    bool m_autoProceed = false;
+ };
+ 
+ class DLLEXPORT Settings : public QObject
+diff --git a/src/libcalamaresui/ViewManager.cpp b/src/libcalamaresui/ViewManager.cpp
+index 1617cba..e5e40d5 100644
+--- a/src/libcalamaresui/ViewManager.cpp
++++ b/src/libcalamaresui/ViewManager.cpp
+@@ -34,6 +34,9 @@
+ #include <QFile>
+ #include <QMessageBox>
+ #include <QMetaObject>
++#include <QTimer>
++
++#include <algorithm>
+ 
+ #define UPDATE_BUTTON_PROPERTY( name, value ) \
+     do \
+@@ -222,6 +225,40 @@ ViewManager::onInitComplete()
+     }
+ 
+     emit currentStepChanged();
++    autoProceed();
++}
++
++void
++ViewManager::autoProceed()
++{
++    if ( !m_nextEnabled || !currentStepValid() )
++    {
++        return;
++    }
++
++    ViewStep* step = m_steps.at( m_currentStep );
++    const auto instances = Calamares::Settings::instance()->moduleInstances();
++    const bool wanted = std::any_of( instances.cbegin(),
++                                     instances.cend(),
++                                     [ step ]( const InstanceDescription& d )
++                                     { return d.isValid() && d.autoProceed() && d.key() == step->moduleInstanceKey(); } );
++    if ( !wanted || m_autoProceeded.contains( step ) )
++    {
++        return;
++    }
++
++    // Not from here: this runs while the page is still being activated.
++    QTimer::singleShot( 0,
++                        this,
++                        [ this, step ]
++                        {
++                            if ( m_nextEnabled && currentStepValid() && m_steps.at( m_currentStep ) == step
++                                 && !m_autoProceeded.contains( step ) )
++                            {
++                                m_autoProceeded.append( step );
++                                next();
++                            }
++                        } );
+ }
+ 
+ void
+@@ -234,6 +271,7 @@ ViewManager::updateNextStatus( bool status )
+         {
+             m_nextEnabled = status;
+             emit nextEnabledChanged( m_nextEnabled );
++            autoProceed();
+         }
+     }
+ }
+@@ -393,6 +431,7 @@ ViewManager::next()
+     }
+ 
+     updateButtonLabels();
++    autoProceed();
+ }
+ 
+ void
+diff --git a/src/libcalamaresui/ViewManager.h b/src/libcalamaresui/ViewManager.h
+index 62d2b9f..6eff405 100644
+--- a/src/libcalamaresui/ViewManager.h
++++ b/src/libcalamaresui/ViewManager.h
+@@ -245,6 +245,8 @@ private:
+ 
+     void insertViewStep( int before, ViewStep* step );
+     void updateButtonLabels();
++    /// @brief Leave the current page by itself if its instance has *autoProceed*, once per page
++    void autoProceed();
+     void updateCancelEnabled( bool enabled );
+     void updateBackAndNextVisibility( bool visible );
+ 
+@@ -254,6 +256,7 @@ private:
+ 
+     ViewStepList m_steps;
+     int m_currentStep;
++    ViewStepList m_autoProceeded;  ///< Pages that were left by themselves; Back can return to them
+ 
+     QWidget* m_widget;
+     QStackedWidget* m_stack;

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Drive a QEMU VM for the boot and install tests. Runs in the builder container.
 
-vm.py start --name N [--iso F] [--disk F] [--mem MB] [--tpm]   start in the background
+vm.py start --name N [--iso F] [--usb F] [--disk F] [--mem MB] [--tpm]   start in the background
 vm.py shot  --name N FILE.png                          screenshot
 vm.py key   --name N KEY [KEY ...]                     press keys (ret, spc, meta_l-e, ...)
 vm.py type  --name N TEXT                              type text
@@ -33,7 +33,7 @@ def press(name, combo):
     qmp(name, {"execute": "send-key", "arguments": {"keys": keys, "hold-time": 40}}); time.sleep(0.06)
 
 
-p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--disk")
+p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--usb"); p.add_argument("--disk")
 p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--tpm", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("args", nargs="*"); a = p.parse_args()
 if a.action == "start":
     vars_ = RUN / f"{a.name}.vars"
@@ -55,6 +55,7 @@ if a.action == "start":
         cmd += ["-global", "driver=cfi.pflash01,property=secure,value=on", "-chardev", f"socket,id=tpm,path={state}/sock", "-tpmdev", "emulator,id=tpm0,chardev=tpm", "-device", "tpm-crb,tpmdev=tpm0"]
     if a.disk: cmd += ["-drive", f"file={a.disk},if=virtio,format=qcow2,discard=unmap"]
     if a.iso: cmd += ["-drive", f"file={a.iso},media=cdrom,readonly=on,format=raw"]
+    if a.usb: cmd += ["-drive", f"file={a.usb},if=none,id=stick,format=raw", "-device", "qemu-xhci", "-device", "usb-storage,drive=stick,removable=on,bootindex=1"]
     subprocess.Popen(cmd, stdout=open(RUN / f"{a.name}.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
 elif a.action == "shot":
     qmp(a.name, {"execute": "screendump", "arguments": {"filename": a.args[0], "format": "png"}})
