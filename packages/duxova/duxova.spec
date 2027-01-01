@@ -267,6 +267,7 @@ install -Dm644 translated/DuxovaAbout.qml $share/shell/DuxovaAbout.qml
 install -m644 shell/plugin/Wordmark.qml $share/shell/Wordmark.qml
 install -m755 shell/duxova-shell-dir $libexec/duxova-shell-dir
 install -m755 desktop/user-update $libexec/user-update
+install -m755 desktop/gtk3-theme-due $libexec/gtk3-theme-due
 install -m644 shell/notices.json $share/notices.json
 install -Dm644 desktop/oo7-daemon.conf %{buildroot}%{_userunitdir}/oo7-daemon.service.d/50-duxova.conf
 install -Dm644 desktop/boot-success.conf %{buildroot}%{_userunitdir}/grub-boot-success.timer.d/50-duxova.conf
@@ -294,6 +295,7 @@ python3 snapshots/test_snapshot.py
 python3 snapshots/test_notify.py
 python3 tools/test_duxova.py
 python3 desktop/test_user_update.py
+python3 desktop/test_gtk3_theme.py
 python3 desktop/test_keyring_unlock.py
 python3 branding/test_ask_password.py
 
@@ -365,6 +367,7 @@ done
 %{_datadir}/duxova/greeter-settings.json
 %{_libexecdir}/duxova/duxova-shell-dir
 %{_libexecdir}/duxova/user-update
+%{_libexecdir}/duxova/gtk3-theme-due
 %{_datadir}/duxova/notices.json
 %{_datadir}/duxova/shell
 %{_datadir}/duxova/skel

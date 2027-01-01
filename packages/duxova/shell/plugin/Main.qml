@@ -110,6 +110,44 @@ PluginComponent {
         }
     }
 
+    // Open GTK 3 apps follow light and dark only after "Apply GTK colors" of Dux Settings; see desktop/gtk3-theme-due.
+    Timer {
+        running: Theme.matugenAvailable
+        interval: 4000
+        onTriggered: gtkCheck.running = true
+    }
+
+    // A new user has no colors yet after those seconds.
+    Connections {
+        target: Theme
+        function onMatugenCompleted() {
+            gtkCheck.running = true;
+        }
+    }
+
+    Process {
+        id: gtkCheck
+        command: ["/usr/libexec/duxova/gtk3-theme-due"]
+        onExited: code => {
+            if (code !== 0)
+                return;
+            gtkQuiet.start();
+            Theme.applyGtkColors();
+        }
+    }
+
+    Timer {
+        id: gtkQuiet
+        interval: 5000
+    }
+
+    Binding {
+        target: Theme
+        property: "matugenToastSuppressed"
+        value: true
+        when: gtkQuiet.running
+    }
+
     // At most one message per login, about something that changed or that needs an action; see desktop/user-update.
     Timer {
         running: Quickshell.env("USER") !== "liveuser"

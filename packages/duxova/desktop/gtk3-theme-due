@@ -1,0 +1,14 @@
+#!/bin/sh
+# Succeeds when Dux Shell still has to make its own copy of the GTK 3 theme. Without that copy it never changes the
+# theme, and open GTK 3 apps stay light or dark. Also when an update brought a new adw-gtk3.
+# Only for who still has that theme and the colors of Dux.
+config=${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0
+copy=${XDG_DATA_HOME:-$HOME/.local/share}/themes/adw-gtk3
+system=${DUXOVA_THEMES:-/usr/share/themes}/adw-gtk3/gtk-3.0/gtk.css
+case $(gsettings get org.gnome.desktop.interface gtk-theme) in "'adw-gtk3'"|"'adw-gtk3-dark'") ;; *) exit 1 ;; esac
+[ -f "$config/dank-colors.css" ] && [ -f "$system" ] || exit 1
+if [ -d "$copy" ]; then
+  [ -f "$copy/.dms-copy" ] && ! grep -qx "sha256=$(sha256sum "$system" | cut -d' ' -f1)" "$copy/.dms-copy"
+else
+  grep -q 'dank-colors\.css' "$config/gtk.css" 2>/dev/null
+fi
