@@ -52,5 +52,8 @@
  "beta": "これはベータ版です。不具合が起きる可能性があります。先にファイルをバックアップし、メインのコンピューターではまだ使わないでください。",
  "about_base": "ベース",
  "about_wm": "ウィンドウマネージャー",
- "about_website": "ウェブサイト"
+ "about_website": "ウェブサイト",
+ "liftoff_filled": "選んだ内容が入力済みです",
+ "liftoff_title": "離陸しました",
+ "liftoff_text": "Duxova Liftoffで選んだものは、すべて新しいシステムに引き継がれます。"
 }

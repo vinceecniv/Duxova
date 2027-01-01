@@ -1,4 +1,13 @@
 #!/usr/bin/sh
+# Encrypted answers on the stick: first a window for the code. It is gone when they are open or somebody goes on without.
+if [ -e /run/duxova/locked ]; then
+  tries=0
+  until dms ipc call duxova code > /dev/null 2>&1; do  # Dux Shell is still starting
+    tries=$((tries + 1)); [ $tries -lt 40 ] || { sudo -n /usr/libexec/duxova/answers skip; break; }
+    sleep 1
+  done
+  while [ -e /run/duxova/locked ]; do sleep 0.3; done
+fi
 # Calamares needs root and the Wayland socket of the live user.
 exec sudo -n env XDG_RUNTIME_DIR=/run/duxova-installer \
     WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" QT_QPA_PLATFORM=wayland \

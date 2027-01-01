@@ -170,5 +170,10 @@
  "report_button": "Copia e apri GitHub",
  "report_copied": "Il rapporto è stato copiato. Scegli “New issue” su GitHub e incollalo nel modulo.",
  "boot_passphrase": "Inserisci la passphrase del disco",
- "boot_pin": "Inserisci il PIN del disco"
+ "boot_pin": "Inserisci il PIN del disco",
+ "code_title": "Digita il codice della tua chiavetta USB",
+ "code_text": "Duxova Liftoff lo ha mostrato quando la chiavetta era pronta. Wi-Fi, account e impostazioni sono cifrati sulla chiavetta, così solo tu puoi aprirli.",
+ "code_open": "Usa le mie scelte",
+ "code_skip": "Continua senza",
+ "code_wrong": "Questo codice non è di questa chiavetta. Ricontrollalo."
 }

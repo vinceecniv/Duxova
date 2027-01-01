@@ -14,7 +14,7 @@ Source1:        plugins.tar.gz
 BuildArch:      noarch
 BuildRequires:  ImageMagick librsvg2-tools grub2-tools-extra google-sans-flex-fonts fontconfig
 BuildRequires:  systemd-rpm-macros desktop-file-utils python3 qt6-linguist
-BuildRequires:  python3-fonttools python3-pyyaml google-noto-sans-cjk-vf-fonts
+BuildRequires:  python3-fonttools python3-pyyaml python3-cryptography google-noto-sans-cjk-vf-fonts
 
 %description
 %{summary}.
@@ -83,6 +83,8 @@ Summary:        The graphical installer of Duxova
 Requires:       calamares rsync efibootmgr grub2-tools-extra shim-x64 grub2-efi-x64 cryptsetup dosfstools e2fsprogs
 # For the answer file: it changes the settings of Calamares.
 Requires:       python3-pyyaml
+# For answers that are encrypted.
+Requires:       python3-cryptography e2fsprogs
 %description installer
 %{summary}. Only on the live image.
 

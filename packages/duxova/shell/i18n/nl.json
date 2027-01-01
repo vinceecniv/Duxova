@@ -170,5 +170,10 @@
  "report_button": "Kopiëren en GitHub openen",
  "report_copied": "Het verslag is gekopieerd. Kies op GitHub “New issue” en plak het in het formulier.",
  "boot_passphrase": "Voer de wachtwoordzin van de schijf in",
- "boot_pin": "Voer de pincode van de schijf in"
+ "boot_pin": "Voer de pincode van de schijf in",
+ "code_title": "Typ de code van je USB-stick",
+ "code_text": "Duxova Liftoff liet hem zien toen de stick klaar was. Je wifi, account en instellingen staan versleuteld op de stick, zodat alleen jij ze kunt openen.",
+ "code_open": "Mijn keuzes gebruiken",
+ "code_skip": "Verder zonder",
+ "code_wrong": "Deze code past niet bij deze stick. Kijk hem nog eens na."
 }

@@ -52,5 +52,8 @@
  "beta": "This is a beta. Things may still go wrong: back up your files first, and do not rely on it for your main computer yet.",
  "about_base": "Based on",
  "about_wm": "Window manager",
- "about_website": "Website"
+ "about_website": "Website",
+ "liftoff_filled": "Your choices are filled in",
+ "liftoff_title": "We have liftoff",
+ "liftoff_text": "Everything you chose in Duxova Liftoff comes along to your new system."
 }

@@ -8,6 +8,8 @@ install -d "$home/.config/labwc"
 echo '/usr/libexec/duxova/start-installer &' >> "$home/.config/labwc/autostart"
 # No menu on the background here: its Exit would end the installation.
 sed -i '/<context name="Root">/ s|<action name="Execute"[^>]*>|<action name="None"/>|' "$home/.config/labwc/rc.xml"
+# The window for the code of the answers has its own buttons.
+sed -i 's|</labwc_config>|<windowRules><windowRule identifier="dev.duxlabs.shell" serverDecoration="no"/></windowRules>\n&|' "$home/.config/labwc/rc.xml"
 # Nothing installed here would last, so no Software Depot; that comes with the installation.
 python3 - "$home" <<'PY'
 import json, sys

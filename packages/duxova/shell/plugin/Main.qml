@@ -84,6 +84,12 @@ PluginComponent {
             return "OK";
         }
 
+        // In the live session, for answers on the stick that are encrypted; see live/start-installer.
+        function code(): string {
+            root.open(codeLoader);
+            return "OK";
+        }
+
         function snapshots(): string {
             root.open(welcomeLoader);
             welcomeLoader.item.go(welcomeLoader.item.snapshotsStep);
@@ -193,6 +199,14 @@ PluginComponent {
     function unload(loader) {
         if (loader.item && !loader.item.visible && !loader.item.busy)
             loader.active = false;
+    }
+
+    LazyLoader {
+        id: codeLoader
+        Code {
+            onVisibleChanged: Qt.callLater(root.unload, codeLoader)
+            onBusyChanged: Qt.callLater(root.unload, codeLoader)
+        }
     }
 
     LazyLoader {

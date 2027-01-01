@@ -53,7 +53,8 @@ source = (out / "modules/packagechooser_wm.conf").read_text(); write("modules/pa
 for job in ("answers", "finish", "erase"): fill(f"shellprocess_{job}.conf", "# @NAME@\n", translated("name", lambda t: t["finishing"], 2))
 fill("welcome.conf", "# @INTRODUCTION@\n", translated("introduction", introduction, 0))
 slides = {language: [[t[f"slide{i}_title"], t[f"slide{i}_text"]] for i in (1, 8, 2, 3, 4, 5, 6, 7)] for language, t in {"en": en, **texts}.items()}
-write("strings.js", ".pragma library\nvar slides = " + json.dumps(slides, ensure_ascii=False) + ";\n")
+write("strings.js", ".pragma library\nvar slides = " + json.dumps(slides, ensure_ascii=False)
+      + ";\nvar liftoff = " + json.dumps({language: [t[f"liftoff_{k}"] for k in ("filled", "title", "text")] for language, t in {"en": en, **texts}.items()}, ensure_ascii=False) + ";\n")
 desktop = (here.parent / "live/calamares.desktop").read_text()
 for field, key in (("Name", "app_name"), ("Comment", "app_comment")):
     desktop = desktop.replace(f"{field}={en[key]}\n", f"{field}={en[key]}\n" + "".join(f"{field}[{language}]={t[key]}\n" for language, t in texts.items()))

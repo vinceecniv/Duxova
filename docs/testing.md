@@ -15,6 +15,7 @@ Parts of it by hand, with a second VM (`soft` here) next to the one in the windo
 WINDOW=1 tests/run.sh up       # the container for all VMs; WINDOW=1 allows --window
 tests/gui-install.sh soft      # encrypted install through the installer window
 tests/gui-boot.sh soft         # unlock, log in, make `vm.py exec` work
+SEAL=1 tests/answers.sh my.json usb  # the same with encrypted answers; prints the code for the window
 tests/answers.sh my.json       # install with an answer file (docs/answers.md), from an ISO or `usb`
 tests/niri-shot.sh soft out/shots/a.png [greeter]
 tests/dms-includes.sh          # does Dux Shell accept our default configs?

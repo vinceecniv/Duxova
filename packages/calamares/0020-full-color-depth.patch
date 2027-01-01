@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Fri, 1 Jan 2027 12:00:00 +0100
+Subject: [PATCH] Ask for 8 bits per color
+
+Dark surfaces had a green or red tint.
+---
+diff --git a/src/calamares/main.cpp b/src/calamares/main.cpp
+index e0491e5..33c2f04 100644
+--- a/src/calamares/main.cpp
++++ b/src/calamares/main.cpp
+@@ -26,6 +26,7 @@
+ #include <QCommandLineParser>
+ #include <QDebug>
+ #include <QDir>
++#include <QSurfaceFormat>
+ 
+ #include <memory>
+ 
+@@ -110,6 +111,13 @@ main( int argc, char* argv[] )
+     // Not needed in Qt6
+     QApplication::setAttribute( Qt::AA_EnableHighDpiScaling );
+ #endif
++    // Without a wish Qt can get 5 bits for a color on Wayland, and then dark gray looks green.
++    auto format = QSurfaceFormat::defaultFormat();
++    format.setRedBufferSize( 8 );
++    format.setGreenBufferSize( 8 );
++    format.setBlueBufferSize( 8 );
++    QSurfaceFormat::setDefaultFormat( format );
++
+     CalamaresApplication a( argc, argv );
+ 
+     KAboutData aboutData( "calamares",

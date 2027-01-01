@@ -41,6 +41,46 @@ class Place(unittest.TestCase):
         with self.assertRaises(ValueError): a.write(self.iso, b"x")
 
 
+class Sealed(unittest.TestCase):
+    """Encrypted answers, and the live session that opens them."""
+    def setUp(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); self.folder = Path(t.name); self.iso = image(t.name)
+        self.sealed = a.seal(FULL, "ABCD2345"); a.write(self.iso, a.pack(self.sealed)); self.used = []
+        for name, value in (("LOCKED", self.folder / "run/locked"), ("CODE_VARIABLE", self.folder / "code"), ("live_disk", lambda: self.iso),
+                            ("use", lambda answers, started=False: self.used.append((answers, started)))):
+            p = mock.patch.object(a, name, value); p.start(); self.addCleanup(p.stop)
+        p = mock.patch.object(a.subprocess, "run"); p.start(); self.addCleanup(p.stop)
+    def run_(self, *arguments, text=""):
+        out = io.StringIO()
+        with mock.patch.object(sys, "stdin", io.StringIO(text)), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out): return a.main(list(arguments)), out.getvalue()
+    def test_says_nothing(self):
+        raw = self.iso.read_bytes()
+        for secret in ("testp", "Test Persoon", "geheim", "Caf", HASH, "pc-thuis", "Amsterdam"): self.assertNotIn(secret.encode(), raw)
+        self.assertEqual(self.sealed["system"], {"language": "nl_NL", "keyboard": {"layout": "us", "variant": "intl"}})
+        self.assertNotEqual(a.seal(FULL, "ABCD2345")["sealed"]["data"], self.sealed["sealed"]["data"])
+    def test_code(self):
+        self.assertEqual(a.unseal(self.sealed, " abcd-2345 "), FULL)
+        for wrong in ("ABCD2346", "", "ABCD234", "ABCD-234O", "ABCD23456"):
+            with self.subTest(wrong), self.assertRaises(a.WrongCode): a.unseal(self.sealed, wrong)
+        changed = {"sealed": self.sealed["sealed"] | {"data": encoded(b"x" * 40)}}
+        with self.assertRaises(a.WrongCode): a.unseal(changed, "ABCD2345")
+    def test_asks(self):
+        self.run_("live"); self.assertTrue(a.LOCKED.exists()); self.assertNotIn("sealed", self.used[0][0]); self.assertNotIn("user", self.used[0][0])
+        self.assertEqual(self.run_("open", text="ZZZZ-2345\n"), (3, "wrong code\n")); self.assertTrue(a.LOCKED.exists()); self.assertEqual(len(self.used), 1)
+        self.assertEqual(self.run_("open", text="abcd-2345\n")[0], 0); self.assertFalse(a.LOCKED.exists()); self.assertEqual(self.used[1], (FULL, True))
+    def test_goes_on_without(self): self.run_("live"); self.run_("skip"); self.assertFalse(a.LOCKED.exists()); self.assertEqual(len(self.used), 1)
+    def test_code_of_this_computer(self):
+        a.CODE_VARIABLE.write_bytes(b"\7\0\0\0ABCD2345"); self.run_("live")
+        self.assertEqual(self.used, [(FULL, False)]); self.assertFalse(a.LOCKED.exists()); self.assertTrue(a.CODE_VARIABLE.exists())  # until it is installed
+        before = self.iso.read_bytes(); self.assertEqual(self.run_("erase")[0], 0)
+        self.assertFalse(a.CODE_VARIABLE.exists()); self.assertEqual(self.iso.read_bytes(), before)
+    def test_code_of_another_stick(self): a.CODE_VARIABLE.write_bytes(b"\7\0\0\0ABCD2346"); self.run_("live"); self.assertTrue(a.LOCKED.exists())
+    def test_command(self):
+        file = self.folder / "a.json"; file.write_text(json.dumps(FULL)); code = self.run_("seal", str(self.iso), str(file))[1].strip()
+        self.assertRegex(code, r"^[2-9A-Z]{4}-[2-9A-Z]{4}$"); self.assertEqual(a.unseal(a.read(self.iso), code), FULL)
+        self.assertIn("(encrypted)", self.run_("show", str(self.iso))[1])
+
+
 class Sound(unittest.TestCase):
     def test_full_is_good(self): good, bad = a.sound(FULL); self.assertEqual(bad, []); self.assertEqual(good, FULL)
     def test_one_wrong_answer_leaves_the_rest(self):
@@ -91,6 +131,17 @@ class Installer(unittest.TestCase):
             partition = folder / "modules/partition.conf"; self.assertEqual(partition.stat().st_mode & 0o777, 0o600)
             self.assertEqual(yaml.safe_load(partition.read_text())["luksGeneration"], "luks2")  # the rest stays
             self.assertEqual(yaml.safe_load((folder / "modules/users.conf").read_text())["passwordRequirements"], {"minLength": 6})
+
+
+class Liftoff(unittest.TestCase):
+    def test_what_the_installer_shows(self):
+        main = yaml.safe_load((here / "settings.conf").read_text())
+        self.assertEqual([p.replace("@", "_") for p in main["sequence"][0]["show"]], [*a.STEPS, "summary"])
+        with tempfile.TemporaryDirectory() as t, mock.patch.multiple(a, BRANDING=Path(t), configure=mock.DEFAULT, live_system=mock.DEFAULT, write_wallpaper=mock.DEFAULT, write_networks=mock.DEFAULT, disks=lambda: []), \
+                mock.patch.object(Path, "stat"), mock.patch.object(Path, "mkdir"), mock.patch.object(Path, "touch"), mock.patch.object(Path, "chmod"), mock.patch.object(Path, "write_text", autospec=True) as wrote, contextlib.redirect_stdout(io.StringIO()):
+            answers = {"duxova_answers": 1, "system": FULL["system"], "user": {"full_name": "A", "name": "a"}}
+            a.use(answers); self.assertFalse([c for c in wrote.call_args_list if c.args[0].name == "liftoff.js"])
+            a.use(answers | {"made_with": "liftoff"}); self.assertEqual([c.args[1] for c in wrote.call_args_list if c.args[0].name == "liftoff.js"], [".pragma library\nvar steps = [0, 1, 2, 5];\n"])
 
 
 class System(unittest.TestCase):

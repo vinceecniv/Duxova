@@ -52,5 +52,8 @@
  "beta": "Ez béta változat. Még előfordulhatnak hibák: előbb mentsd a fájljaidat, és egyelőre ne a fő gépeden használd.",
  "about_base": "Alapja",
  "about_wm": "Ablakkezelő",
- "about_website": "Weboldal"
+ "about_website": "Weboldal",
+ "liftoff_filled": "A választásaid be vannak írva",
+ "liftoff_title": "Felszálltunk",
+ "liftoff_text": "Minden, amit a Duxova Liftoffban választottál, átkerül az új rendszeredre."
 }

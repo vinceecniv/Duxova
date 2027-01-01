@@ -6,16 +6,21 @@ docs/answers.md describes the format. Every answer is optional; one that is miss
 
 answers check FILE           say what is wrong with a file (JSON)
 answers put TARGET FILE      put a file in an ISO or on a stick
+answers seal TARGET FILE     the same, but encrypted; prints the code that opens it
 answers show TARGET          print the file that is in it, without the secrets
-answers erase [TARGET]       empty the reserved part
+answers erase [TARGET]       empty the reserved part; without TARGET after an installation, and then encrypted answers stay
 answers live                 at the start of the live session: language, keyboard, wallpaper, networks and the installer
+answers open                 in the live session: open encrypted answers with the code on stdin; exit code 3 when it is wrong
+answers skip                 go on without them
 answers installed ROOT USER  after the installation: settings of the new system
 """
 import base64
 import binascii
+import hashlib
 import json
 import os
 import re
+import secrets
 import stat
 import struct
 import subprocess
@@ -32,6 +37,13 @@ TIMEOUTS = (0, 15, 30, 60, 120, 180, 300, 600, 900, 1200, 1800, 3600, 5400, 7200
 DAYS = ("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
 SECRETS = ("password", "password_hash", "passphrase")
 IMAGES = ("picture", "wallpaper")
+LOCKED = Path("/run/duxova/locked")  # there while the live session waits for the code
+# Duxova Liftoff leaves the code here when it restarts this computer from the stick.
+CODE_VARIABLE = Path(f"/sys/firmware/efi/efivars/DuxovaLiftoffCode-{PARTITION}")
+CODE = re.compile(r"[2-9A-HJKMNP-Z]{8}")  # no letters that look like a digit
+SEALING, ABOUT = "scrypt-17-8-1 aes-256-gcm", b"duxova-answers-1"
+BRANDING = Path("/usr/share/calamares/branding/duxova")
+STEPS = ("welcome", "locale", "keyboard", "packagechooser_wm", "partition", "users")  # in the order of settings.conf
 LIVE_DISPLAYS = Path("/sys/class/drm")
 
 
@@ -76,6 +88,48 @@ def pack(answers):
     return MAGIC + json.dumps(answers, ensure_ascii=False).encode()
 
 
+# --- encrypted answers: only language and keyboard are readable, to ask for the code
+
+class WrongCode(ValueError): pass
+
+
+def key(code, salt):
+    code = re.sub(r"[\s-]", "", code).upper()
+    if not CODE.fullmatch(code): raise WrongCode("not a code")
+    return hashlib.scrypt(code.encode(), salt=salt, n=1 << 17, r=8, p=1, maxmem=1 << 28, dklen=32)  # slow on purpose
+
+
+def seal(answers, code):
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    salt, nonce = os.urandom(16), os.urandom(12)
+    system = {k: v for k, v in answers.get("system", {}).items() if k in ("language", "keyboard")}
+    data = AESGCM(key(code, salt)).encrypt(nonce, json.dumps(answers, ensure_ascii=False).encode(), ABOUT)
+    sealed = {"how": SEALING} | {k: base64.b64encode(v).decode() for k, v in (("salt", salt), ("nonce", nonce), ("data", data))}
+    return {"duxova_answers": VERSION} | ({"system": system} if system else {}) | {"sealed": sealed}
+
+
+def unseal(answers, code):
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    sealed = answers["sealed"]
+    if sealed.get("how") != SEALING: raise ValueError("encrypted in a way that this version does not know")
+    salt, nonce, data = (base64.b64decode(sealed[k], validate=True) for k in ("salt", "nonce", "data"))
+    try: found = json.loads(AESGCM(key(code, salt)).decrypt(nonce, data, ABOUT))
+    except InvalidTag: raise WrongCode("wrong code") from None
+    if not isinstance(found, dict): raise ValueError("not a list of answers")
+    return found
+
+
+def remembered():
+    try: return CODE_VARIABLE.read_bytes()[4:].decode("ascii")  # the first four are its attributes
+    except (OSError, UnicodeDecodeError): return None
+
+
+def forget():
+    if CODE_VARIABLE.exists():
+        subprocess.run(["chattr", "-i", CODE_VARIABLE]); CODE_VARIABLE.unlink()
+
+
 # --- what a good answer is
 
 def text(pattern, most=255):
@@ -113,6 +167,7 @@ PLAIN = r"[^\x00-\x1f\x7f]+"  # one line
 POWER = {"screen_off": minutes, "lock": minutes, "sleep": minutes}
 FORMAT = {
     "duxova_answers": lambda value: value == VERSION,
+    "made_with": one_of("liftoff"),
     "unattended": yes_no,
     "system": {"language": text(r"[a-z]{2,3}_[A-Z]{2}"), "time_zone": zone, "hostname": text(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"),
                "keyboard": {"layout": text(r"[a-z]{2,10}"), "variant": text(r"[A-Za-z0-9_-]*", 40)}},
@@ -314,10 +369,32 @@ def live():
     target = live_disk()
     answers = read(target) if target else None
     if answers is None: print("no answers"); return
+    if "sealed" in answers:
+        code = remembered()
+        try:
+            if code is None: raise WrongCode("no code")
+            answers = unseal(answers, code)
+        except (ValueError, KeyError, TypeError, AttributeError, ImportError) as error:  # start-installer asks for it
+            print(f"encrypted: {error}"); LOCKED.parent.mkdir(exist_ok=True); LOCKED.touch()
+            answers = {k: v for k, v in answers.items() if k != "sealed"}
+    use(answers)
+
+
+def unlock(code):
+    """The same as live(), while the session already runs."""
+    if not LOCKED.exists(): return
+    answers = unseal(read(live_disk()), code)
+    # The session has its language and keyboard already.
+    use(answers, started=True)
+    subprocess.run(["nmcli", "connection", "reload"])
+    LOCKED.unlink(missing_ok=True)
+
+
+def use(answers, started=False):
     good, bad = sound(answers)
     for line in bad: print(f"left out: {line}")
     if not good: return
-    live_system(good.get("system", {}))
+    live_system({k: v for k, v in good.get("system", {}).items() if not started or k == "time_zone"})
     home = Path("/home/liveuser")
     write_wallpaper(good, home, home, (home.stat().st_uid, home.stat().st_gid))
     write_networks(good.get("wifi", []), Path("/etc/NetworkManager/system-connections"))
@@ -325,6 +402,8 @@ def live():
     hands_off = bool(good.get("unattended") and disk and virtual() and is_empty(disk))
     config, done, settings = installer(good, disk, hands_off)
     configure(Path("/etc/calamares"), config, done, settings)
+    if good.get("made_with") == "liftoff":  # the installer shows what came along
+        (BRANDING / "liftoff.js").write_text(f".pragma library\nvar steps = {[i for i, name in enumerate(STEPS) if name in config]};\n")
     state = Path("/run/duxova/answers.json"); state.parent.mkdir(exist_ok=True); state.touch(); state.chmod(0o600); state.write_text(json.dumps(good))
     print(f"answered: {', '.join(done) or 'nothing of the installer'}" + ("; installs by itself" if "summary" in done else ""))
 
@@ -526,19 +605,30 @@ def main(arguments):
                 answers = from_disk(Path(file)); bad = sound(answers)[1]
                 if bad: print("\n".join(bad), file=sys.stderr); return 1
                 write(target, pack(answers))
+            case ["seal", target, file]:
+                answers = from_disk(Path(file)); bad = sound(answers)[1]
+                if bad: print("\n".join(bad), file=sys.stderr); return 1
+                code = "".join(secrets.choice("23456789ABCDEFGHJKMNPQRSTUVWXYZ") for _ in range(8))
+                write(target, pack(seal(answers, code))); print(f"{code[:4]}-{code[4:]}")
+            case ["open"]: unlock(sys.stdin.readline().strip())
+            case ["skip"]: LOCKED.unlink(missing_ok=True)
             case ["show", target]:
                 answers = read(target)
+                if answers and "sealed" in answers: answers["sealed"] = "(encrypted)"
                 print("no answers" if answers is None else json.dumps(without_secrets(answers), indent=2, ensure_ascii=False))
             case ["erase", target]: write(target, b"")
             case ["erase"]:
-                # A CD drive cannot be written; an ISO for a virtual machine keeps its answers.
-                target = live_disk()
+                # A CD drive cannot be written; an ISO for a virtual machine keeps its answers. Encrypted ones say nothing
+                # without the code, and somebody can use them again.
+                forget(); target = live_disk()
+                if target and "sealed" in (read(target) or {}): print("encrypted answers stay"); return 0
                 if target and stat.S_ISBLK(os.stat(target).st_mode) and read(target) is not None:
                     if Path(f"/sys/class/block/{Path(target).name}/ro").read_text().strip() == "1": print("read only"); return 0
                     write(target, b""); print("erased")
             case ["live"]: live()
             case ["installed", root, user]: installed(Path(root), user)
             case _: print(__doc__.strip(), file=sys.stderr); return 2
+    except WrongCode: print("wrong code", file=sys.stderr); return 3
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as error:
         print(f"answers: {error}", file=sys.stderr); return 1
     return 0

@@ -42,11 +42,12 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
 | `window_manager` | `niri`, `hyprland`, `mango`, `sway`, `labwc`, `scroll`, `miracle` or `umbriel` |
 | `picture`, `wallpaper` | JPEG, PNG or WebP in base64, at most 1 and 10 MiB. `answers put` also takes `file:`, a path from the folder of the JSON |
 | `screens` | Not in labwc and Miracle WM. The `id` is the maker and product code from the EDID, as in the device path of Windows (`DISPLAY\GSM7707`); without it the scale is for all other screens. `serial` is the text in the EDID, for two screens of the same kind |
+| `made_with` | `liftoff` by Duxova Liftoff: the installer shows its rocket at what was filled in |
 | `position`, `size` | As the old system had them, in the pixels of the screen and after turning it. Duxova keeps which screens touch and computes its own numbers, and only when it knows every connected screen |
 | `rotation` | 0, 90, 180 or 270 degrees counterclockwise |
 | `main` | The screen that has the focus at the start; only Niri can choose it |
 | `disk.serial` | As `lsblk -o SERIAL` shows it. Without it the disk is selected only if there is just one |
-| `disk.passphrase` | For a virtual machine. Leave it out on a stick: the file is readable, and the installer asks for it |
+| `disk.passphrase` | For a virtual machine. Leave it out on a stick, unless the answers are encrypted; the installer asks for it |
 | `wifi.security` | `wpa` (also WPA2), `wpa3` or `open` |
 | `power` | Minutes, 0 is never. Dux Shell gets the nearest time that it offers |
 
@@ -55,9 +56,38 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
 ```sh
 packages/duxova/installer/answers check my.json
 packages/duxova/installer/answers put Duxova.iso my.json     # or /dev/sdX
+packages/duxova/installer/answers seal Duxova.iso my.json    # encrypted; prints the code (needs python3-cryptography)
 packages/duxova/installer/answers show Duxova.iso            # without the secrets
 packages/duxova/installer/answers erase Duxova.iso
 ```
+
+After an installation readable answers are erased from the stick. Encrypted ones stay: they say nothing without the code,
+and the same stick serves again.
+
+## Encrypted
+
+Duxova Liftoff encrypts the answers on a stick with a random code, such as `K7PM-4XQD`. A fixed key would protect nothing,
+because this source is public.
+
+- Started with the button of Liftoff: the code waits in the UEFI variable `DuxovaLiftoffCode` of this computer, nobody types
+  anything, and the installation removes it.
+- Any other way: the live session asks for the code before the installer opens. Without it the installer asks everything.
+
+```json
+{
+  "duxova_answers": 1,
+  "system": { "language": "nl_NL", "keyboard": { "layout": "us", "variant": "intl" } },
+  "sealed": { "how": "scrypt-17-8-1 aes-256-gcm", "salt": "…", "nonce": "…", "data": "…" }
+}
+```
+
+`system` is readable to ask for the code in the right language. The code is eight of `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, used
+without the dash. The key is scrypt of it (N = 2^17, r = 8, p = 1, 32 bytes) with `salt` (16 bytes). `data` is the whole answer
+file as JSON in AES-256-GCM with `nonce` (12 bytes) and the additional data `duxova-answers-1`, with the tag of 16 bytes behind
+it. All three are base64.
+
+What it does not do: eight characters are about 40 bits. Scrypt makes each guess slow, so this holds for a lost stick; it is
+not made for somebody with a data center and years.
 
 ## For other programs
 

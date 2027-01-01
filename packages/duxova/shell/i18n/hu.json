@@ -170,5 +170,10 @@
  "report_button": "Másolás és a GitHub megnyitása",
  "report_copied": "A jelentés a vágólapra került. Válaszd a GitHubon a „New issue” gombot, és illeszd be az űrlapba.",
  "boot_passphrase": "Add meg a lemez jelmondatát",
- "boot_pin": "Add meg a lemez PIN-kódját"
+ "boot_pin": "Add meg a lemez PIN-kódját",
+ "code_title": "Írd be a pendrive-od kódját",
+ "code_text": "A Duxova Liftoff mutatta meg, amikor a pendrive elkészült. A Wi-Fi, a fiók és a beállítások titkosítva vannak rajta, így csak te tudod megnyitni őket.",
+ "code_open": "A választásaim használata",
+ "code_skip": "Folytatás nélkülük",
+ "code_wrong": "Ez a kód nem ehhez a pendrive-hoz tartozik. Nézd meg még egyszer."
 }

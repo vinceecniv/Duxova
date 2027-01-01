@@ -52,5 +52,8 @@
  "beta": "这是测试版，仍可能出现问题：请先备份文件，暂时不要在主力电脑上使用。",
  "about_base": "基于",
  "about_wm": "窗口管理器",
- "about_website": "网站"
+ "about_website": "网站",
+ "liftoff_filled": "你的选择已填好",
+ "liftoff_title": "已成功升空",
+ "liftoff_text": "你在 Duxova Liftoff 中选择的一切都会带到新系统。"
 }

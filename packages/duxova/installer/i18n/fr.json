@@ -52,5 +52,8 @@
  "beta": "Ceci est une bêta. Des problèmes restent possibles : sauvegardez d'abord vos fichiers et ne l'utilisez pas encore sur votre ordinateur principal.",
  "about_base": "Basé sur",
  "about_wm": "Gestionnaire de fenêtres",
- "about_website": "Site web"
+ "about_website": "Site web",
+ "liftoff_filled": "Vos choix sont remplis",
+ "liftoff_title": "Décollage réussi",
+ "liftoff_text": "Tout ce que vous avez choisi dans Duxova Liftoff vous suit sur votre nouveau système."
 }

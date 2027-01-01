@@ -170,5 +170,10 @@
  "report_button": "Kopiera och öppna GitHub",
  "report_copied": "Rapporten har kopierats. Välj ”New issue” på GitHub och klistra in den i formuläret.",
  "boot_passphrase": "Ange diskens lösenfras",
- "boot_pin": "Ange diskens PIN-kod"
+ "boot_pin": "Ange diskens PIN-kod",
+ "code_title": "Skriv koden till ditt USB-minne",
+ "code_text": "Duxova Liftoff visade den när USB-minnet var klart. Ditt wifi, konto och dina inställningar är krypterade på det, så bara du kan öppna dem.",
+ "code_open": "Använd mina val",
+ "code_skip": "Fortsätt utan",
+ "code_wrong": "Koden passar inte till det här USB-minnet. Kontrollera den igen."
 }

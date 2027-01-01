@@ -170,5 +170,10 @@
  "report_button": "Sao chép và mở GitHub",
  "report_copied": "Đã sao chép báo cáo. Chọn “New issue” trên GitHub rồi dán vào biểu mẫu.",
  "boot_passphrase": "Nhập cụm mật khẩu của ổ đĩa",
- "boot_pin": "Nhập mã PIN của ổ đĩa"
+ "boot_pin": "Nhập mã PIN của ổ đĩa",
+ "code_title": "Nhập mã của USB",
+ "code_text": "Duxova Liftoff đã hiện mã này khi USB sẵn sàng. Wi-Fi, tài khoản và cài đặt được mã hóa trên USB nên chỉ bạn mới mở được.",
+ "code_open": "Dùng lựa chọn của tôi",
+ "code_skip": "Tiếp tục không dùng",
+ "code_wrong": "Mã này không khớp với USB này. Hãy kiểm tra lại."
 }

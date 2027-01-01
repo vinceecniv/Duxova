@@ -170,5 +170,10 @@
  "report_button": "コピーして GitHub を開く",
  "report_copied": "レポートをコピーしました。GitHub で「New issue」を選び、フォームに貼り付けてください。",
  "boot_passphrase": "ディスクのパスフレーズを入力してください",
- "boot_pin": "ディスクの PIN を入力してください"
+ "boot_pin": "ディスクの PIN を入力してください",
+ "code_title": "USBメモリーのコードを入力してください",
+ "code_text": "USBメモリーの準備ができたときにDuxova Liftoffが表示したコードです。Wi-Fi、アカウント、設定は暗号化されており、あなただけが開けます。",
+ "code_open": "自分の選択を使う",
+ "code_skip": "使わずに続ける",
+ "code_wrong": "このUSBメモリーのコードではありません。もう一度確認してください。"
 }

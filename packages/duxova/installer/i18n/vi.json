@@ -52,5 +52,8 @@
  "beta": "Đây là bản beta. Vẫn có thể xảy ra lỗi: hãy sao lưu tệp trước và chưa nên dùng trên máy tính chính.",
  "about_base": "Dựa trên",
  "about_wm": "Trình quản lý cửa sổ",
- "about_website": "Trang web"
+ "about_website": "Trang web",
+ "liftoff_filled": "Lựa chọn của bạn đã được điền",
+ "liftoff_title": "Đã cất cánh",
+ "liftoff_text": "Mọi thứ bạn chọn trong Duxova Liftoff sẽ theo bạn sang hệ thống mới."
 }

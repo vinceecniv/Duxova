@@ -52,5 +52,8 @@
  "beta": "Esta é uma versão beta. Ainda pode haver problemas: faça primeiro uma cópia dos seus ficheiros e não a use já no computador principal.",
  "about_base": "Baseado em",
  "about_wm": "Gestor de janelas",
- "about_website": "Site"
+ "about_website": "Site",
+ "liftoff_filled": "Suas escolhas já estão preenchidas",
+ "liftoff_title": "Decolamos",
+ "liftoff_text": "Tudo o que você escolheu no Duxova Liftoff vai junto para o seu novo sistema."
 }

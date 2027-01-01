@@ -170,5 +170,10 @@
  "report_button": "Copier et ouvrir GitHub",
  "report_copied": "Le rapport a été copié. Choisissez « New issue » sur GitHub et collez-le dans le formulaire.",
  "boot_passphrase": "Saisissez la phrase secrète du disque",
- "boot_pin": "Saisissez le code PIN du disque"
+ "boot_pin": "Saisissez le code PIN du disque",
+ "code_title": "Saisissez le code de votre clé USB",
+ "code_text": "Duxova Liftoff l’a affiché quand la clé était prête. Votre Wi-Fi, votre compte et vos réglages sont chiffrés sur la clé : vous seul pouvez les ouvrir.",
+ "code_open": "Utiliser mes choix",
+ "code_skip": "Continuer sans",
+ "code_wrong": "Ce code ne correspond pas à cette clé. Vérifiez-le encore une fois."
 }

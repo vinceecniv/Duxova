@@ -52,5 +52,8 @@
  "beta": "Det här är en beta. Något kan fortfarande gå fel: säkerhetskopiera dina filer först och använd den inte på din huvuddator än.",
  "about_base": "Baserat på",
  "about_wm": "Fönsterhanterare",
- "about_website": "Webbplats"
+ "about_website": "Webbplats",
+ "liftoff_filled": "Dina val är ifyllda",
+ "liftoff_title": "Vi har lyft",
+ "liftoff_text": "Allt du valde i Duxova Liftoff följer med till ditt nya system."
 }

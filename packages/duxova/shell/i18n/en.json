@@ -170,5 +170,10 @@
  "report_button": "Copy and open GitHub",
  "report_copied": "The report has been copied. Choose “New issue” on GitHub and paste it into the form.",
  "boot_passphrase": "Enter the passphrase of the disk",
- "boot_pin": "Enter the PIN code of the disk"
+ "boot_pin": "Enter the PIN code of the disk",
+ "code_title": "Type the code of your USB drive",
+ "code_text": "Duxova Liftoff showed it when the drive was ready. Your Wi-Fi, account and settings are encrypted on the drive, so only you can open them.",
+ "code_open": "Use my choices",
+ "code_skip": "Go on without",
+ "code_wrong": "This code does not fit this drive. Look at it once more."
 }

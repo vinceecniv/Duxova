@@ -170,5 +170,10 @@
  "report_button": "Copiar e abrir o GitHub",
  "report_copied": "O relatório foi copiado. Escolha “New issue” no GitHub e cole-o no formulário.",
  "boot_passphrase": "Digite a frase secreta do disco",
- "boot_pin": "Digite o PIN do disco"
+ "boot_pin": "Digite o PIN do disco",
+ "code_title": "Digite o código do seu pendrive",
+ "code_text": "O Duxova Liftoff o mostrou quando o pendrive ficou pronto. Seu Wi-Fi, sua conta e suas configurações estão criptografados no pendrive, e só você pode abri-los.",
+ "code_open": "Usar minhas escolhas",
+ "code_skip": "Continuar sem elas",
+ "code_wrong": "Este código não é deste pendrive. Confira-o de novo."
 }

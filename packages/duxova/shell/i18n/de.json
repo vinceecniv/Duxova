@@ -170,5 +170,10 @@
  "report_button": "Kopieren und GitHub öffnen",
  "report_copied": "Der Bericht wurde kopiert. Wähle auf GitHub „New issue“ und füge ihn in das Formular ein.",
  "boot_passphrase": "Passphrase des Laufwerks eingeben",
- "boot_pin": "PIN des Laufwerks eingeben"
+ "boot_pin": "PIN des Laufwerks eingeben",
+ "code_title": "Gib den Code deines USB-Sticks ein",
+ "code_text": "Duxova Liftoff hat ihn gezeigt, als der Stick fertig war. WLAN, Konto und Einstellungen sind auf dem Stick verschlüsselt, sodass nur du sie öffnen kannst.",
+ "code_open": "Meine Auswahl verwenden",
+ "code_skip": "Ohne fortfahren",
+ "code_wrong": "Dieser Code passt nicht zu diesem Stick. Sieh noch einmal nach."
 }

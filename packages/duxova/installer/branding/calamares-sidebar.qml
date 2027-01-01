@@ -3,6 +3,8 @@ import io.calamares.ui 1.0
 import io.calamares.core 1.0
 import QtQuick
 import QtQuick.Layouts
+import "strings.js" as Strings
+import "liftoff.js" as Liftoff
 
 Rectangle {
     id: sideBar
@@ -34,6 +36,7 @@ Rectangle {
             Rectangle {
                 readonly property bool current: index === ViewManager.currentStepIndex
                 readonly property bool done: index < ViewManager.currentStepIndex
+                readonly property bool filled: !!Liftoff.steps && Liftoff.steps.includes(index)
                 readonly property color ink: current ? "#EADDFF" : done ? "#D0BCFF" : "#CAC4D0"
                 Layout.fillWidth: true
                 Layout.preferredHeight: 44
@@ -48,9 +51,9 @@ Rectangle {
                     spacing: 10
                     Text {
                         Layout.preferredWidth: 22
-                        text: parent.parent.done ? "check" : (sideBar.icons[index] ?? "circle")
+                        text: parent.parent.filled ? "rocket_launch" : parent.parent.done ? "check" : (sideBar.icons[index] ?? "circle")
                         font { family: symbols.name; pixelSize: 22 }
-                        color: parent.parent.ink
+                        color: parent.parent.filled ? "#EFB8C8" : parent.parent.ink
                     }
                     Text {
                         Layout.fillWidth: true
@@ -65,5 +68,25 @@ Rectangle {
         }
 
         Item { Layout.fillHeight: true }
+
+        // The answers came from Duxova Liftoff.
+        Rectangle {
+            visible: !!Liftoff.steps
+            Layout.fillWidth: true
+            Layout.preferredHeight: card.implicitHeight + 24
+            radius: 20
+            color: "#2B2930"
+            RowLayout {
+                id: card
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
+                spacing: 10
+                Image { source: "liftoff.svg"; sourceSize: Qt.size(80, 80); Layout.preferredWidth: 40; Layout.preferredHeight: 40; Layout.alignment: Qt.AlignTop }
+                ColumnLayout {
+                    spacing: 2
+                    Text { Layout.fillWidth: true; text: "Liftoff"; font { family: "Google Sans Flex"; pixelSize: 14; weight: Font.DemiBold } color: "#EADDFF" }
+                    Text { Layout.fillWidth: true; text: (ViewManager.nextLabel, Strings.liftoff[Qt.locale().name.split("_")[0]] || Strings.liftoff.en)[0]; wrapMode: Text.WordWrap; font { family: "Google Sans Flex"; pixelSize: 12 } color: "#CAC4D0" }
+                }
+            }
+        }
     }
 }

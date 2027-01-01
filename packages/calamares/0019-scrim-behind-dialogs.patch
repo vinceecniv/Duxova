@@ -1,0 +1,114 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Fri, 1 Jan 2027 12:00:00 +0100
+Subject: [PATCH] Window: darken it while a dialog is open
+
+The question before the installation stood in the middle of a full summary.
+---
+diff --git a/src/calamares/CalamaresWindow.cpp b/src/calamares/CalamaresWindow.cpp
+index bad0480..f963e09 100644
+--- a/src/calamares/CalamaresWindow.cpp
++++ b/src/calamares/CalamaresWindow.cpp
+@@ -33,13 +33,16 @@
+ #include <QFile>
+ #include <QFileInfo>
+ #include <QLabel>
++#include <QPainter>
+ #ifdef WITH_QML
+ #include <QQmlContext>
+ #include <QQmlEngine>
+ #include <QQuickItem>
+ #include <QQuickWidget>
+ #endif
++#include <QSet>
+ #include <QTreeView>
++#include <QVariantAnimation>
+ 
+ static QSize
+ desktopSize( QWidget* w )
+@@ -386,6 +389,77 @@ insertIf( QBoxLayout* layout,
+     }
+ }
+ 
++/// @brief Darkens the whole window while a modal dialog is open, so that the dialog gets the attention.
++class Scrim : public QWidget
++{
++public:
++    explicit Scrim( QWidget* window )
++        : QWidget( window )
++    {
++        setStyleSheet( QStringLiteral( "background: transparent;" ) );
++        hide();
++        m_fade.setDuration( 150 );
++        m_fade.setStartValue( 0.0 );
++        m_fade.setEndValue( 0.6 );
++        connect( &m_fade, &QVariantAnimation::valueChanged, this, [ this ] { update(); } );
++        connect( &m_fade,
++                 &QVariantAnimation::finished,
++                 this,
++                 [ this ]
++                 {
++                     if ( m_dialogs.isEmpty() )
++                     {
++                         hide();
++                     }
++                 } );
++        qApp->installEventFilter( this );
++    }
++
++protected:
++    bool eventFilter( QObject* watched, QEvent* event ) override
++    {
++        if ( event->type() == QEvent::Resize && watched == parent() )
++        {
++            resize( parentWidget()->size() );
++        }
++        else if ( event->type() == QEvent::Show && watched->isWidgetType() )
++        {
++            const auto* widget = static_cast< QWidget* >( watched );
++            if ( widget->isWindow() && widget->isModal() )
++            {
++                m_dialogs.insert( watched );
++                resize( parentWidget()->size() );
++                raise();
++                show();
++                fade( QAbstractAnimation::Forward );
++            }
++        }
++        else if ( event->type() == QEvent::Hide && m_dialogs.remove( watched ) && m_dialogs.isEmpty() )
++        {
++            fade( QAbstractAnimation::Backward );
++        }
++        return false;
++    }
++
++    void paintEvent( QPaintEvent* ) override
++    {
++        QPainter( this ).fillRect( rect(), QColor::fromRgbF( 0, 0, 0, m_fade.currentValue().toFloat() ) );
++    }
++
++private:
++    void fade( QAbstractAnimation::Direction direction )
++    {
++        m_fade.setDirection( direction );
++        if ( m_fade.state() != QAbstractAnimation::Running )
++        {
++            m_fade.start();
++        }
++    }
++
++    QVariantAnimation m_fade;
++    QSet< QObject* > m_dialogs;
++};
++
+ CalamaresWindow::CalamaresWindow( QWidget* parent )
+     : QWidget( parent )
+     , m_debugManager( new Calamares::DebugWindowManager( this ) )
+@@ -510,6 +584,7 @@ CalamaresWindow::CalamaresWindow( QWidget* parent )
+     Calamares::unmarginLayout( contentsLayout );
+     baseWidget->setLayout( mainLayout );
+     setStyleSheet( Calamares::Branding::instance()->stylesheet() );
++    new Scrim( this );
+ }
+ 
+ void
