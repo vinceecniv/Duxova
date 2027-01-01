@@ -59,6 +59,10 @@ Requires:       mpv-material-osc qalculate
 Requires:       webkitgtk6.0
 # Older AppImages do not start without FUSE 2: the library, and fusermount of fuse.
 Requires:       fuse-libs fuse
+# VPN of work or school, iPhones, Thunderbolt docks, and the sensors for rotation and light.
+Requires:       NetworkManager-openvpn NetworkManager-openconnect gvfs-afc bolt iio-sensor-proxy
+# Dux Settings has a page for it once its service runs. Off by default: it contacts Tailscale before anyone logs in.
+Requires:       tailscale
 %description desktop
 %{summary}. Includes the Software Depot, Emoji Picker and Calculator plugins.
 
