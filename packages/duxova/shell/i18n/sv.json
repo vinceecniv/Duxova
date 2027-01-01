@@ -84,6 +84,8 @@
  "login_unsafe": "Kombinera inte automatisk inloggning med automatisk upplåsning av disken. Då kan vem som helst som startar datorn komma åt dina filer.",
  "gaming_title": "Spel",
  "gaming_text": "Steam, med GameMode för fart och MangoHud för att se bildfrekvensen.",
+ "tailscale_text": "Nå dina egna enheter var du än är, via ett privat nätverk. Kräver ett Tailscale-konto.",
+ "tailscale_done": "Det är på. Välj Öppna för att logga in.",
  "input_title": "Kinesiska, japanska och koreanska",
  "input_text": "Skriv dessa språk med Fcitx. Ctrl + blanksteg växlar.",
  "install": "Installera",

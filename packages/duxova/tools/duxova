@@ -334,6 +334,26 @@ def cmd_gaming(args):
     print("Done. Steam is in the launcher.")
 
 
+def cmd_tailscale(args):
+    """Its service is off by default: it contacts Tailscale before anyone logs in."""
+    if args.action == "status":
+        print("on" if tailscale_on() else "off")
+        return
+    need_root()
+    if not installed("tailscale"):
+        dnf("install", "tailscale", yes=args.yes)
+    subprocess.run(["systemctl", "enable" if args.action == "on" else "disable", "--now", "tailscaled.service"], check=True)
+    user = calling_user()
+    if args.action == "on" and user:
+        # Else Dux Settings asks for this first.
+        subprocess.run(["tailscale", "set", f"--operator={user.pw_name}"], check=True)
+    print("Done. Log in on the Tailscale page of Dux Settings, or with: tailscale up" if args.action == "on" else "Done. Your account is kept for the next time.")
+
+
+def tailscale_on():
+    return subprocess.run(["systemctl", "--quiet", "is-active", "tailscaled.service"], check=False).returncode == 0
+
+
 FCITX_AUTOSTART = "[Desktop Entry]\nType=Application\nName=Fcitx 5\nExec=fcitx5\nIcon=org.fcitx.Fcitx5\nNoDisplay=true\n"
 
 
@@ -580,7 +600,7 @@ def cmd_info(_args):
         "nvidia": has_nvidia(), "nvidia_done": installed("akmod-nvidia"),
         "gaming_done": installed("steam"),
         "gaming": installed("steam") or repo_enabled("rpmfusion-nonfree"),
-        "fonts_done": MS_FONTS_DIR.is_dir(),
+        "fonts_done": MS_FONTS_DIR.is_dir(), "tailscale": tailscale_on(),
         "input": [language for language, (packages, _) in INPUT.items() if installed(packages[0])],
         "encrypted": "crypt" in root.split(), "tpm": has_tpm(), "efi": EFI.exists(), "secure_boot": secure_boot(),
         "tpm_mode": tpm_mode(), "tpm_measures": tpm_measures(), "portable": portable(), "auto_login": auto_login(),
@@ -784,6 +804,9 @@ def main():
     nvidia.set_defaults(run=cmd_nvidia)
     sub.add_parser("ms-fonts", help="download Arial, Verdana, Georgia and other Microsoft fonts").set_defaults(run=cmd_ms_fonts)
     sub.add_parser("gaming", help="install Steam, GameMode and MangoHud").set_defaults(run=cmd_gaming)
+    tailscale = sub.add_parser("tailscale", help="turn the service of Tailscale on or off")
+    tailscale.add_argument("action", nargs="?", default="status", choices=["status", "on", "off"])
+    tailscale.set_defaults(run=cmd_tailscale)
     typing = sub.add_parser("input", help="type Chinese, Japanese or Korean")
     typing.add_argument("language", nargs="+", choices=list(INPUT))
     typing.set_defaults(run=cmd_input)

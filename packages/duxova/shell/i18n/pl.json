@@ -84,6 +84,8 @@
  "login_unsafe": "Nie łącz automatycznego logowania z automatycznym odblokowaniem dysku. Każdy, kto włączy komputer, mógłby wtedy dostać się do Twoich plików.",
  "gaming_title": "Gry",
  "gaming_text": "Steam z GameMode dla szybkości i MangoHud do podglądu liczby klatek.",
+ "tailscale_text": "Dostęp do własnych urządzeń z dowolnego miejsca przez sieć prywatną. Wymaga konta Tailscale.",
+ "tailscale_done": "Włączone. Wybierz Otwórz, aby się zalogować.",
  "input_title": "Chiński, japoński i koreański",
  "input_text": "Pisz w tych językach za pomocą Fcitx. Ctrl + spacja przełącza.",
  "install": "Zainstaluj",

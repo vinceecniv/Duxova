@@ -84,6 +84,8 @@
  "login_unsafe": "No combines el inicio de sesión automático con el desbloqueo automático del disco. Cualquiera que encienda el ordenador podría llegar a tus archivos.",
  "gaming_title": "Juegos",
  "gaming_text": "Steam, con GameMode para más velocidad y MangoHud para ver los fotogramas por segundo.",
+ "tailscale_text": "Accede a tus dispositivos desde cualquier lugar por una red privada. Necesitas una cuenta de Tailscale.",
+ "tailscale_done": "Está activado. Pulsa Abrir para iniciar sesión.",
  "input_title": "Chino, japonés y coreano",
  "input_text": "Escribe en estos idiomas con Fcitx. Ctrl + espacio cambia.",
  "install": "Instalar",

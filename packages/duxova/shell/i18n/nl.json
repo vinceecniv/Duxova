@@ -84,6 +84,8 @@
  "login_unsafe": "Combineer automatisch inloggen niet met automatisch ontgrendelen van de schijf. Iedereen die de computer aanzet, kan dan bij je bestanden.",
  "gaming_title": "Gaming",
  "gaming_text": "Steam, met GameMode voor snelheid en MangoHud om de framerate te zien.",
+ "tailscale_text": "Bereik je eigen apparaten overal, via een privénetwerk. Je hebt een Tailscale-account nodig.",
+ "tailscale_done": "Het staat aan. Kies Openen om in te loggen.",
  "input_title": "Chinees, Japans en Koreaans",
  "input_text": "Typ deze talen met Fcitx. Ctrl + spatie wisselt.",
  "install": "Installeren",

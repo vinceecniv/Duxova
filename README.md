@@ -22,7 +22,7 @@ A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-she
 | Disk | btrfs subvolumes, separate `/boot`, optional LUKS2 with a graphical prompt |
 | Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB (the menu hides after a good start; hold Shift or press Esc). Own page in the Duxova window, which also opens Btrfs Assistant |
 | Defaults | RPM Fusion codecs and hardware decoding, Flathub, 10 parallel dnf downloads, zram, fstrim, fwupd, Bibata cursors |
-| Welcome window | Key bindings, wallpaper, light/dark, night light, layout, and one-click extras: NVIDIA, Pika Backup, Microsoft fonts, the passphrase, a PIN code or automatic unlocking of the disk, snapshots, gaming, Chinese/Japanese/Korean input |
+| Welcome window | Key bindings, wallpaper, light/dark, night light, layout, and one-click extras: NVIDIA, Pika Backup, Microsoft fonts, the passphrase, a PIN code or automatic unlocking of the disk, snapshots, gaming, Tailscale, Chinese/Japanese/Korean input |
 | Installer | Calamares in a live session with Dux Shell on labwc, which also starts without 3D |
 
 ## Build
@@ -53,6 +53,7 @@ duxova nvidia                  # NVIDIA driver, with Secure Boot keys when neede
 duxova tpm pin                 # unlock the encrypted disk with a short PIN code; `tpm auto`: with nothing to type
 duxova passphrase              # change the passphrase of the encrypted disk; `passphrase remove`: no passphrase, no protection
 duxova gaming                  # Steam, GameMode, MangoHud
+duxova tailscale on            # Tailscale, which is installed but off; log in through Dux Settings
 duxova input ja                # type Chinese (zh), Japanese (ja) or Korean (ko)
 duxova ms-fonts                # the real Arial, Verdana, Georgia...; free stand-ins are there already
 ```

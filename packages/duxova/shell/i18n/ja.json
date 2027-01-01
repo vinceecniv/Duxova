@@ -84,6 +84,8 @@
  "login_unsafe": "自動ログインとディスクの自動解除を組み合わせないでください。パソコンの電源を入れた人がだれでもファイルを開けるようになります。",
  "gaming_title": "ゲーム",
  "gaming_text": "Steam と、高速化の GameMode、フレームレート表示の MangoHud。",
+ "tailscale_text": "プライベートネットワーク経由で、どこからでも自分のデバイスに接続できます。Tailscale アカウントが必要です。",
+ "tailscale_done": "有効になりました。「開く」を押してログインしてください。",
  "input_title": "中国語、日本語、韓国語",
  "input_text": "Fcitx でこれらの言語を入力できます。Ctrl + スペースで切り替えます。",
  "install": "インストール",

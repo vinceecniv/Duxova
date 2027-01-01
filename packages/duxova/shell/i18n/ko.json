@@ -84,6 +84,8 @@
  "login_unsafe": "자동 로그인과 디스크 자동 잠금 해제를 함께 사용하지 마세요. 컴퓨터를 켜는 누구나 파일에 접근할 수 있습니다.",
  "gaming_title": "게임",
  "gaming_text": "Steam과 속도를 위한 GameMode, 프레임 속도를 보여 주는 MangoHud.",
+ "tailscale_text": "사설 네트워크를 통해 어디서나 내 기기에 연결합니다. Tailscale 계정이 필요합니다.",
+ "tailscale_done": "켜졌습니다. 로그인하려면 열기를 누르세요.",
  "input_title": "중국어, 일본어, 한국어",
  "input_text": "Fcitx로 이 언어들을 입력합니다. Ctrl + 스페이스로 전환합니다.",
  "install": "설치",

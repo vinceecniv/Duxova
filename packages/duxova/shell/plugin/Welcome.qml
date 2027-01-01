@@ -416,6 +416,22 @@ Page {
 
             Extra {
                 page: root
+                iconName: "hub"
+                title: "Tailscale"
+                subtitle: root.words.tailscale_text
+                once: false
+                done: root.info.tailscale === true
+                buttonText: root.words.enable
+                command: ["pkexec", "/usr/bin/duxova", "--yes", "tailscale", done ? "off" : "on"]
+                openCommand: ["dms", "ipc", "call", "settings", "openWith", "network_tailscale"]
+                doneText: done ? "" : root.words.tailscale_done
+                undoText: root.words.tpm_off
+                ready: !done || DMSService.capabilities.includes("tailscale")  // Dux Shell notices it some seconds later
+                onFinished: reader.running = true
+            }
+
+            Extra {
+                page: root
                 iconName: "language"
                 title: root.words.input_title
                 subtitle: root.words.input_text

@@ -84,6 +84,8 @@
  "login_unsafe": "Kombiniere die automatische Anmeldung nicht mit dem automatischen Entsperren des Laufwerks. Jeder, der den Computer einschaltet, käme dann an deine Dateien.",
  "gaming_title": "Gaming",
  "gaming_text": "Steam, mit GameMode für mehr Tempo und MangoHud für die Bildrate.",
+ "tailscale_text": "Erreiche deine eigenen Geräte von überall über ein privates Netzwerk. Du brauchst ein Tailscale-Konto.",
+ "tailscale_done": "Es ist eingeschaltet. Wähle Öffnen, um dich anzumelden.",
  "input_title": "Chinesisch, Japanisch und Koreanisch",
  "input_text": "Schreibe diese Sprachen mit Fcitx. Strg + Leertaste wechselt.",
  "install": "Installieren",

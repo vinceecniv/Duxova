@@ -84,6 +84,8 @@
  "login_unsafe": "Ne használd együtt az automatikus bejelentkezést és a lemez automatikus feloldását. Így bárki, aki bekapcsolja a gépet, hozzáférhet a fájljaidhoz.",
  "gaming_title": "Játék",
  "gaming_text": "Steam, GameMode a sebességért és MangoHud a képkockaszámhoz.",
+ "tailscale_text": "Érd el a saját eszközeidet bárhonnan, privát hálózaton át. Tailscale-fiók szükséges hozzá.",
+ "tailscale_done": "Be van kapcsolva. A bejelentkezéshez válaszd a Megnyitás gombot.",
  "input_title": "Kínai, japán és koreai",
  "input_text": "Írj ezeken a nyelveken az Fcitx segítségével. A Ctrl + szóköz vált.",
  "install": "Telepítés",

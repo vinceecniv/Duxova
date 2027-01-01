@@ -84,6 +84,8 @@
  "login_unsafe": "Đừng kết hợp tự động đăng nhập với tự động mở khóa ổ đĩa. Khi đó bất kỳ ai bật máy tính đều có thể truy cập tệp của bạn.",
  "gaming_title": "Chơi game",
  "gaming_text": "Steam, cùng GameMode để tăng tốc và MangoHud để xem số khung hình.",
+ "tailscale_text": "Truy cập các thiết bị của bạn từ mọi nơi qua mạng riêng. Cần có tài khoản Tailscale.",
+ "tailscale_done": "Đã bật. Chọn Mở để đăng nhập.",
  "input_title": "Tiếng Trung, Nhật và Hàn",
  "input_text": "Gõ các ngôn ngữ này bằng Fcitx. Ctrl + phím cách để chuyển.",
  "install": "Cài đặt",

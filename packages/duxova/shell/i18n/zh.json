@@ -84,6 +84,8 @@
  "login_unsafe": "请勿将自动登录与磁盘自动解锁同时使用。否则任何打开电脑的人都能访问您的文件。",
  "gaming_title": "游戏",
  "gaming_text": "Steam，以及提升速度的 GameMode 和显示帧率的 MangoHud。",
+ "tailscale_text": "通过专用网络随时随地访问自己的设备。需要 Tailscale 账户。",
+ "tailscale_done": "已开启。点击“打开”登录。",
  "input_title": "中文、日语和韩语",
  "input_text": "使用 Fcitx 输入这些语言。按 Ctrl + 空格切换。",
  "install": "安装",

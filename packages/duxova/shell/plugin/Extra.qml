@@ -21,6 +21,7 @@ SettingsRow {
     property string input: ""
     property string linkText: ""  // a page to read before the button is pressed
     property string link: ""
+    property string undoText: ""  // once it is done: a button that runs `command` again, which then has to undo it
     property bool ready: true
     property alias busy: runner.running
     property alias output: runner.output
@@ -79,6 +80,15 @@ SettingsRow {
         variant: "text"
         text: root.linkText
         onClicked: Qt.openUrlExternally(root.link)
+    }
+
+    // Before the other button: a double click on "Turn on" must not turn it off.
+    DButton {
+        visible: root.undoText !== "" && root.done
+        enabled: !runner.running
+        variant: "text"
+        text: root.undoText
+        onClicked: root.run()
     }
 
     DButton {

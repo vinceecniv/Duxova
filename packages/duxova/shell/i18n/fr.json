@@ -84,6 +84,8 @@
  "login_unsafe": "Ne combinez pas la connexion automatique avec le déverrouillage automatique du disque. Toute personne qui allume l'ordinateur pourrait alors accéder à vos fichiers.",
  "gaming_title": "Jeux",
  "gaming_text": "Steam, avec GameMode pour la vitesse et MangoHud pour voir la fréquence d'images.",
+ "tailscale_text": "Accédez à vos appareils de partout, par un réseau privé. Nécessite un compte Tailscale.",
+ "tailscale_done": "C’est activé. Choisissez Ouvrir pour vous connecter.",
  "input_title": "Chinois, japonais et coréen",
  "input_text": "Écrivez dans ces langues avec Fcitx. Ctrl + espace permet de basculer.",
  "install": "Installer",

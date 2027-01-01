@@ -1,4 +1,4 @@
-import importlib.machinery, importlib.util, sys, tempfile, unittest
+import importlib.machinery, importlib.util, contextlib, io, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 sys.dont_write_bytecode = True
@@ -67,6 +67,17 @@ class Extras(unittest.TestCase):
     def test_fcitx_profile(self):
         text = cli.fcitx_profile("us-intl", ["pinyin", "mozc"])
         self.assertIn("[Groups/0/Items/0]\nName=keyboard-us-intl", text); self.assertIn("[Groups/0/Items/2]\nName=mozc", text)
+
+    def test_tailscale(self):
+        for action, user, want in (("on", "ann", [["systemctl", "enable", "--now", "tailscaled.service"], ["tailscale", "set", "--operator=ann"]]),
+                                   ("on", None, [["systemctl", "enable", "--now", "tailscaled.service"]]),
+                                   ("off", "ann", [["systemctl", "disable", "--now", "tailscaled.service"]])):
+            runs = []
+            with mock.patch.multiple(cli, need_root=lambda: None, installed=lambda _p: True, calling_user=lambda: user and mock.Mock(pw_name=user)), \
+                    mock.patch.object(cli.subprocess, "run", lambda c, **_k: runs.append(c)), contextlib.redirect_stdout(io.StringIO()):
+                cli.cmd_tailscale(mock.Mock(action=action, yes=True))
+            self.assertEqual(runs, want)
+
 
 class Cpu(unittest.TestCase):
     def test_v3(self):
