@@ -11,6 +11,18 @@
 
 **Duxova** = Dux + *nova*, Latin for "new". A new star built around Dux Shell. Regular packages and dnf, not atomic. For computers with a 64-bit Intel or AMD processor (x86_64) and UEFI.
 
+## Why Duxova
+
+Duxova is how I like to use Linux. You can gather all the parts yourself and complete your system piece by piece, and that has its own charm. Duxova is for starting with everything already there: taken care of down to the details, with a high-end feel.
+
+The Dux desktop is beautiful, powerful and modern. Duxova wants to put it within everyone's reach, at its very best.
+
+It gave me back the fun of using my computer. I am at the wheel again, with a system that is **mine** and that works for **me**, in every way. I hope it does the same for you.
+
+**Why Fedora?** After a lot of distro hopping it is the Linux base I like best: stable, with good choices and up-to-date software.
+
+**Why not atomic?** For me it adds little, and next to its advantages it certainly has drawbacks too. Maybe it is the future, but not yet for me.
+
 ## One style from the first second
 
 <img alt="Starting Duxova: the logo with a turning shape, the passphrase of the disk is typed, and the start goes on" src="docs/pictures/boot.webp">
