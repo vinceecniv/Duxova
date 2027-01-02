@@ -17,7 +17,9 @@ Duxova is how I like to use Linux. You can gather all the parts yourself and com
 
 The Dux desktop is beautiful, powerful and modern. Duxova wants to put it within everyone's reach, at its very best.
 
-It gave me back the fun of using my computer. I am at the wheel again, with a system that is **mine** and that works for **me**, in every way. I hope it does the same for you.
+It gave me back the fun of using my computer. I am at the wheel again, with a system that is **mine** and that works for **me**, in every way.
+
+**Why I make it.** First of all for the joy of making: creating something beautiful and complete, the way I think it should be. And who knows, others may like it too. The idea that something I made can help people use their computer with more ease and more fun is the icing on the cake.
 
 **Why Fedora?** After a lot of distro hopping it is the Linux base I like best: stable, with good choices and up-to-date software.
 
