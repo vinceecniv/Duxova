@@ -19,10 +19,12 @@ Fedora 45 with Dux Shell. Start with README.md; docs/design.md has every decisio
 - `CompositorService.qml` and `SettingsSpec.js` of Dux Shell show what its settings pages check.
 
 ## State on 2 January 2027
-Works in a VM: encrypted install, snapshots and rollback (also from the boot menu after an interrupted start, and from the window), all of the welcome window, the disk with a passphrase, a PIN code, the chip alone or no passphrase, one password at startup, the login screen, Niri and Umbriel sessions, an answer file (docs/answers.md) from an ISO and a stick (also encrypted, with the code and the passwords of Duxova Liftoff), with the wallpaper, the photo and the screens of the old system. Extras from the answers (Steam, Pika Backup, Tailscale, typing Japanese) come after the first start. The settings of Dux Shell of another computer come along, with its plugins after the first start. Printers without a driver come along too (invented ones in a VM, and a real HP on the owner's computer). A disk that looks like Windows is named before it is erased, and stays untouched when Duxova goes on another one.
+Works in a VM: encrypted install, snapshots and rollback (also from the boot menu after an interrupted start, and from the window), all of the welcome window, the disk with a passphrase, a PIN code, the chip alone or no passphrase, one password at startup, the login screen, Niri and Umbriel sessions, an answer file (docs/answers.md) from an ISO and a stick (also encrypted, with the code and the passwords of Duxova Liftoff), with the wallpaper, the photo and the screens of the old system. Extras from the answers (Steam, Pika Backup, Tailscale, typing Japanese) come after the first start. The settings of Dux Shell of another computer come along, with its plugins after the first start. Printers without a driver come along too (invented ones in a VM, and a real HP on the owner's computer). A disk that looks like Windows is named before it is erased, and stays untouched when Duxova goes on another one. Duxova Liftoff also works on Windows 11 (in a VM with Secure Boot, a TPM and BitLocker), up to the installer with the choices filled in; the installer names the disk with a real Windows. The live session scales sharp screens and has a card with the way back to the installer and turning off.
 
 Not tested yet:
-- A disk with a real Windows, and starting Windows afterwards from the other disk
+- Installing next to or over a real Windows, and starting Windows afterwards from the other disk
+- Liftoff for Windows on a real computer, with real Wi-Fi, and on Windows 10; the `.exe` is not signed
+- The scale of the live session on real sharp screens, and with two screens
 - Printers on USB, and those of an office
 - Real hardware, NVIDIA, and Secure Boot with it (also `duxova nvidia --secure-boot`, for turning it on later)
 - Hyprland, MangoWC, Sway, labwc, Scroll and Miracle WM in daily use (they start)
