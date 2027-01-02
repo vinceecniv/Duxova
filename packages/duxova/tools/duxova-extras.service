@@ -1,6 +1,7 @@
 [Unit]
-Description=Install the extras chosen before the installation
-ConditionPathExists=/var/lib/duxova/extras.json
+Description=Install the extras and printers chosen before the installation
+ConditionPathExists=|/var/lib/duxova/extras.json
+ConditionPathExists=|/var/lib/duxova/printers.json
 # So that turning the computer off waits for an installation that is going on, with the network still there.
 After=network.target dbus.service
 

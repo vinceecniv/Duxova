@@ -1,4 +1,4 @@
-import importlib.machinery, importlib.util, contextlib, io, sys, tempfile, unittest
+import importlib.machinery, importlib.util, contextlib, io, json, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 sys.dont_write_bytecode = True
@@ -58,6 +58,33 @@ class Extras(unittest.TestCase):
             tell.assert_called_once_with("jane", ["gaming", "input-zh", "input-ja"])
             for _ in range(cli.EXTRAS_TRIES): cli.cmd_extras(None)
             self.assertFalse(cli.EXTRAS_FILE.exists()); self.assertEqual(len(ran), 2)
+    def test_printers(self):
+        ran, answers, default, bus = [], {}, [""], ["bus"]
+        def cups(*c):
+            ran.append(c)
+            if c[:2] == ("lpstat", "-v"): return mock.Mock(returncode=0, stdout="device for Mine: usb://x\n", stderr="")
+            if c[:2] == ("lpstat", "-d"): return mock.Mock(returncode=0, stdout=default[0])
+            if c[1] == "-d": default[0] = f"system default destination: {c[2]}\n"; return mock.Mock(returncode=0)
+            said = answers.get(c[c.index("-v") + 1], ""); return mock.Mock(returncode=bool(said), stderr=said)
+        one = lambda name, uri, **more: {"name": name, "uri": uri, **more}
+        HP = one("HP LaserJet (6B)", "dnssd://HP%20LaserJet%20(6B)._ipps._tcp.local/", default=True)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cli, "PRINTERS_FILE", RealPath(d) / "p"), mock.patch.object(cli, "cups", cups), mock.patch.object(cli, "session_bus", lambda u: bus[0]), \
+                mock.patch.object(cli, "notice_texts", lambda: list("abcde")), mock.patch.object(cli, "notify") as tell, contextlib.redirect_stderr(io.StringIO()):
+            write = lambda *p, turns=0: cli.PRINTERS_FILE.write_text(json.dumps({"user": "jane", "printers": p, "turns": turns}))
+            added = lambda: [c[2] for c in ran if c[:2] == ("lpadmin", "-p")]
+            answers |= {"ipp://old/": "lpadmin: Unable to create PPD: Printer does not support required IPP attributes or document formats.", "ipp://off/": "lpadmin: Unable to connect to off:631: Host is down"}
+            bus[0] = None; write(HP); cli.add_printers(); self.assertEqual(ran, []); bus[0] = "bus"  # nobody is logged in
+            write(HP, one("Old", "ipp://old/"), one("Off", "ipp://off/"), one("Mine", "ipp://mine/")); cli.add_printers()
+            self.assertEqual(added(), ["HP_LaserJet_6B", "Old", "Off"]); self.assertIn("HP_LaserJet_6B", default[0])
+            self.assertEqual([c.args for c in tell.call_args_list], [("jane", "c", "HP LaserJet (6B)"), ("jane", "d", "Old\ne")])
+            self.assertEqual(json.loads(cli.PRINTERS_FILE.read_text()), {"user": "jane", "printers": [one("Off", "ipp://off/")], "turns": 1})
+            ran.clear(); write(one("Off", "ipp://off/"), turns=30); cli.add_printers(); self.assertEqual(ran, [])  # not every two minutes for ever
+            answers.pop("ipp://off/"); write(one("Off", "ipp://off/", default=True), turns=29); cli.add_printers(); self.assertEqual(added(), ["Off"])
+            self.assertFalse(cli.PRINTERS_FILE.exists()); self.assertIn("HP", default[0])  # the default that was chosen stays
+            # An old encryption: the same printer without it.
+            tell.reset_mock(); answers[HP["uri"]] = "lpadmin: TLS"; write(HP); cli.add_printers(); self.assertEqual(ran[-2][6], "dnssd://HP%20LaserJet%20(6B)._ipp._tcp.local/"); tell.assert_called_once()
+            tell.reset_mock(); answers["ipp://off/"] = "no"; write(one("Off", "ipp://off/"), turns=10004); cli.add_printers(); self.assertFalse(cli.PRINTERS_FILE.exists()); tell.assert_called_once_with("jane", "d", "Off\ne")
+            cli.PRINTERS_FILE.write_text("broken"); cli.add_printers(); self.assertFalse(cli.PRINTERS_FILE.exists())
     def test_crypttab_keeps_the_rest(self):
         text = "# note\nluks-1 UUID=1 none discard\nluks-2 UUID=2\n"
         on = cli.crypttab_with(text, True)

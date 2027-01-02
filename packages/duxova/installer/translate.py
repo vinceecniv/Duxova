@@ -90,6 +90,6 @@ lines += [f"Keywords[{language}]={keywords}" + "".join(t[key] + ";" for key in (
 # For the notification in a snapshot, which is a shell script: one text per line, in this order.
 for language, t in windows.items():
     write(f"snapshot-notify/{language}", "".join(t[key] + "\n" for key in ("snap_booted", "snap_booted_text", "restore", "restored", "failed")))
-    write(f"extras-notify/{language}", t["extras_came"] + "\n" + t["relogin_note"] + "\n")
+    write(f"extras-notify/{language}", "".join(t[key] + "\n" for key in ("extras_came", "relogin_note", "printers_came", "printers_self", "printers_self_text")))
 # The launcher of Dux Shell lists apps by file name, and this window belongs at the end.
 write("zz-duxova-welcome.desktop", "\n".join(lines) + "\n")

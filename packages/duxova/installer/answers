@@ -167,6 +167,9 @@ def pair(low, high): return lambda value: isinstance(value, list) and len(value)
 
 
 PLAIN = r"[^\x00-\x1f\x7f]+"  # one line
+# Only printers that need no driver: by address, or by the name with which they make themselves known. Never with a password.
+PRINTER = (r"ipps?://([A-Za-z0-9._-]+|\[[0-9A-Fa-f:.]+\])(:[0-9]{1,5})?(/[A-Za-z0-9._~%/-]*)?"
+           r"|dnssd://[^\s/?#\x00-\x1f\x7f]+\._ipps?\._tcp\.local\.?/(\?uuid=[0-9A-Fa-f-]{36})?")
 POWER = {"screen_off": minutes, "lock": minutes, "sleep": minutes}
 FORMAT = {
     "duxova_answers": lambda value: value == VERSION,
@@ -180,6 +183,7 @@ FORMAT = {
                  "rotation": lambda value: type(value) is int and value in (0, 90, 180, 270), "main": yes_no}],
     "disk": {"erase": yes_no, "serial": text(PLAIN), "encrypt": yes_no, "passphrase": text(PLAIN)},
     "extras": [one_of("gaming", "backup", "tailscale", "input-zh", "input-ja", "input-ko")],  # as EXTRAS in tools/duxova
+    "printers": [{"name": text(PLAIN, 127), "uri": text(PRINTER, 500), "default": yes_no}],
     "wifi": [{"name": lambda value: isinstance(value, str) and 0 < len(value.encode()) <= 32 and re.fullmatch(PLAIN, value) is not None,
               "password": text(r"[\x20-\x7e]{8,63}|[0-9a-fA-F]{64}"), "security": one_of("wpa", "wpa3", "open"), "hidden": yes_no}],
     "settings": {"power": {"plugged_in": POWER, "battery": POWER}, "theme": one_of("light", "dark", "auto"), "clock": one_of("12h", "24h"),
@@ -216,6 +220,7 @@ def sound(answers):
     for network in good.get("wifi", []):
         if network.get("security") != "open" and "password" not in network: bad.append("wifi: a network without a password")
     good["wifi"] = [n for n in good.get("wifi", []) if n.get("name") and (n.get("security") == "open" or "password" in n)]
+    if "printers" in good: good["printers"] = [p for p in good["printers"] if "name" in p and "uri" in p]
     # A variant belongs to a layout.
     if "layout" not in good.get("system", {}).get("keyboard", {}): good.get("system", {}).pop("keyboard", None)
     return good, bad
@@ -657,6 +662,13 @@ def write_extras(answers, root, user):
     (folder / "extras.json").write_text(json.dumps({"user": user, "extras": extras})); (folder / "extras.json").chmod(0o644)
 
 
+def write_printers(answers, root, user):
+    """A printer can be off or in another room, so the installation does not wait for it: the same timer does this."""
+    if not answers.get("printers"): return
+    folder = root / "var/lib/duxova"; folder.mkdir(parents=True, exist_ok=True)
+    (folder / "printers.json").write_text(json.dumps({"user": user, "printers": answers["printers"]}, ensure_ascii=False)); (folder / "printers.json").chmod(0o600)
+
+
 def installed(root, user):
     state = Path("/run/duxova/answers.json")
     if not state.exists(): return
@@ -667,7 +679,7 @@ def installed(root, user):
     shell, session = dux(answers.get("settings", {}))
     steps = (lambda: write_shell(answers, root, home, Path(entry[5]), owner), lambda: merge(home / ".config/dms/settings.json", shell, owner), lambda: merge(home / ".local/state/dms/session.json", session, owner),
              lambda: write_wallpaper(answers, home, Path(entry[5]), owner), lambda: write_picture(answers, root, user), lambda: write_screens(answers, home, owner),
-             lambda: write_extras(answers, root, user))
+             lambda: write_extras(answers, root, user), lambda: write_printers(answers, root, user))
     for step in steps:  # one that fails does not keep the others away
         try: step()
         except (OSError, ValueError) as error: print(f"answers: {error}", file=sys.stderr)

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -436,9 +437,87 @@ def extras_waiting():
         return "", [], 0
 
 
+# The printers of the old computer, from the same answer file. Only those that work without a driver of their own.
+PRINTERS_FILE = Path("/var/lib/duxova/printers.json")
+# One that is off: each turn of the timer at first, later one of 15, until the computer was on for about two weeks.
+PRINTER_QUICK, PRINTER_TURNS = 20, 10000
+# What CUPS says when it reached the printer, but would need a driver. Anything else can pass.
+PRINTER_NEVER = ("Unable to create PPD", "does not support required IPP", "does not provide attributes")
+
+
+def cups(*command):
+    return subprocess.run(command, capture_output=True, text=True, check=False, env=os.environ | {"LC_ALL": "C.UTF-8"})
+
+
+def queue_name(printer):
+    """As CUPS names a printer that it finds by itself, so that it does not show this one twice."""
+    found = re.match(r"dnssd://(.+)\._ipps?\._tcp\.", printer["uri"])
+    name = re.sub(rb"[^A-Za-z0-9]+", b"_", (urllib.parse.unquote(found[1]) if found else printer["name"]).encode()).decode().strip("_")
+    return name[:127] or "Printer"
+
+
+def add_printer(printer, queues):
+    """"here", "came", "never" or "later"."""
+    name, uri = queue_name(printer), printer["uri"]
+    if name in queues:
+        return "here"
+    # Old printers can have an encryption that Fedora no longer trusts; they print without it, as they did.
+    said = []
+    for address in dict.fromkeys((uri, uri.replace("ipps://", "ipp://", 1).replace("._ipps._tcp", "._ipp._tcp", 1))):
+        done = cups("lpadmin", "-p", name, "-D", printer["name"], "-v", address, "-m", "everywhere", "-E")
+        if done.returncode == 0:
+            return "came"
+        said.append(done.stderr.strip())
+        print(f"{name}: {done.stderr.strip()}", file=sys.stderr)
+    return "never" if any(text in line for line in said for text in PRINTER_NEVER) else "later"
+
+
+def add_printers():
+    try:
+        state = json.loads(PRINTERS_FILE.read_text())
+        user, waiting, turns = state["user"], [p for p in state["printers"] if p["name"] and p["uri"]], int(state.get("turns", 0)) + 1
+    except (OSError, ValueError, KeyError, TypeError):
+        PRINTERS_FILE.unlink(missing_ok=True)
+        return
+    if not session_bus(user):  # somebody who is there can turn a printer on, and reads what we say
+        return
+    came, never, later = [], [], []
+    if turns <= PRINTER_QUICK or turns % 15 == 0:
+        listed = cups("lpstat", "-v")
+        if listed.returncode != 0 and "No destinations" not in listed.stderr:  # CUPS itself does not answer
+            return
+        queues = re.findall(r"^device for (.+?): ", listed.stdout, re.M)
+        for printer in waiting:
+            result = add_printer(printer, queues)
+            if result == "later" and turns < PRINTER_TURNS:
+                later.append(printer)
+                continue
+            if result in ("never", "later"):
+                never.append(printer["name"])
+                continue
+            if result == "came":
+                came.append(printer["name"])
+            # Somebody may have chosen another one in the meantime.
+            if printer.get("default") and "system default destination:" not in cups("lpstat", "-d").stdout:
+                cups("lpadmin", "-d", queue_name(printer))
+    else:
+        later = waiting
+    if later:
+        PRINTERS_FILE.write_text(json.dumps({"user": user, "printers": later, "turns": turns}, ensure_ascii=False))
+    else:
+        PRINTERS_FILE.unlink(missing_ok=True)
+    texts = notice_texts()
+    if came and texts:
+        notify(user, texts[2], ", ".join(came))
+    if never and texts:
+        notify(user, texts[3], ", ".join(never) + "\n" + texts[4])
+
+
 def cmd_extras(_args):
     """Runs from duxova-extras.timer until everything is there. What fails is tried again at the next turn."""
     need_root()
+    if PRINTERS_FILE.exists():  # these need no internet
+        add_printers()
     user, waiting, tries = extras_waiting()
     online = subprocess.run(["nmcli", "networking", "connectivity", "check"], capture_output=True, text=True, check=False).stdout.strip()
     if waiting and online != "full":
@@ -481,20 +560,35 @@ def save_extras(user, waiting, tries):
         EXTRAS_FILE.unlink(missing_ok=True)
 
 
-def tell_extras(user, came):
-    """A notification, when somebody is logged in."""
+def notice_texts():
     try:
-        uid = pwd.getpwnam(user).pw_uid
-        bus = f"/run/user/{uid}/bus"
         language = (re.search(r"LANG=\"?([a-z]+)", Path("/etc/locale.conf").read_text()) or ["", "en"])[1]
         texts = EXTRAS_TEXTS / language
-        title, relogin = (texts if texts.exists() else EXTRAS_TEXTS / "en").read_text().splitlines()[:2]
-    except (KeyError, OSError, ValueError):
-        return
-    if Path(bus).exists():
-        text = ", ".join(EXTRAS[e][0] for e in came) + (f"\n{relogin}" if any(e.startswith("input-") for e in came) else "")
+        return (texts if texts.exists() else EXTRAS_TEXTS / "en").read_text().splitlines()
+    except (OSError, ValueError):
+        return []
+
+
+def session_bus(user):
+    """Where the notifications of somebody go, when they are logged in."""
+    try:
+        bus = Path(f"/run/user/{pwd.getpwnam(user).pw_uid}/bus")
+    except KeyError:
+        return None
+    return bus if bus.exists() else None
+
+
+def notify(user, title, text):
+    bus = session_bus(user)
+    if bus:
         subprocess.run(["runuser", "-u", user, "--", "env", f"DBUS_SESSION_BUS_ADDRESS=unix:path={bus}",
                         "notify-send", "-a", "Duxova", "-i", "duxova-logo", title, text], check=False)
+
+
+def tell_extras(user, came):
+    texts = notice_texts()
+    if texts:
+        notify(user, texts[0], ", ".join(EXTRAS[e][0] for e in came) + (f"\n{texts[1]}" if any(e.startswith("input-") for e in came) else ""))
 
 
 def luks_devices():

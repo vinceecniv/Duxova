@@ -1,6 +1,7 @@
 [Unit]
-Description=Install the extras chosen before the installation
-ConditionPathExists=/var/lib/duxova/extras.json
+Description=Install the extras and printers chosen before the installation
+ConditionPathExists=|/var/lib/duxova/extras.json
+ConditionPathExists=|/var/lib/duxova/printers.json
 
 [Timer]
 # Not at the same time as the start and the login. Without internet it looks again.

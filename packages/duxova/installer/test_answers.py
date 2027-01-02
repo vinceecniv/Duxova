@@ -180,6 +180,16 @@ class System(unittest.TestCase):
         shell = json.loads((home / ".config/dms/settings.json").read_text()); self.assertEqual((shell["launcherStyle"], shell["acMonitorTimeout"]), ("spotlight", 600))
         self.assertTrue(json.loads((home / ".local/state/dms/session.json").read_text())["isLightMode"])
         self.assertEqual(json.loads((self.root / "var/lib/duxova/extras.json").read_text()), {"user": "testp", "extras": ["gaming", "input-ja"]})
+        self.assertFalse((self.root / "var/lib/duxova/printers.json").exists())
+    def test_printers(self):
+        sound = lambda uri: a.sound({"duxova_answers": 1, "printers": [{"name": "Café", "uri": uri}]})
+        for uri in ("ipp://192.168.1.20/ipp/print", "ipps://printer.local:631/ipp/print", "ipp://[fe80::1]/ipp/print", "dnssd://HP%20LaserJet%20(6BBE7E)._ipps._tcp.local/?uuid=36d47b8c-4b42-38d7-7749-7c97169fbe6a", "dnssd://Old._ipp._tcp.local/"):
+            with self.subTest(uri): good, bad = sound(uri); self.assertEqual(bad, []); self.assertEqual(good["printers"][0]["uri"], uri)
+        for uri in ("ipp://jane:secret@server/ipp", "usb://HP/LaserJet", "file:///etc/passwd", "ipp://a/b?x=1", "-o", "dnssd://A._printer._tcp.local/", "ipp://a b/", "socket://10.0.0.1", "ipp://a/\n"):
+            with self.subTest(uri): good, bad = sound(uri); self.assertEqual(good["printers"], []); self.assertTrue(bad)
+        self.assertEqual(a.sound({"duxova_answers": 1, "printers": [{"name": "A"}]})[0]["printers"], [])
+        a.write_printers(sound("ipp://a/")[0], self.root, "testp"); file = self.root / "var/lib/duxova/printers.json"
+        self.assertEqual(json.loads(file.read_text()), {"user": "testp", "printers": [{"name": "Café", "uri": "ipp://a/"}]})
 
 
 class Personal(unittest.TestCase):
