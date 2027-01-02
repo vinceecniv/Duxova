@@ -239,6 +239,11 @@ install -d $share/qss && install -m644 desktop/qss/* $share/qss/
 install -m755 desktop/btrfs-assistant $libexec/btrfs-assistant
 install -m755 desktop/keyring-unlock $libexec/keyring-unlock
 install -Dm644 desktop/duxova-keyring@.service -t %{buildroot}%{_unitdir}
+install -m755 desktop/open-firewall $libexec/open-firewall
+install -m644 desktop/system-units/* -t %{buildroot}%{_unitdir}
+# Not through the preset, which only counts for a new installation.
+install -d %{buildroot}%{_unitdir}/multi-user.target.wants
+for unit in path service; do ln -s ../duxova-firewall.$unit %{buildroot}%{_unitdir}/multi-user.target.wants/; done
 install -d %{buildroot}%{_unitdir}/user@.service.d
 printf '[Unit]\nWants=duxova-keyring@%%%%i.service\n' > %{buildroot}%{_unitdir}/user@.service.d/duxova-keyring.conf
 # /usr/local goes before the entry of the package itself.
@@ -308,6 +313,7 @@ python3 live/test_scale_screens.py
 python3 tools/test_duxova.py
 python3 desktop/test_user_update.py
 python3 desktop/test_gtk3_theme.py
+python3 desktop/test_open_firewall.py
 python3 desktop/test_keyring_unlock.py
 python3 branding/test_ask_password.py
 
@@ -422,6 +428,9 @@ done
 %{_libexecdir}/duxova/btrfs-assistant
 %{_libexecdir}/duxova/keyring-unlock
 %{_unitdir}/duxova-keyring@.service
+%{_libexecdir}/duxova/open-firewall
+%{_unitdir}/duxova-firewall.*
+%{_unitdir}/multi-user.target.wants/duxova-firewall.*
 %{_unitdir}/user@.service.d/duxova-keyring.conf
 %{_prefix}/local/share/applications/btrfs-assistant.desktop
 %{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg

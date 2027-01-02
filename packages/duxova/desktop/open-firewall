@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+# Opens the ports of LocalSend in the firewall once it is installed, and closes them when it is gone: without them a
+# phone does not see this computer. Once per installation: who closes them afterwards keeps them closed.
+set -uo pipefail
+app=${DUXOVA_ROOT:-}/var/lib/flatpak/app/org.localsend.localsend_app
+done=${DUXOVA_ROOT:-}/var/lib/duxova/firewall-localsend  # the zone, and the ports that were not open yet
+ports=(53317/tcp 53317/udp)
+
+firewall-cmd --quiet --state || exit 0  # turned off, or another firewall
+if [ -d "$app" ] && [ ! -e "$done" ]; then
+  zone=$(firewall-cmd --get-default-zone) || exit 1
+  ours=()
+  for port in "${ports[@]}"; do
+    firewall-cmd --quiet --permanent --zone="$zone" --query-port="$port" && continue
+    firewall-cmd --quiet --permanent --zone="$zone" --add-port="$port" && firewall-cmd --quiet --zone="$zone" --add-port="$port" || exit 1
+    ours+=("$port")
+  done
+  mkdir -p "${done%/*}" && echo "$zone ${ours[*]}" > "$done"
+elif [ ! -d "$app" ] && [ -e "$done" ]; then
+  read -r zone ours < "$done"
+  for port in $ours; do
+    firewall-cmd --quiet --permanent --zone="$zone" --remove-port="$port"
+    firewall-cmd --quiet --zone="$zone" --remove-port="$port"
+  done
+  rm "$done"
+fi

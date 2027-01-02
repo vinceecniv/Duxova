@@ -1,0 +1,7 @@
+[Unit]
+Description=Open the firewall for LocalSend while it is installed
+After=firewalld.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/duxova/open-firewall

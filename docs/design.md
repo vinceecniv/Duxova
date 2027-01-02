@@ -314,6 +314,10 @@ can delete them; the `Bookmarks` policy would put them back at each start. The f
 package, so a file trigger adds our part again after each update. The first start opens the Dux site;
 Mozilla's privacy notice comes as a bar instead of a tab.
 
+LocalSend needs port 53317 open, or a phone does not see the computer. `duxova-firewall.path` opens it in the default zone
+when LocalSend (Flathub, for the whole system) is installed, and closes it when it is removed. Not open for everybody: most
+people do not use it. It happens once per installation, so who closes the port keeps it closed.
+
 ## Welcome window, wallpapers and small choices
 
 - The welcome window has a System step: `duxova channel` and `duxova wm` with buttons. `duxova info` tells it the state, and one job runs at a time. The texts about the window managers come from the installer (`translate.py`).
