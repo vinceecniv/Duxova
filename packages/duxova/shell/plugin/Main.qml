@@ -102,6 +102,12 @@ PluginComponent {
             return "OK";
         }
 
+        function news(): string {
+            root.open(welcomeLoader);
+            welcomeLoader.item.go(0);
+            return "OK";
+        }
+
         // In the live session, for answers on the stick that are encrypted; see live/start-installer.
         function code(): string {
             root.open(codeLoader);
@@ -192,9 +198,11 @@ PluginComponent {
                     return;
                 const words = Words.forLocale(Qt.locale().name);
                 const name = "notice_" + notice.id;
-                notifier.run = notice.run ?? [];
+                // Installing takes a while, and the window shows how it goes.
+                const offer = notice.level === "offer";
+                notifier.run = offer ? ["dms", "ipc", "call", "duxova", "news"] : notice.run ?? [];
                 notifier.command = ["notify-send", "-a", "Duxova", "-i", "duxova-logo", "-u", notice.level === "action" ? "critical" : "normal",
-                    ...(notice.run ? ["-A", "run=" + words[name + "_button"]] : []), "--", words[name + "_title"], words[name + "_text"]];
+                    ...(notifier.run.length > 0 ? ["-A", "run=" + (offer ? words.open : words[name + "_button"])] : []), "--", words[name + "_title"], words[name + "_text"]];
                 notifier.running = true;
                 Quickshell.execDetached(["/usr/libexec/duxova/user-update", "seen", notice.id]);
             }

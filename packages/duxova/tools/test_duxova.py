@@ -21,6 +21,8 @@ class Repos(unittest.TestCase):
         self.assertFalse(cli.repo_enabled("duxova-niri-git")); cli.set_repo("duxova-niri-git", True)
         self.assertTrue(cli.repo_enabled("duxova-niri-git")); self.assertTrue(cli.repo_enabled("duxova-niri"))
         cli.set_repo("duxova-niri-git", False); self.assertFalse(cli.repo_enabled("duxova-niri-git")); self.assertTrue(cli.repo_enabled("duxova-hyprland"))
+    def test_a_file_that_cannot_be_read(self):
+        (self.dir / "0.repo").symlink_to("nowhere"); self.assertTrue(cli.repo_enabled("duxova-niri"))
     def test_apps_share_one_runtime(self):
         have = {"dux-qt-runtime", "dux-files", "dux-edit", "dux-calendar", "dux-greeter", "dux-music"}
         old, cli.installed = cli.installed, lambda p: p in have; self.addCleanup(setattr, cli, "installed", old)
@@ -120,6 +122,17 @@ class Extras(unittest.TestCase):
                 cli.cmd_tailscale(mock.Mock(action=action, yes=True))
             self.assertEqual(runs, want)
 
+
+class App(unittest.TestCase):
+    def go(self, name):
+        with tempfile.TemporaryDirectory() as d:
+            file = RealPath(d) / "n"; file.write_text(json.dumps([{"id": "a", "level": "offer", "app": "package:dux-a"}, {"id": "n", "level": "news"}])); ran = []
+            with mock.patch.object(cli, "NOTICES", file), mock.patch.object(cli, "need_root", lambda: None), mock.patch.object(cli, "dnf", lambda *a, yes: ran.append((a, yes))), contextlib.redirect_stderr(io.StringIO()):
+                cli.cmd_app(cli.argparse.Namespace(name=name, yes=True))
+            return ran
+    def test_installs_what_is_offered(self): self.assertEqual(self.go("a"), [(("install", "dux-a"), True)])
+    def test_nothing_else(self):
+        for name in ("n", "dux-a", "bash"): self.assertRaises(SystemExit, self.go, name)
 
 class Cpu(unittest.TestCase):
     def test_v3(self):

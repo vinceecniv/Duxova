@@ -2,8 +2,9 @@
 """What an update of Duxova still has to do for a user. See "Changes for existing users" in docs/design.md.
 
   user-update fix      correct broken defaults of ours in the settings of Dux Shell; runs before it starts
-  user-update notices  the messages for this user, as JSON: {"list": [...], "notify": id or null}
+  user-update notices  the messages for this user, as JSON: {"list": [...], "notify": id or null, "apps": [...]}
   user-update seen ID  this one was shown
+  user-update decline ID  do not offer this app again
 """
 import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -92,6 +93,10 @@ def fix():
 # ---   {"id": "x", "level": "news" | "change" | "action", "when": ["package:NAME", "flatpak:ID", "path:/FILE"], "run": [command]}
 # --- "when" (all must hold, "!" turns one around) says for whom it is. The texts are notice_x_title, notice_x_text and,
 # --- with "run", notice_x_button in shell/i18n.
+# --- A new app that we offer, and never install by itself:
+# ---   {"id": "x", "level": "offer", "app": "package:NAME" | "flatpak:ID", "name": "Name", "icon": "symbol", "open": [command], "when": [...]}
+# --- It stays in the list until the app is there or somebody declines; under Extras it always stays ("apps"). An app that
+# --- needs another text for some people, such as those who use what it replaces, gets two with an opposite "when".
 
 def holds(test):
     if test.startswith("!"):
@@ -119,17 +124,20 @@ def first_time():
 def notices():
     every = json.loads(NOTICES.read_text())
     state = first_time()
-    mine = [n for n in every if n["id"] not in state["old"] and all(holds(test) for test in n.get("when", []))]
+    fit = [n for n in every if all(holds(test) for test in n.get("when", []))]
+    apps = [n | {"installed": holds(n["app"])} for n in fit if n["level"] == "offer"]
+    gone = state["old"] + state.get("declined", []) + [n["id"] for n in apps if n["installed"]]
+    mine = [n for n in fit if n["id"] not in gone]
     # At most one at a time. What needs an action comes back at each login until its condition no longer holds.
     urgent = [n["id"] for n in mine if n["level"] == "action"]
-    unseen = [n["id"] for n in mine if n["level"] == "change" and n["id"] not in state.get("seen", [])]
-    print(json.dumps({"list": mine, "notify": next(iter(urgent + unseen[::-1]), None)}))
+    unseen = [n["id"] for n in mine if n["level"] in ("change", "offer") and n["id"] not in state.get("seen", [])]
+    print(json.dumps({"list": mine, "notify": next(iter(urgent + unseen[::-1]), None), "apps": apps}))
 
 
-def seen(name):
+def remember(what, name):
     state = load_state()
-    if name not in state.get("seen", []):
-        save_state(state | {"seen": state.get("seen", []) + [name]})
+    if name not in state.get(what, []):
+        save_state(state | {what: state.get(what, []) + [name]})
 
 
 if __name__ == "__main__":
@@ -140,5 +148,6 @@ if __name__ == "__main__":
             finally:
                 first_time()  # Dux Shell opens the welcome window, so now is the time to look
         case ["notices"]: notices()
-        case ["seen", name]: seen(name)
+        case ["seen", name]: remember("seen", name)
+        case ["decline", name]: remember("declined", name)
         case _: sys.exit(__doc__)

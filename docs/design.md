@@ -61,6 +61,7 @@ Messages are in `shell/notices.json`, with their texts in `shell/i18n`; the form
 |---|---|---|
 | `news` | Something new | Only under "What is new" in the welcome window |
 | `change` | Something works differently now | Also one notification, once |
+| `offer` | A new app, not installed by itself | One notification, and a button to install under "What is new" until the app is there or somebody declines. It stays under Extras |
 | `action` | Something breaks unless the user acts | Also a notification that stays, at each login until `when` no longer holds |
 
 At most one notification per login. New users do not get older messages. The messages come with the package, so they
@@ -295,6 +296,15 @@ Fedora's weekly `fstrim.timer`; crypttab gets `discard`, or it would do nothing 
 Snapshots of `/`: before and after every dnf transaction (the last 20), hourly (5), daily (7), weekly (2).
 No monthly ones: an old system snapshot holds on to much space and soon has no kernel left on `/boot`.
 `/home` is not in them; they are no backup.
+
+A new app, such as one that Dux Labs brings out later:
+
+1. Add its package to `image/packages.txt`, so that new installations have it. Not to the `Requires` of `duxova-desktop`:
+   every existing user would get it with an update.
+2. Add an `offer` to `shell/notices.json` and its two texts to `shell/i18n`. `duxova app` installs only what is in that list.
+3. Those who use what it replaces get an offer with a text of its own, through an opposite `when`. What they have stays.
+4. Look whether it needs a port in the firewall, and whether it has a git version: then it also belongs in `COMPONENTS`
+   of `tools/duxova`.
 
 ## Applications
 

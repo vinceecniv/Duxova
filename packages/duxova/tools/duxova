@@ -21,6 +21,7 @@ from pathlib import Path
 
 SKEL = Path("/usr/share/duxova/skel")
 GREETD = Path("/etc/greetd/config.toml")
+NOTICES = Path("/usr/share/duxova/notices.json")  # see desktop/user-update
 GREETER_MEMORY = Path("/var/cache/dms-greeter/.local/state/memory.json")
 
 # id: (title, metapackage, command for the greeter, config directory, session file)
@@ -110,7 +111,11 @@ def dnf(*args, yes=False):
 def repo_enabled(repo):
     # Fedora and RPM Fusion keep theirs in /usr/share since Fedora 45; a file in /etc goes before it.
     for path in (*Path("/etc/yum.repos.d").glob("*.repo"), *Path("/usr/share/dnf5/repos.d").glob("*.repo")):
-        section = re.search(rf"^\[{re.escape(repo)}\]$(.*?)(?=^\[|\Z)", path.read_text(), re.M | re.S)
+        try:
+            text = path.read_text()
+        except OSError:
+            continue  # one of the user that only root can read; the welcome window does not run as root
+        section = re.search(rf"^\[{re.escape(repo)}\]$(.*?)(?=^\[|\Z)", text, re.M | re.S)
         if section:
             return bool(re.search(r"^enabled\s*=\s*(1|true|yes)", section[1], re.M | re.I))
     return False
@@ -344,6 +349,20 @@ def cmd_gaming(args):
     need_root()
     dnf("install", *GAMING, yes=args.yes)
     print("Done. Steam is in the launcher.")
+
+
+def cmd_app(args):
+    """Only the apps that an update offers, so the question for the password is about something we chose."""
+    offers = {n["id"]: n["app"] for n in json.loads(NOTICES.read_text()) if n["level"] == "offer"}
+    if args.name not in offers:
+        die(f"unknown app: {args.name}" + (f". Choose from: {', '.join(offers)}" if offers else ""))
+    need_root()
+    kind, _, name = offers[args.name].partition(":")
+    if kind == "flatpak":
+        if subprocess.run(["flatpak", "install", "--system", "--noninteractive", "-y", "flathub", name], check=False).returncode != 0:
+            die(f"{name} could not be installed")
+    else:
+        dnf("install", name, yes=args.yes)
 
 
 def cmd_tailscale(args):
@@ -1053,6 +1072,9 @@ def main():
     nvidia.set_defaults(run=cmd_nvidia)
     sub.add_parser("ms-fonts", help="download Arial, Verdana, Georgia and other Microsoft fonts").set_defaults(run=cmd_ms_fonts)
     sub.add_parser("gaming", help="install Steam, GameMode and MangoHud").set_defaults(run=cmd_gaming)
+    app = sub.add_parser("app", help="install a new app that an update of Duxova offers")
+    app.add_argument("name")
+    app.set_defaults(run=cmd_app)
     tailscale = sub.add_parser("tailscale", help="turn the service of Tailscale on or off")
     tailscale.add_argument("action", nargs="?", default="status", choices=["status", "on", "off"])
     tailscale.set_defaults(run=cmd_tailscale)
@@ -1073,7 +1095,7 @@ def main():
     snapshot.add_argument("rest", nargs=argparse.REMAINDER)
     snapshot.set_defaults(run=lambda a: os.execvp("duxova-snapshot", ["duxova-snapshot", *(a.rest or ["list"])]))
     args = parser.parse_args()
-    changes = args.command in ("nvidia", "ms-fonts", "gaming", "input", "passphrase") or getattr(args, "action", "status") not in ("status", "list") \
+    changes = args.command in ("nvidia", "ms-fonts", "gaming", "app", "input", "passphrase") or getattr(args, "action", "status") not in ("status", "list") \
         or getattr(args, "channel", None)
     if changes and os.geteuid() == 0 and "DUXOVA_INHIBIT" not in os.environ and shutil.which("systemd-inhibit"):
         # Keep the computer on until it is done.

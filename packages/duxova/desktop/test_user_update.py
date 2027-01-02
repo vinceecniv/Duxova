@@ -61,20 +61,33 @@ class Notices(Home):
         self.assertEqual(self.get(), (["n2", "act", "n1", "n0"], "act"))
         self.assertEqual(self.get()[1], "act")  # comes back until it is solved
         self.flag.unlink(); self.assertEqual(self.get(), (["n2", "n1", "n0"], "n1"))
-        uu.seen("n1"); self.assertEqual(self.get()[1], "n2"); uu.seen("n2"); self.assertEqual(self.get()[1], None)
+        uu.remember("seen", "n1"); self.assertEqual(self.get()[1], "n2"); uu.remember("seen", "n2"); self.assertEqual(self.get()[1], None)
     def test_new_user_only_sees_what_comes_later(self):
         self.assertEqual(self.get(), (["act"], "act")); (self.state / "welcome-shown").touch(); self.flag.unlink()
         self.assertEqual(self.get(), ([], None))
         self.put([{"id": "n3", "level": "change"}] + json.loads(self.file.read_text())); self.assertEqual(self.get(), (["n3"], "n3"))
     def test_new_user_is_recognized_before_the_welcome_window(self):
         self.run_(uu.first_time); (self.state / "welcome-shown").touch(); self.assertEqual(self.get(), (["act"], "act"))
+    def test_offer(self):
+        (self.state / "welcome-shown").touch(); app = self.home / "app"; offer = {"id": "o", "level": "offer", "app": f"path:{app}"}
+        apps = lambda: [(a["id"], a["installed"]) for a in json.loads(self.run_(uu.notices))["apps"]]
+        self.put([offer, {"id": "p", "level": "offer", "app": f"path:{app}", "when": ["path:/nowhere"]}])
+        self.assertEqual((self.get(), apps()), ((["o"], "o"), [("o", False)]))
+        uu.remember("seen", "o"); self.assertEqual(self.get(), (["o"], None))  # one notification, and it stays in the window
+        app.touch(); self.assertEqual((self.get(), apps()), (([], None), [("o", True)]))
+        app.unlink(); uu.remember("declined", "o"); self.assertEqual((self.get(), apps()), (([], None), [("o", False)]))  # still under Extras
+    def test_new_user_gets_no_offer_but_finds_the_app(self):
+        self.put([{"id": "o", "level": "offer", "app": "path:/nowhere"}]); self.assertEqual(self.get(), ([], None))
+        self.assertEqual(len(json.loads(self.run_(uu.notices))["apps"]), 1)
     def test_not(self): self.assertTrue(uu.holds("!path:/nowhere"))
 
 class Shipped(unittest.TestCase):
     def test_every_notice_is_complete(self):
         words = json.loads((here.parent / "shell/i18n/en.json").read_text()); ids = set()
         for n in json.loads((here.parent / "shell/notices.json").read_text()):
-            self.assertLessEqual(n.keys(), {"id", "level", "when", "run"}); self.assertIn(n["level"], ("news", "change", "action"))
+            offer = n["level"] == "offer"
+            self.assertLessEqual(n.keys(), {"id", "level", "when"} | ({"app", "name", "icon", "open"} if offer else {"run"})); self.assertIn(n["level"], ("news", "change", "action", "offer"))
+            if offer: self.assertTrue(n["name"] and n["icon"]); self.assertIn(n["app"].partition(":")[0], ("package", "flatpak"))
             self.assertNotIn(n["id"], ids); ids.add(n["id"])
             if n["level"] == "action": self.assertTrue(n.get("when"), "an action needs a condition, or it never goes away")
             for test in n.get("when", []): self.assertIn(test.lstrip("!").partition(":")[0], ("package", "flatpak", "path"))

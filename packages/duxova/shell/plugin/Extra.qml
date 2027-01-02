@@ -22,6 +22,7 @@ SettingsRow {
     property string linkText: ""  // a page to read before the button is pressed
     property string link: ""
     property string undoText: ""  // once it is done: a button that runs `command` again, which then has to undo it
+    property string skipText: ""  // before it is done: a button for who does not want it
     property bool ready: true
     property bool coming: false  // chosen before the installation, and on its way
     property alias busy: runner.running
@@ -29,6 +30,7 @@ SettingsRow {
     property string message: ""
     property bool problem: false
     signal finished
+    signal skipped
 
     onBusyChanged: page.jobs += busy ? 1 : -1
 
@@ -81,6 +83,13 @@ SettingsRow {
         variant: "text"
         text: root.linkText
         onClicked: Qt.openUrlExternally(root.link)
+    }
+
+    DButton {
+        visible: root.skipText !== "" && !root.done && !runner.running
+        variant: "text"
+        text: root.skipText
+        onClicked: root.skipped()
     }
 
     // Before the other button: a double click on "Turn on" must not turn it off.

@@ -16,6 +16,9 @@ Page {
     property var info: ({})
     readonly property bool known: info.tpm !== undefined
     property var notices: []
+    property var apps: []      // that came after the installation; see desktop/user-update
+    property var added: []     // of those, here and now
+    property var declined: []
     property bool appsOpen: false
     readonly property real textStart: Theme.iconSize + Theme.spacingL  // of a row with an icon
     // What the window manager in use has in its configuration; see desktop/skel.
@@ -60,6 +63,19 @@ Page {
     }
     busy: jobs > 0
 
+    component App: Extra {
+        required property var modelData
+        page: root
+        iconName: modelData.icon
+        title: modelData.name
+        subtitle: root.words["notice_" + modelData.id + "_text"] ?? ""
+        once: false
+        done: modelData.installed === true || root.added.includes(modelData.id)
+        command: ["pkexec", "/usr/bin/duxova", "--yes", "app", modelData.id]
+        openCommand: modelData.open ?? []
+        onFinished: root.added = root.added.concat(modelData.id)
+    }
+
     Process {
         id: reader
         running: true
@@ -80,8 +96,11 @@ Page {
         command: ["/usr/libexec/duxova/user-update", "notices"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (text !== "")
-                    root.notices = JSON.parse(text).list;
+                if (text !== "") {
+                    const all = JSON.parse(text);
+                    root.notices = all.list;
+                    root.apps = all.apps;
+                }
             }
         }
     }
@@ -152,11 +171,11 @@ Page {
         }
 
         SettingsCard {
-            visible: root.notices.length > 0
+            visible: root.notices.some(n => !root.declined.includes(n.id))
             title: root.words.news_title
 
             Repeater {
-                model: root.notices
+                model: root.notices.filter(n => n.level !== "offer")
 
                 SettingsRow {
                     id: notice
@@ -171,6 +190,21 @@ Page {
                         variant: "tonal"
                         text: root.words[notice.name + "_button"] ?? ""
                         onClicked: Quickshell.execDetached(notice.modelData.run)
+                    }
+                }
+            }
+
+            // Hidden and not taken out of the list, which would stop another one that is being installed.
+            Repeater {
+                model: root.notices.filter(n => n.level === "offer")
+
+                App {
+                    visible: !root.declined.includes(modelData.id)
+                    title: root.words["notice_" + modelData.id + "_title"] ?? ""
+                    skipText: root.words.offer_no
+                    onSkipped: {
+                        root.declined = root.declined.concat(modelData.id);
+                        Quickshell.execDetached(["/usr/libexec/duxova/user-update", "decline", modelData.id]);
                     }
                 }
             }
@@ -405,6 +439,11 @@ Page {
                     if (code)
                         message = root.words.nvidia_code.arg(code[1]);
                 }
+            }
+
+            Repeater {
+                model: root.apps
+                App {}
             }
 
             Extra {
