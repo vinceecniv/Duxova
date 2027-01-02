@@ -1,0 +1,44 @@
+#!/usr/bin/python3
+"""Make everything on a sharp screen large enough to read. labwc starts each screen at 100%.
+
+Each screen gets its scale once, so what somebody chooses in the live session stays. Runs at the start and when a screen is added.
+"""
+import json, os, subprocess, sys
+from pathlib import Path
+
+LINES = 1080  # of a screen without a known size: as high as a common one
+DPI = 130  # a laptop is closer than a monitor, and its screen much sharper
+ROOM = (1200, 850)  # for the installer, the bar and the dock
+
+
+def scale(width, height, mm):
+    """In steps of 25%. Width and height in pixels, mm the width and height of the glass."""
+    long, short = max(width, height), min(width, height)
+    wanted = short / LINES
+    if max(mm) >= 200:  # projectors say 0, and many a TV the ratio in place of the size
+        wanted = max(wanted, long / (max(mm) / 25.4) / DPI)
+    room = min(width / ROOM[0], height / ROOM[1])
+    return max(1, min(round(wanted * 4) / 4, int(room * 4) / 4, 3))
+
+
+def main():
+    done = Path(os.environ["XDG_RUNTIME_DIR"]) / "duxova-scaled"
+    seen = set(done.read_text().split("\n")) if done.exists() else set()
+    change = []
+    for screen in json.loads(subprocess.run(["wlr-randr", "--json"], check=True, capture_output=True, text=True).stdout):
+        mode = next((m for m in screen.get("modes", []) if m.get("current")), None)
+        if not screen.get("enabled") or not mode or screen["name"] in seen:
+            continue
+        size = screen.get("physical_size") or {}
+        width, height = mode["width"], mode["height"]
+        if screen.get("transform", "normal").endswith(("90", "270")):
+            width, height = height, width
+        seen.add(screen["name"])
+        change += ["--output", screen["name"], "--scale", str(scale(width, height, (size.get("width", 0), size.get("height", 0))))]
+    if change:
+        subprocess.run(["wlr-randr", *change], check=True)
+        done.write_text("\n".join(sorted(seen)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

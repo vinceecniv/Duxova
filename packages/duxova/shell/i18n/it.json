@@ -184,5 +184,9 @@
  "code_wrong": "Questo codice non è di questa chiavetta. Ricontrollalo.",
  "certificate_title": "Congratulazioni, ce l’hai fatta!",
  "certificate_text": "Il tuo certificato di duxonauta è pronto. Si apre nel browser, con il tuo nome.",
- "certificate_button": "Vedi certificato"
+ "certificate_button": "Vedi certificato",
+ "live_title": "Prova Duxova o installalo",
+ "live_text": "Duxova ora funziona dalla tua chiavetta USB. Su questo computer non cambia nulla finché non lo installi.",
+ "live_install": "Installa Duxova",
+ "live_power": "Spegni o riavvia"
 }

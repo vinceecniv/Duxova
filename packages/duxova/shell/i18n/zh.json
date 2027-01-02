@@ -184,5 +184,9 @@
  "code_wrong": "此代码与这个U盘不符，请再核对一次。",
  "certificate_title": "恭喜，你成功了！",
  "certificate_text": "你的 Duxonaut 证书已准备好，将在浏览器中打开，上面有你的名字。",
- "certificate_button": "查看证书"
+ "certificate_button": "查看证书",
+ "live_title": "试用或安装 Duxova",
+ "live_text": "Duxova 正在从U盘运行。安装之前，这台电脑上不会有任何改变。",
+ "live_install": "安装 Duxova",
+ "live_power": "关机或重启"
 }

@@ -184,5 +184,9 @@
  "code_wrong": "Este código não é deste pendrive. Confira-o de novo.",
  "certificate_title": "Parabéns, você conseguiu!",
  "certificate_text": "Seu certificado de duxonauta está pronto. Ele abre no navegador, com o seu nome.",
- "certificate_button": "Ver certificado"
+ "certificate_button": "Ver certificado",
+ "live_title": "Experimente o Duxova ou instale-o",
+ "live_text": "O Duxova está rodando a partir do seu pendrive. Nada muda neste computador até você instalá-lo.",
+ "live_install": "Instalar o Duxova",
+ "live_power": "Desligar ou reiniciar"
 }

@@ -93,6 +93,8 @@ Summary:        The Duxova live session
 Requires:       duxova-installer duxova-wm-niri
 # dracut puts checkisomd5 in the initramfs, for the check in the boot menu.
 Requires:       isomd5sum
+# For the scale of sharp screens.
+Requires:       wlr-randr
 %description live
 %{summary}. Only on the live image.
 
@@ -289,7 +291,7 @@ install -m644 translated/modules/*.conf %{buildroot}%{_sysconfdir}/calamares/mod
 install -m644 installer/branding/* translated/strings.js rendered/installer/*.png %{buildroot}%{_datadir}/calamares/branding/duxova/
 install -d %{buildroot}%{_datadir}/calamares/branding/duxova/lang && install -m644 translated/lang/*.qm %{buildroot}%{_datadir}/calamares/branding/duxova/lang/
 ln -s %{_datadir}/fonts/material-symbols/MaterialSymbolsRounded.ttf %{buildroot}%{_datadir}/calamares/branding/duxova/symbols.ttf
-install -m755 installer/finish-install installer/answers live/live-setup live/live-session live/has-3d live/start-installer $libexec/
+install -m755 installer/finish-install installer/answers live/live-setup live/live-session live/has-3d live/start-installer live/scale-screens $libexec/
 install -Dm644 live/duxova-live.service %{buildroot}%{_unitdir}/duxova-live.service
 install -m644 live/greetd-live.toml $share/greetd-live.toml
 install -Dm440 live/sudoers %{buildroot}%{_sysconfdir}/sudoers.d/duxova-live
@@ -302,6 +304,7 @@ desktop-file-validate %{buildroot}/usr/local/share/applications/calamares.deskto
 python3 snapshots/test_snapshot.py
 python3 snapshots/test_notify.py
 python3 installer/test_answers.py
+python3 live/test_scale_screens.py
 python3 tools/test_duxova.py
 python3 desktop/test_user_update.py
 python3 desktop/test_gtk3_theme.py
@@ -457,6 +460,7 @@ done
 %{_libexecdir}/duxova/live-session
 %{_libexecdir}/duxova/has-3d
 %{_libexecdir}/duxova/start-installer
+%{_libexecdir}/duxova/scale-screens
 %{_unitdir}/duxova-live.service
 %{_datadir}/duxova/greetd-live.toml
 %{_sysconfdir}/sudoers.d/duxova-live

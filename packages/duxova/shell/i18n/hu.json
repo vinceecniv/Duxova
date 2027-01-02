@@ -184,5 +184,9 @@
  "code_wrong": "Ez a kód nem ehhez a pendrive-hoz tartozik. Nézd meg még egyszer.",
  "certificate_title": "Gratulálunk, sikerült!",
  "certificate_text": "Elkészült a duxonauta-okleveled. A böngésződben nyílik meg, a neveddel.",
- "certificate_button": "Oklevél megnyitása"
+ "certificate_button": "Oklevél megnyitása",
+ "live_title": "Próbáld ki a Duxovát, vagy telepítsd",
+ "live_text": "A Duxova most a pendrive-odról fut. Ezen a gépen semmi sem változik, amíg nem telepíted.",
+ "live_install": "Duxova telepítése",
+ "live_power": "Kikapcsolás vagy újraindítás"
 }

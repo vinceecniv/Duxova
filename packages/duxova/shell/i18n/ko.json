@@ -184,5 +184,9 @@
  "code_wrong": "이 USB의 코드가 아닙니다. 다시 확인해 주세요.",
  "certificate_title": "축하합니다, 해냈어요!",
  "certificate_text": "Duxonaut 인증서가 준비되었습니다. 이름이 적힌 인증서가 브라우저에서 열립니다.",
- "certificate_button": "인증서 보기"
+ "certificate_button": "인증서 보기",
+ "live_title": "Duxova를 써 보거나 설치하세요",
+ "live_text": "지금 Duxova는 USB에서 실행되고 있습니다. 설치하기 전에는 이 컴퓨터에서 아무것도 바뀌지 않습니다.",
+ "live_install": "Duxova 설치",
+ "live_power": "끄기 또는 다시 시작"
 }

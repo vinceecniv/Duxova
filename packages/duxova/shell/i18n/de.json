@@ -184,5 +184,9 @@
  "code_wrong": "Dieser Code passt nicht zu diesem Stick. Sieh noch einmal nach.",
  "certificate_title": "Glückwunsch, du hast es geschafft!",
  "certificate_text": "Dein Duxonautenzertifikat liegt bereit. Es öffnet sich im Browser, mit deinem Namen darauf.",
- "certificate_button": "Zertifikat ansehen"
+ "certificate_button": "Zertifikat ansehen",
+ "live_title": "Duxova ausprobieren oder installieren",
+ "live_text": "Duxova läuft jetzt von deinem USB-Stick. Auf diesem Computer ändert sich nichts, bis du es installierst.",
+ "live_install": "Duxova installieren",
+ "live_power": "Ausschalten oder neu starten"
 }

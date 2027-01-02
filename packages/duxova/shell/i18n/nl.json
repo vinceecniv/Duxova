@@ -184,5 +184,9 @@
  "code_wrong": "Deze code past niet bij deze stick. Kijk hem nog eens na.",
  "certificate_title": "Gefeliciteerd, je bent geslaagd!",
  "certificate_text": "Je duxonautencertificaat ligt klaar. Het opent in je browser, met je naam erop.",
- "certificate_button": "Bekijk certificaat"
+ "certificate_button": "Bekijk certificaat",
+ "live_title": "Probeer Duxova of installeer het",
+ "live_text": "Duxova draait nu vanaf je USB-stick. Op deze computer verandert niets totdat je het installeert.",
+ "live_install": "Duxova installeren",
+ "live_power": "Uitschakelen of herstarten"
 }

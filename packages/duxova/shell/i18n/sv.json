@@ -184,5 +184,9 @@
  "code_wrong": "Koden passar inte till det här USB-minnet. Kontrollera den igen.",
  "certificate_title": "Grattis, du klarade det!",
  "certificate_text": "Ditt duxonautcertifikat är klart. Det öppnas i webbläsaren, med ditt namn på.",
- "certificate_button": "Visa certifikatet"
+ "certificate_button": "Visa certifikatet",
+ "live_title": "Prova Duxova eller installera det",
+ "live_text": "Duxova körs nu från ditt USB-minne. Inget ändras på den här datorn förrän du installerar det.",
+ "live_install": "Installera Duxova",
+ "live_power": "Stäng av eller starta om"
 }

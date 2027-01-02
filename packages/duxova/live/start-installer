@@ -1,4 +1,7 @@
 #!/usr/bin/sh
+# One at a time: the card on the background starts it too.
+exec 9> "$XDG_RUNTIME_DIR/duxova-installer.lock"
+flock -n 9 || exit 0
 # Encrypted answers on the stick: first a window for the code. It is gone when they are open or somebody goes on without.
 if [ -e /run/duxova/locked ]; then
   tries=0
@@ -9,7 +12,7 @@ if [ -e /run/duxova/locked ]; then
   while [ -e /run/duxova/locked ]; do sleep 0.3; done
 fi
 # Calamares needs root and the Wayland socket of the live user.
-exec sudo -n env XDG_RUNTIME_DIR=/run/duxova-installer \
+sudo -n env XDG_RUNTIME_DIR=/run/duxova-installer \
     WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" QT_QPA_PLATFORM=wayland \
     XCURSOR_THEME=Bibata-Modern-Classic XCURSOR_SIZE=24 QT_WAYLAND_DISABLE_WINDOWDECORATION=1 \
     DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket \

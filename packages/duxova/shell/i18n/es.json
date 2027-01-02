@@ -184,5 +184,9 @@
  "code_wrong": "Este código no es de esta memoria. Revísalo otra vez.",
  "certificate_title": "¡Enhorabuena, lo has conseguido!",
  "certificate_text": "Tu certificado de duxonauta está listo. Se abre en tu navegador, con tu nombre.",
- "certificate_button": "Ver certificado"
+ "certificate_button": "Ver certificado",
+ "live_title": "Prueba Duxova o instálalo",
+ "live_text": "Duxova funciona ahora desde tu memoria USB. Nada cambia en este ordenador hasta que lo instales.",
+ "live_install": "Instalar Duxova",
+ "live_power": "Apagar o reiniciar"
 }

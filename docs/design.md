@@ -116,6 +116,13 @@ A D with a new star (*nova*) in it, with the round corners of Material 3. The fi
 
 `branding/logo.py pack` draws them again. `branding/logo.py spinner` draws the loading shape of the boot screen. Installed copies are in `/usr/share/duxova/logo`.
 
+## Live session
+
+- **Scale.** labwc shows every screen at 100%, which is tiny on a sharp one. `live/scale-screens` gives each screen a scale before the installer opens: from its lines (4K is 200%) and from its size, because a laptop is smaller and closer than a monitor. It leaves room for the installer, and sets each screen once, so that a choice in Dux Settings stays. Only for the live session: an installed Niri chooses its own.
+- **Card on the background.** Dux Shell has no icons on the desktop. `Live.qml` of our plugin shows a card behind the windows instead: back to the installer, and turn off or restart. It is not a widget of Dux Shell, which somebody could move or remove, and which would be in the settings after an installation.
+- **Turning off.** The bar also has a power button here, which stays in sight next to the installer. Its menu only has turn off and restart: log out and lock lead to a login screen for which nobody has a password. The background has no menu of labwc, because its Exit would end the installation.
+- **One installer.** The card brings an open installer to the front. `start-installer` holds a lock, so a second one never starts.
+
 ## Installer texts
 
 All texts of our own in the installer are in `packages/duxova/installer/i18n/<language>.json`, in the

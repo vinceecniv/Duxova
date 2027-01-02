@@ -5,9 +5,10 @@ id liveuser &>/dev/null || useradd -m -c "Duxova" -G wheel liveuser
 passwd -d liveuser > /dev/null
 home=/home/liveuser
 install -d "$home/.config/labwc"
-echo '/usr/libexec/duxova/start-installer &' >> "$home/.config/labwc/autostart"
+printf '%s\n' /usr/libexec/duxova/scale-screens '/usr/libexec/duxova/start-installer &' >> "$home/.config/labwc/autostart"
 # No menu on the background here: its Exit would end the installation.
-sed -i '/<context name="Root">/ s|<action name="Execute"[^>]*>|<action name="None"/>|' "$home/.config/labwc/rc.xml"
+none() { printf '<mousebind button="%s" action="Press"><action name="None"/></mousebind>' "$1"; }
+sed -i "s|<context name=\"Root\">.*</context>|<context name=\"Root\">$(none Left)$(none Middle)$(none Right)</context>|" "$home/.config/labwc/rc.xml"
 # The window for the code of the answers has its own buttons.
 sed -i 's|</labwc_config>|<windowRules><windowRule identifier="dev.duxlabs.shell" serverDecoration="no"/></windowRules>\n&|' "$home/.config/labwc/rc.xml"
 # Nothing installed here would last, so no Software Depot; that comes with the installation.
@@ -22,7 +23,9 @@ path.write_text(json.dumps(plugins))
 path = home / ".config/dms/settings.json"
 settings = json.loads(path.read_text())
 for bar in settings["barConfigs"]:
-    bar["rightWidgets"] = [w for w in bar["rightWidgets"] if w != "dankSoftwareDepot"]
+    bar["rightWidgets"] = [w for w in bar["rightWidgets"] if w != "dankSoftwareDepot"] + ["powerMenuButton"]
+# Log out and lock lead to a login screen for which nobody has a password.
+settings |= {"powerMenuActions": ["poweroff", "reboot"], "powerMenuDefaultAction": "poweroff"}
 path.write_text(json.dumps(settings))
 (home / ".local/share/applications/io.github.vinceecniv.DuxSoftwareDepot.desktop").unlink(missing_ok=True)
 PY

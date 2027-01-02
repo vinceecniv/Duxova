@@ -184,5 +184,9 @@
  "code_wrong": "Mã này không khớp với USB này. Hãy kiểm tra lại.",
  "certificate_title": "Chúc mừng, bạn đã làm được!",
  "certificate_text": "Chứng nhận duxonaut của bạn đã sẵn sàng. Nó mở trong trình duyệt, có tên của bạn.",
- "certificate_button": "Xem chứng nhận"
+ "certificate_button": "Xem chứng nhận",
+ "live_title": "Dùng thử Duxova hoặc cài đặt",
+ "live_text": "Duxova đang chạy từ USB của bạn. Máy tính này không có gì thay đổi cho đến khi bạn cài đặt.",
+ "live_install": "Cài đặt Duxova",
+ "live_power": "Tắt máy hoặc khởi động lại"
 }

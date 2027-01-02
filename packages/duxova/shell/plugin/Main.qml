@@ -220,6 +220,11 @@ PluginComponent {
     }
 
     LazyLoader {
+        active: Quickshell.env("USER") === "liveuser"
+        Live {}
+    }
+
+    LazyLoader {
         id: codeLoader
         Code {
             onVisibleChanged: Qt.callLater(root.unload, codeLoader)

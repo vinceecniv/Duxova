@@ -184,5 +184,9 @@
  "code_wrong": "Ce code ne correspond pas à cette clé. Vérifiez-le encore une fois.",
  "certificate_title": "Félicitations, c’est réussi !",
  "certificate_text": "Votre certificat de duxonaute est prêt. Il s’ouvre dans votre navigateur, avec votre nom dessus.",
- "certificate_button": "Voir le certificat"
+ "certificate_button": "Voir le certificat",
+ "live_title": "Essayez Duxova ou installez-le",
+ "live_text": "Duxova fonctionne actuellement depuis votre clé USB. Rien ne change sur cet ordinateur tant que vous ne l’installez pas.",
+ "live_install": "Installer Duxova",
+ "live_power": "Éteindre ou redémarrer"
 }

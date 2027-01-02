@@ -184,5 +184,9 @@
  "code_wrong": "このUSBメモリーのコードではありません。もう一度確認してください。",
  "certificate_title": "おめでとうございます、成功です！",
  "certificate_text": "Duxonaut認定証ができました。あなたの名前入りで、ブラウザーで開きます。",
- "certificate_button": "認定証を見る"
+ "certificate_button": "認定証を見る",
+ "live_title": "Duxovaを試す、またはインストールする",
+ "live_text": "DuxovaはいまUSBメモリーから動いています。インストールするまで、このコンピューターは何も変わりません。",
+ "live_install": "Duxovaをインストール",
+ "live_power": "電源を切る・再起動"
 }
