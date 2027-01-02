@@ -5,7 +5,7 @@
 
 **A complete desktop around [Dux Shell](https://github.com/duxlabs-dev/dux-shell), on a clean Fedora 45 base.** One style from the boot menu to the last window, and a way back when something goes wrong.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/start-dark.webp"><img alt="The desktop of Duxova with the Duxova window: handy keys, and pages for appearance, extras, snapshots, the disk and the system" src="docs/pictures/start-light.webp"></picture>
+<a href="docs/pictures/start-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/start-dark.webp"><img alt="The desktop of Duxova with the Duxova window: handy keys, and pages for appearance, extras, snapshots, the disk and the system" src="docs/pictures/start-light.webp"></picture></a>
 
 > **Status: development.** No public release yet. Unofficial: not a Dux Labs or Fedora product. Made by one person with AI: see [What to expect](#what-to-expect) and [AI](#ai).
 
@@ -19,7 +19,7 @@ The start has the style of the desktop, also where you unlock an encrypted disk.
 
 | | |
 |:-:|:-:|
-| <img alt="The login screen with a large clock" src="docs/pictures/login.webp"> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/launcher-dark.webp"><img alt="The launcher, which finds apps, files and settings" src="docs/pictures/launcher-light.webp"></picture> |
+| <img alt="The login screen with a large clock" src="docs/pictures/login.webp"> | <a href="docs/pictures/launcher-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/launcher-dark.webp"><img alt="The launcher, which finds apps, files and settings" src="docs/pictures/launcher-light.webp"></picture></a> |
 | **The login screen** has your wallpaper and colours | **The launcher**: press `Super` and type. Apps, files, settings |
 
 ## A way back
@@ -28,17 +28,17 @@ Duxova keeps a snapshot of the system before dnf installs, updates or removes so
 
 | | |
 |:-:|:-:|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/snapshots-dark.webp"><img alt="The page with snapshots, each with a button to restore it" src="docs/pictures/snapshots-light.webp"></picture> | <img alt="The boot menu in the style of Duxova, with a list of snapshots to start from" src="docs/pictures/boot-menu.webp"> |
+| <a href="docs/pictures/snapshots-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/snapshots-dark.webp"><img alt="The page with snapshots, each with a button to restore it" src="docs/pictures/snapshots-light.webp"></picture></a> | <img alt="The boot menu in the style of Duxova, with a list of snapshots to start from" src="docs/pictures/boot-menu.webp"> |
 | **In the Duxova window**, one button for each moment | **In the boot menu**, when nothing else works |
 
 ## Make it yours
 
 | | |
 |:-:|:-:|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/look-dark.webp"><img alt="The page Appearance, with ten wallpapers, a dark theme and night light" src="docs/pictures/look-light.webp"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/system-dark.webp"><img alt="The page System, with stable or git for each part, and a list of window managers" src="docs/pictures/system-light.webp"></picture> |
+| <a href="docs/pictures/look-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/look-dark.webp"><img alt="The page Appearance, with ten wallpapers, a dark theme and night light" src="docs/pictures/look-light.webp"></picture></a> | <a href="docs/pictures/system-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/system-dark.webp"><img alt="The page System, with stable or git for each part, and a list of window managers" src="docs/pictures/system-light.webp"></picture></a> |
 | **Wallpaper, light or dark.** The colours of the apps follow | **Eight window managers**, and stable or git for each part |
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/tiled-dark.webp"><img alt="A terminal and the file manager side by side in Niri" src="docs/pictures/tiled-light.webp"></picture>
+<a href="docs/pictures/tiled-light.webp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/tiled-dark.webp"><img alt="A terminal and the file manager side by side in Niri" src="docs/pictures/tiled-light.webp"></picture></a>
 
 ## Bring your computer along
 
