@@ -21,6 +21,8 @@ It gave me back the fun of using my computer. I am at the wheel again, with a sy
 
 **Why I make it.** First of all for the joy of making: creating something beautiful and complete, the way I think it should be. And who knows, others may like it too. The idea that something I made can help people use their computer with more ease and more fun is the icing on the cake.
 
+**Why now?** In my opinion, Linux with Duxova can be a very capable replacement for Windows or an Intel Mac for many people in 2027. Linux is in good shape: more hardware and more apps than ever work well on it, and the momentum keeps growing. Duxova helps to round off the sharp edges that are left, with Liftoff for the move and snapshots as a way back. The result is a smooth experience that only gets better with every new release of the software underneath.
+
 **Why Fedora?** After a lot of distro hopping it is the Linux base I like best: stable, with good choices and up-to-date software.
 
 **Why not atomic?** For me it adds little, and next to its advantages it certainly has drawbacks too. Maybe it is the future, but not yet for me.
