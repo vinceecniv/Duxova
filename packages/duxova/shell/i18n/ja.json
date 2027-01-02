@@ -181,5 +181,8 @@
  "code_text": "USBメモリーの準備ができたときにDuxova Liftoffが表示したコードです。Wi-Fi、アカウント、設定は暗号化されており、あなただけが開けます。",
  "code_open": "自分の選択を使う",
  "code_skip": "使わずに続ける",
- "code_wrong": "このUSBメモリーのコードではありません。もう一度確認してください。"
+ "code_wrong": "このUSBメモリーのコードではありません。もう一度確認してください。",
+ "certificate_title": "おめでとうございます、成功です！",
+ "certificate_text": "Duxonaut認定証ができました。あなたの名前入りで、ブラウザーで開きます。",
+ "certificate_button": "認定証を見る"
 }

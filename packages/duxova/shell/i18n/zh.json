@@ -181,5 +181,8 @@
  "code_text": "U盘准备好时，Duxova Liftoff 显示过此代码。你的 Wi-Fi、账户和设置已在U盘上加密，只有你能打开。",
  "code_open": "使用我的选择",
  "code_skip": "不使用并继续",
- "code_wrong": "此代码与这个U盘不符，请再核对一次。"
+ "code_wrong": "此代码与这个U盘不符，请再核对一次。",
+ "certificate_title": "恭喜，你成功了！",
+ "certificate_text": "你的 Duxonaut 证书已准备好，将在浏览器中打开，上面有你的名字。",
+ "certificate_button": "查看证书"
 }

@@ -181,5 +181,8 @@
  "code_text": "Duxova Liftoff pokazał go, gdy pendrive był gotowy. Wi-Fi, konto i ustawienia są na nim zaszyfrowane, więc tylko ty możesz je otworzyć.",
  "code_open": "Użyj moich wyborów",
  "code_skip": "Kontynuuj bez nich",
- "code_wrong": "Ten kod nie pasuje do tego pendrive’a. Sprawdź go jeszcze raz."
+ "code_wrong": "Ten kod nie pasuje do tego pendrive’a. Sprawdź go jeszcze raz.",
+ "certificate_title": "Gratulacje, udało się!",
+ "certificate_text": "Twój certyfikat duxonauty jest gotowy. Otworzy się w przeglądarce, z twoim imieniem.",
+ "certificate_button": "Zobacz certyfikat"
 }

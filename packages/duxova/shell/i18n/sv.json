@@ -181,5 +181,8 @@
  "code_text": "Duxova Liftoff visade den när USB-minnet var klart. Ditt wifi, konto och dina inställningar är krypterade på det, så bara du kan öppna dem.",
  "code_open": "Använd mina val",
  "code_skip": "Fortsätt utan",
- "code_wrong": "Koden passar inte till det här USB-minnet. Kontrollera den igen."
+ "code_wrong": "Koden passar inte till det här USB-minnet. Kontrollera den igen.",
+ "certificate_title": "Grattis, du klarade det!",
+ "certificate_text": "Ditt duxonautcertifikat är klart. Det öppnas i webbläsaren, med ditt namn på.",
+ "certificate_button": "Visa certifikatet"
 }

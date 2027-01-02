@@ -12,6 +12,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 import urllib.parse
 import urllib.request
@@ -782,6 +783,27 @@ def portable():
         return False
 
 
+# The page with the certificate for who moved to Duxova. Empty until it is online: the welcome window then says nothing about it.
+CERTIFICATE = ""  # https://duxova.com/certificate/
+CAME_FROM = Path("/var/lib/duxova/came-from")
+OS_RELEASE = Path("/etc/os-release")
+MACHINE_ID = Path("/etc/machine-id")  # made by the installation, and never changed after it
+
+
+def certificate():
+    """The address of somebody's own certificate. Nothing is sent before they press the button."""
+    if not CERTIFICATE: return ""
+    me = pwd.getpwuid(os.getuid()); name = me.pw_gecos.split(",")[0].strip() or me.pw_name
+    try: came_from = CAME_FROM.read_text().strip()
+    except OSError: came_from = ""
+    try: day = time.strftime("%Y-%m-%d", time.localtime(MACHINE_ID.stat().st_mtime))
+    except OSError: day = ""
+    version = re.search(r'^VERSION_ID="?(\d+)', OS_RELEASE.read_text(), re.M) if OS_RELEASE.exists() else None
+    language = re.match(r"[a-z]{2}", os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG", ""))
+    said = {"name": name, "from": came_from, "to": version and version[1], "date": day, "lang": language and language[0], "new": "1"}
+    return CERTIFICATE + "?" + urllib.parse.urlencode({key: value for key, value in said.items() if value}, quote_via=urllib.parse.quote)
+
+
 def cmd_info(_args):
     """What the welcome window needs to know, without root."""
     root = subprocess.run(["lsblk", "-nso", "TYPE", subprocess.run(["findmnt", "-nvo", "SOURCE", "/"], capture_output=True, text=True, check=False)
@@ -803,7 +825,7 @@ def cmd_info(_args):
         "input": [language for language, (packages, _) in INPUT.items() if installed(packages[0])],
         "encrypted": "crypt" in root.split(), "tpm": has_tpm(), "efi": EFI.exists(), "secure_boot": secure_boot(),
         "tpm_mode": tpm_mode(), "tpm_measures": tpm_measures(), "portable": portable(), "auto_login": auto_login(),
-        "no_passphrase": EMPTY_DRACUT.exists(),
+        "no_passphrase": EMPTY_DRACUT.exists(), "certificate": certificate(),
         "backup_done": any(Path(base, "app/org.gnome.World.PikaBackup").exists()
                            for base in ("/var/lib/flatpak", Path.home() / ".local/share/flatpak")),
     }))

@@ -181,5 +181,8 @@
  "code_text": "Duxova Liftoff hat ihn gezeigt, als der Stick fertig war. WLAN, Konto und Einstellungen sind auf dem Stick verschlüsselt, sodass nur du sie öffnen kannst.",
  "code_open": "Meine Auswahl verwenden",
  "code_skip": "Ohne fortfahren",
- "code_wrong": "Dieser Code passt nicht zu diesem Stick. Sieh noch einmal nach."
+ "code_wrong": "Dieser Code passt nicht zu diesem Stick. Sieh noch einmal nach.",
+ "certificate_title": "Glückwunsch, du hast es geschafft!",
+ "certificate_text": "Dein Duxonautenzertifikat liegt bereit. Es öffnet sich im Browser, mit deinem Namen darauf.",
+ "certificate_button": "Zertifikat ansehen"
 }

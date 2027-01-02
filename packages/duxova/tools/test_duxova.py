@@ -1,4 +1,4 @@
-import importlib.machinery, importlib.util, contextlib, io, json, sys, tempfile, unittest
+import importlib.machinery, importlib.util, contextlib, io, json, sys, tempfile, unittest, unittest.mock
 from pathlib import Path
 from unittest import mock
 sys.dont_write_bytecode = True
@@ -163,6 +163,16 @@ class Report(unittest.TestCase):
         journal = "\n".join([entry("kernel", 0), entry("niri", 1000), entry("brave", 1000), entry("sudo", 0), entry("box", 0, CONTAINER_ID="x"), entry("bytes", 0, MESSAGE=[1, 2])])
         self.assertEqual(cli.system_errors(journal), "kernel: kernel failed\nniri: niri failed")
     def test_each_message_once(self): self.assertEqual(cli.last_lines("a 1\nb\na 2\n", 5), "b\na 2  (x2)")
+
+class Certificate(unittest.TestCase):
+    def test_address(self):
+        with tempfile.TemporaryDirectory() as t, unittest.mock.patch.multiple(cli, CERTIFICATE="", CAME_FROM=Path(t, "from"), MACHINE_ID=Path(t, "id"), OS_RELEASE=Path(t, "os")), \
+                unittest.mock.patch.object(cli.pwd, "getpwuid", lambda _: unittest.mock.Mock(pw_gecos="Zoë & Co,,,", pw_name="zoe")), unittest.mock.patch.dict(cli.os.environ, {"LANG": "nl_NL.UTF-8"}, clear=True):
+            self.assertEqual(cli.certificate(), ""); cli.CERTIFICATE = "https://a/"
+            self.assertEqual(cli.certificate(), "https://a/?name=Zo%C3%AB%20%26%20Co&lang=nl&new=1")
+            Path(t, "from").write_text("windows\n"); Path(t, "os").write_text('ID=duxova\nVERSION_ID="45"\n'); Path(t, "id").write_text("x"); cli.os.utime(Path(t, "id"), (1798900000, 1798900000))
+            self.assertRegex(cli.certificate(), r"&from=windows&to=45&date=2027-01-0\d&lang=nl&new=1$")
+
 
 class NoPassphrase(unittest.TestCase):
     def test_crypttab(self):

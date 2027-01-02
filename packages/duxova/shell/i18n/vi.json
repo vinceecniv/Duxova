@@ -181,5 +181,8 @@
  "code_text": "Duxova Liftoff đã hiện mã này khi USB sẵn sàng. Wi-Fi, tài khoản và cài đặt được mã hóa trên USB nên chỉ bạn mới mở được.",
  "code_open": "Dùng lựa chọn của tôi",
  "code_skip": "Tiếp tục không dùng",
- "code_wrong": "Mã này không khớp với USB này. Hãy kiểm tra lại."
+ "code_wrong": "Mã này không khớp với USB này. Hãy kiểm tra lại.",
+ "certificate_title": "Chúc mừng, bạn đã làm được!",
+ "certificate_text": "Chứng nhận duxonaut của bạn đã sẵn sàng. Nó mở trong trình duyệt, có tên của bạn.",
+ "certificate_button": "Xem chứng nhận"
 }

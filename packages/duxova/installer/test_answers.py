@@ -191,6 +191,11 @@ class System(unittest.TestCase):
         a.write_printers(sound("ipp://a/")[0], self.root, "testp"); file = self.root / "var/lib/duxova/printers.json"
         self.assertEqual(json.loads(file.read_text()), {"user": "testp", "printers": [{"name": "Café", "uri": "ipp://a/"}]})
 
+    def test_came_from(self):
+        for good in ("windows", "opensuse-tumbleweed", "duxova"): self.assertEqual(a.sound({"duxova_answers": 1, "came_from": good})[0]["came_from"], good)
+        for bad in ("../x", "Windows 11", "", "a" * 41, 5): self.assertNotIn("came_from", a.sound({"duxova_answers": 1, "came_from": bad})[0])
+        a.write_journey({"came_from": "windows"}, self.root); self.assertEqual((self.root / "var/lib/duxova/came-from").read_text(), "windows\n")
+
 
 class Personal(unittest.TestCase):
     def setUp(self):

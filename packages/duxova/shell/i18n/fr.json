@@ -181,5 +181,8 @@
  "code_text": "Duxova Liftoff l’a affiché quand la clé était prête. Votre Wi-Fi, votre compte et vos réglages sont chiffrés sur la clé : vous seul pouvez les ouvrir.",
  "code_open": "Utiliser mes choix",
  "code_skip": "Continuer sans",
- "code_wrong": "Ce code ne correspond pas à cette clé. Vérifiez-le encore une fois."
+ "code_wrong": "Ce code ne correspond pas à cette clé. Vérifiez-le encore une fois.",
+ "certificate_title": "Félicitations, c’est réussi !",
+ "certificate_text": "Votre certificat de duxonaute est prêt. Il s’ouvre dans votre navigateur, avec votre nom dessus.",
+ "certificate_button": "Voir le certificat"
 }

@@ -33,4 +33,5 @@ Not tested yet:
 Open:
 - Copr: prepared, nothing published. The owner creates a Fedora account. Dux Labs was asked about the name on 31 December 2026; wait for the answer.
 - Signing of the checksums before a public release.
+- The duxonaut certificate: `~/Code/duxova-website`, not online yet. When it is, fill in `CERTIFICATE` in `packages/duxova/tools/duxova`.
 - Offered, no answer yet: propose to Dux Labs that Digital Wellbeing can ignore apps.

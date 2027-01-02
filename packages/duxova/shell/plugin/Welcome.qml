@@ -686,6 +686,25 @@ Page {
         width: parent.width
         spacing: root.spacing
 
+        // The end of the first tour. Later it is further down.
+        SettingsCard {
+            visible: root.guided && (root.info.certificate ?? "") !== ""
+
+            SettingsRow {
+                iconName: "workspace_premium"
+                title: root.words.certificate_title
+                subtitle: root.words.certificate_text
+                DButton {
+                    variant: "filled"
+                    text: root.words.certificate_button
+                    onClicked: {
+                        Qt.openUrlExternally(root.info.certificate);
+                        root.closed();  // the browser opens behind this window
+                    }
+                }
+            }
+        }
+
         SettingsCard {
             Report {
                 words: root.words
@@ -729,6 +748,24 @@ Page {
                         title: I18n.tr("DankBar", "greeter settings link")
                         description: I18n.tr("Widgets, layout, style", "greeter dankbar description")
                         onClicked: PopoutService.openSettingsWithTab("dankbar_settings")
+                    }
+                }
+            }
+        }
+
+        SettingsCard {
+            visible: !root.guided && (root.info.certificate ?? "") !== ""
+
+            SettingsRow {
+                iconName: "workspace_premium"
+                title: root.words.certificate_title
+                subtitle: root.words.certificate_text
+                DButton {
+                    variant: "tonal"
+                    text: root.words.certificate_button
+                    onClicked: {
+                        Qt.openUrlExternally(root.info.certificate);
+                        root.closed();  // the browser opens behind this window
                     }
                 }
             }

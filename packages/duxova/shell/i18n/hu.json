@@ -181,5 +181,8 @@
  "code_text": "A Duxova Liftoff mutatta meg, amikor a pendrive elkészült. A Wi-Fi, a fiók és a beállítások titkosítva vannak rajta, így csak te tudod megnyitni őket.",
  "code_open": "A választásaim használata",
  "code_skip": "Folytatás nélkülük",
- "code_wrong": "Ez a kód nem ehhez a pendrive-hoz tartozik. Nézd meg még egyszer."
+ "code_wrong": "Ez a kód nem ehhez a pendrive-hoz tartozik. Nézd meg még egyszer.",
+ "certificate_title": "Gratulálunk, sikerült!",
+ "certificate_text": "Elkészült a duxonauta-okleveled. A böngésződben nyílik meg, a neveddel.",
+ "certificate_button": "Oklevél megnyitása"
 }

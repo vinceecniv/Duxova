@@ -181,5 +181,8 @@
  "code_text": "Duxova Liftoff lo mostró cuando la memoria estaba lista. Tu wifi, tu cuenta y tus ajustes están cifrados en ella, así que solo tú puedes abrirlos.",
  "code_open": "Usar mis elecciones",
  "code_skip": "Seguir sin ellas",
- "code_wrong": "Este código no es de esta memoria. Revísalo otra vez."
+ "code_wrong": "Este código no es de esta memoria. Revísalo otra vez.",
+ "certificate_title": "¡Enhorabuena, lo has conseguido!",
+ "certificate_text": "Tu certificado de duxonauta está listo. Se abre en tu navegador, con tu nombre.",
+ "certificate_button": "Ver certificado"
 }

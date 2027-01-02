@@ -181,5 +181,8 @@
  "code_text": "Duxova Liftoff lo ha mostrato quando la chiavetta era pronta. Wi-Fi, account e impostazioni sono cifrati sulla chiavetta, così solo tu puoi aprirli.",
  "code_open": "Usa le mie scelte",
  "code_skip": "Continua senza",
- "code_wrong": "Questo codice non è di questa chiavetta. Ricontrollalo."
+ "code_wrong": "Questo codice non è di questa chiavetta. Ricontrollalo.",
+ "certificate_title": "Congratulazioni, ce l’hai fatta!",
+ "certificate_text": "Il tuo certificato di duxonauta è pronto. Si apre nel browser, con il tuo nome.",
+ "certificate_button": "Vedi certificato"
 }

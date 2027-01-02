@@ -181,5 +181,8 @@
  "code_text": "Duxova Liftoff liet hem zien toen de stick klaar was. Je wifi, account en instellingen staan versleuteld op de stick, zodat alleen jij ze kunt openen.",
  "code_open": "Mijn keuzes gebruiken",
  "code_skip": "Verder zonder",
- "code_wrong": "Deze code past niet bij deze stick. Kijk hem nog eens na."
+ "code_wrong": "Deze code past niet bij deze stick. Kijk hem nog eens na.",
+ "certificate_title": "Gefeliciteerd, je bent geslaagd!",
+ "certificate_text": "Je duxonautencertificaat ligt klaar. Het opent in je browser, met je naam erop.",
+ "certificate_button": "Bekijk certificaat"
 }
