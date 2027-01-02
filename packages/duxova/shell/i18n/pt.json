@@ -184,5 +184,8 @@
  "code_wrong": "Este código não é deste pendrive. Confira-o de novo.",
  "certificate_title": "Parabéns, você conseguiu!",
  "certificate_text": "Seu certificado de duxonauta está pronto. Ele abre no navegador, com o seu nome.",
- "certificate_button": "Ver certificado"
+ "certificate_button": "Ver certificado",
+ "tour_title": "O tour ainda não acabou",
+ "tour_text": "Mais algumas coisas úteis de saber.",
+ "tour_button": "Continuar"
 }

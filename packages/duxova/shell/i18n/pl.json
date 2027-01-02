@@ -184,5 +184,8 @@
  "code_wrong": "Ten kod nie pasuje do tego pendrive’a. Sprawdź go jeszcze raz.",
  "certificate_title": "Gratulacje, udało się!",
  "certificate_text": "Twój certyfikat duxonauty jest gotowy. Otworzy się w przeglądarce, z twoim imieniem.",
- "certificate_button": "Zobacz certyfikat"
+ "certificate_button": "Zobacz certyfikat",
+ "tour_title": "To jeszcze nie koniec wprowadzenia",
+ "tour_text": "Jeszcze kilka rzeczy, które warto wiedzieć.",
+ "tour_button": "Dalej"
 }

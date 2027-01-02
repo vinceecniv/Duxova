@@ -184,5 +184,8 @@
  "code_wrong": "Ez a kód nem ehhez a pendrive-hoz tartozik. Nézd meg még egyszer.",
  "certificate_title": "Gratulálunk, sikerült!",
  "certificate_text": "Elkészült a duxonauta-okleveled. A böngésződben nyílik meg, a neveddel.",
- "certificate_button": "Oklevél megnyitása"
+ "certificate_button": "Oklevél megnyitása",
+ "tour_title": "A bemutató még nem ért véget",
+ "tour_text": "Még néhány hasznos tudnivaló.",
+ "tour_button": "Tovább"
 }

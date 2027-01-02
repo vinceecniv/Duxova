@@ -18,6 +18,30 @@ PluginComponent {
         loader.item.visible = true;
     }
 
+    // Who looked at the certificate in the first tour goes on behind its first page: with the button of the
+    // notification, or by opening the window.
+    property bool tourWaits: false
+    function resumeTour() {
+        tourWaits = false;
+        tourNotifier.running = false;
+        welcomeLoader.active = true;
+        welcomeLoader.item.guided = true;
+        welcomeLoader.item.go(1);
+        open(welcomeLoader);
+    }
+
+    Process {
+        id: tourNotifier
+        readonly property var words: Words.forLocale(Qt.locale().name)
+        command: ["notify-send", "-a", "Duxova", "-i", "duxova-logo", "-A", "go=" + words.tour_button, "--", words.tour_title, words.tour_text]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim() === "go" && root.tourWaits)
+                    root.resumeTour();
+            }
+        }
+    }
+
     // Our window belongs to the process of Dux Shell, so the dock and the bar would show its icon. They look up the
     // icon of Dux Shell's own windows by title in coreApps; let that search find ours too. The list itself stays as it
     // is, or the launcher would show it twice.
@@ -80,7 +104,10 @@ PluginComponent {
         target: "duxova"
 
         function welcome(): string {
-            root.open(welcomeLoader);
+            if (root.tourWaits)
+                root.resumeTour();
+            else
+                root.open(welcomeLoader);
             return "OK";
         }
 
@@ -212,6 +239,10 @@ PluginComponent {
     LazyLoader {
         id: welcomeLoader
         Welcome {
+            onPaused: {
+                root.tourWaits = true;
+                tourNotifier.running = true;
+            }
             onVisibleChanged: Qt.callLater(root.unload, welcomeLoader)
             onBusyChanged: Qt.callLater(root.unload, welcomeLoader)
         }

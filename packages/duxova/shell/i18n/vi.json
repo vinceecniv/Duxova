@@ -184,5 +184,8 @@
  "code_wrong": "Mã này không khớp với USB này. Hãy kiểm tra lại.",
  "certificate_title": "Chúc mừng, bạn đã làm được!",
  "certificate_text": "Chứng nhận duxonaut của bạn đã sẵn sàng. Nó mở trong trình duyệt, có tên của bạn.",
- "certificate_button": "Xem chứng nhận"
+ "certificate_button": "Xem chứng nhận",
+ "tour_title": "Phần giới thiệu vẫn còn tiếp",
+ "tour_text": "Thêm vài điều hữu ích nên biết.",
+ "tour_button": "Tiếp tục"
 }

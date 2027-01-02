@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import tomllib
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -514,11 +515,38 @@ def add_printers():
         notify(user, texts[3], ", ".join(never) + "\n" + texts[4])
 
 
+# Where is counted how many systems made with Duxova Liftoff start (functions/api/count.js of duxova-website). Empty until
+# that is online. Only for who left it on in Liftoff: then the installation makes the file.
+COUNT_URL = ""
+COUNT_FILE = Path("/var/lib/duxova/count")
+COUNT_DAYS = 30
+
+
+def count_start():
+    """Say once that this system started, with its version and nothing else."""
+    version = re.search(r'^VERSION_ID="?(\d+)', OS_RELEASE.read_text(), re.M)
+    # What cannot be told after a month does not matter any more.
+    if not COUNT_URL or not version or time.time() - COUNT_FILE.stat().st_mtime > COUNT_DAYS * 86400:
+        COUNT_FILE.unlink()
+        return
+    request = urllib.request.Request(COUNT_URL, json.dumps({"what": "started", "version": version[1]}).encode(), {"Content-Type": "application/json", "User-Agent": "Duxova"})
+    try:
+        urllib.request.urlopen(request, timeout=10).close()
+    except urllib.error.HTTPError as error:
+        if error.code >= 500:
+            return  # later again
+    except OSError:
+        return
+    COUNT_FILE.unlink()
+
+
 def cmd_extras(_args):
     """Runs from duxova-extras.timer until everything is there. What fails is tried again at the next turn."""
     need_root()
     if PRINTERS_FILE.exists():  # these need no internet
         add_printers()
+    if COUNT_FILE.exists():
+        count_start()
     user, waiting, tries = extras_waiting()
     online = subprocess.run(["nmcli", "networking", "connectivity", "check"], capture_output=True, text=True, check=False).stdout.strip()
     if waiting and online != "full":

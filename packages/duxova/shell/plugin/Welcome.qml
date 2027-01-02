@@ -38,6 +38,15 @@ Page {
     property bool snapshotsOpened: false
     onStepChanged: snapshotsOpened = snapshotsOpened || step === snapshotsStep
 
+    // The browser opens behind this window, so it makes room. Main.qml brings the tour back.
+    signal paused
+    function openCertificate() {
+        Qt.openUrlExternally(info.certificate);
+        if (guided)
+            paused();
+        closed();
+    }
+
     title: words.window_name
     tabs: [
         {text: words.tab_start, icon: "waving_hand", accent: "purple", hint: words.hint_start},
@@ -141,6 +150,14 @@ Page {
                     horizontalAlignment: Text.AlignHCenter
                 }
             }
+        }
+
+        // In the first tour. Later it is under More.
+        Certificate {
+            visible: root.guided && (root.info.certificate ?? "") !== ""
+            width: parent.width
+            words: root.words
+            onOpened: root.openCertificate()
         }
 
         SettingsCard {
@@ -686,25 +703,6 @@ Page {
         width: parent.width
         spacing: root.spacing
 
-        // The end of the first tour. Later it is further down.
-        SettingsCard {
-            visible: root.guided && (root.info.certificate ?? "") !== ""
-
-            SettingsRow {
-                iconName: "workspace_premium"
-                title: root.words.certificate_title
-                subtitle: root.words.certificate_text
-                DButton {
-                    variant: "filled"
-                    text: root.words.certificate_button
-                    onClicked: {
-                        Qt.openUrlExternally(root.info.certificate);
-                        root.closed();  // the browser opens behind this window
-                    }
-                }
-            }
-        }
-
         SettingsCard {
             Report {
                 words: root.words
@@ -763,10 +761,7 @@ Page {
                 DButton {
                     variant: "tonal"
                     text: root.words.certificate_button
-                    onClicked: {
-                        Qt.openUrlExternally(root.info.certificate);
-                        root.closed();  // the browser opens behind this window
-                    }
+                    onClicked: root.openCertificate()
                 }
             }
         }

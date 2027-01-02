@@ -8,6 +8,7 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
   "duxova_answers": 1,
   "unattended": false,
   "came_from": "windows",
+  "count": true,
   "system": {
     "language": "nl_NL",
     "time_zone": "Europe/Amsterdam",
@@ -48,6 +49,7 @@ out what you do not know, and the installer asks it. A wrong answer is left out,
 |---|---|
 | `unattended` | Ask nothing at all. Only in a virtual machine with an empty disk, and only when no question is left |
 | `came_from` | The system of the old computer: `windows`, `duxova`, or the `ID` of os-release. Only for the certificate in the welcome window |
+| `count` | The new system may say once that it started, with only its version. Without this answer it says nothing |
 | `keyboard` | Names of XKB |
 | `password_hash` | `mkpasswd` or `openssl passwd -6`. Without it the installer asks for a password |
 | `window_manager` | `niri`, `hyprland`, `mango`, `sway`, `labwc`, `scroll`, `miracle` or `umbriel` |

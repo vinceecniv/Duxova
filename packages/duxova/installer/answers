@@ -175,6 +175,7 @@ FORMAT = {
     "duxova_answers": lambda value: value == VERSION,
     "made_with": one_of("liftoff"),
     "came_from": text(r"[a-z0-9][a-z0-9._-]{0,39}"),
+    "count": yes_no,
     "unattended": yes_no,
     "system": {"language": text(r"[a-z]{2,3}_[A-Z]{2}"), "time_zone": zone, "hostname": text(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"),
                "keyboard": {"layout": text(r"[a-z]{2,10}"), "variant": text(r"[A-Za-z0-9_-]*", 40)}},
@@ -669,6 +670,12 @@ def write_journey(answers, root):
     folder = root / "var/lib/duxova"; folder.mkdir(parents=True, exist_ok=True); (folder / "came-from").write_text(answers["came_from"] + "\n"); (folder / "came-from").chmod(0o644)
 
 
+def write_count(answers, root):
+    """Who left counting on in Duxova Liftoff: the new system says once that it started. Without an answer it says nothing."""
+    if answers.get("count") is not True: return
+    folder = root / "var/lib/duxova"; folder.mkdir(parents=True, exist_ok=True); (folder / "count").touch()
+
+
 def write_printers(answers, root, user):
     """A printer can be off or in another room, so the installation does not wait for it: the same timer does this."""
     if not answers.get("printers"): return
@@ -686,7 +693,7 @@ def installed(root, user):
     shell, session = dux(answers.get("settings", {}))
     steps = (lambda: write_shell(answers, root, home, Path(entry[5]), owner), lambda: merge(home / ".config/dms/settings.json", shell, owner), lambda: merge(home / ".local/state/dms/session.json", session, owner),
              lambda: write_wallpaper(answers, home, Path(entry[5]), owner), lambda: write_picture(answers, root, user), lambda: write_screens(answers, home, owner),
-             lambda: write_extras(answers, root, user), lambda: write_printers(answers, root, user), lambda: write_journey(answers, root))
+             lambda: write_extras(answers, root, user), lambda: write_printers(answers, root, user), lambda: write_journey(answers, root), lambda: write_count(answers, root))
     for step in steps:  # one that fails does not keep the others away
         try: step()
         except (OSError, ValueError) as error: print(f"answers: {error}", file=sys.stderr)

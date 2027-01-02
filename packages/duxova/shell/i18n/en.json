@@ -184,5 +184,8 @@
  "code_wrong": "This code does not fit this drive. Look at it once more.",
  "certificate_title": "Congratulations, you made it!",
  "certificate_text": "Your duxonaut certificate is ready. It opens in your browser, with your name on it.",
- "certificate_button": "View certificate"
+ "certificate_button": "View certificate",
+ "tour_title": "The tour is not over yet",
+ "tour_text": "A few more things that are good to know.",
+ "tour_button": "Continue"
 }

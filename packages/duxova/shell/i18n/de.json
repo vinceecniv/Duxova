@@ -184,5 +184,8 @@
  "code_wrong": "Dieser Code passt nicht zu diesem Stick. Sieh noch einmal nach.",
  "certificate_title": "Glückwunsch, du hast es geschafft!",
  "certificate_text": "Dein Duxonautenzertifikat liegt bereit. Es öffnet sich im Browser, mit deinem Namen darauf.",
- "certificate_button": "Zertifikat ansehen"
+ "certificate_button": "Zertifikat ansehen",
+ "tour_title": "Die Tour geht noch weiter",
+ "tour_text": "Noch ein paar Dinge, die gut zu wissen sind.",
+ "tour_button": "Weiter"
 }

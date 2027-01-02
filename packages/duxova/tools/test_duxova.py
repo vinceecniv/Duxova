@@ -164,6 +164,23 @@ class Report(unittest.TestCase):
         self.assertEqual(cli.system_errors(journal), "kernel: kernel failed\nniri: niri failed")
     def test_each_message_once(self): self.assertEqual(cli.last_lines("a 1\nb\na 2\n", 5), "b\na 2  (x2)")
 
+class Count(unittest.TestCase):
+    def test_once(self):
+        sent, answer = [], [None]
+        def urlopen(request, timeout):
+            sent.append((request.full_url, json.loads(request.data)))
+            if answer[0]: raise answer[0]
+            return unittest.mock.Mock()
+        with tempfile.TemporaryDirectory() as t, unittest.mock.patch.multiple(cli, COUNT_URL="", COUNT_FILE=Path(t, "count"), OS_RELEASE=Path(t, "os")), unittest.mock.patch.object(cli.urllib.request, "urlopen", urlopen):
+            Path(t, "os").write_text("VERSION_ID=45\n"); file = Path(t, "count")
+            file.touch(); cli.count_start(); self.assertEqual((sent, file.exists()), ([], False))  # nothing counts yet
+            cli.COUNT_URL = "https://a/"; error = lambda code: cli.urllib.error.HTTPError("", code, "", {}, None)
+            for answer[0], stays in ((cli.urllib.error.URLError("no internet"), True), (error(503), True), (error(400), False), (None, False)):
+                file.touch(); cli.count_start(); self.assertEqual(file.exists(), stays)
+            self.assertEqual(sent[-1], ("https://a/", {"what": "started", "version": "45"})); sent.clear()
+            file.touch(); cli.os.utime(file, (0, 0)); cli.count_start(); self.assertEqual((sent, file.exists()), ([], False))
+
+
 class Certificate(unittest.TestCase):
     def test_address(self):
         with tempfile.TemporaryDirectory() as t, unittest.mock.patch.multiple(cli, CERTIFICATE="", CAME_FROM=Path(t, "from"), MACHINE_ID=Path(t, "id"), OS_RELEASE=Path(t, "os")), \

@@ -184,5 +184,8 @@
  "code_wrong": "Ce code ne correspond pas à cette clé. Vérifiez-le encore une fois.",
  "certificate_title": "Félicitations, c’est réussi !",
  "certificate_text": "Votre certificat de duxonaute est prêt. Il s’ouvre dans votre navigateur, avec votre nom dessus.",
- "certificate_button": "Voir le certificat"
+ "certificate_button": "Voir le certificat",
+ "tour_title": "La visite n’est pas terminée",
+ "tour_text": "Encore quelques points utiles à connaître.",
+ "tour_button": "Continuer"
 }
