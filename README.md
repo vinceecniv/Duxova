@@ -126,6 +126,8 @@ Duxova is made by one person, in their spare time. Not a professional programmer
 
 - There are no promises about support, response times or the long term.
 - You are not locked in. The source is open, and underneath it is a fairly standard Fedora with Dux Shell. Nearly all packages come straight from Fedora, RPM Fusion, Dux Labs and the makers of the window managers, and those updates do not depend on this project. Only our own small packages do, and with them the step to the next Fedora release.
+- Coming from Windows or a Mac? Check first that the apps you cannot do without work on Linux. Adobe apps, Microsoft Office and some online games do not; often there is a good alternative or a version in the browser.
+- Duxova has not been tested on a Mac yet. Intel Macs from about 2018 to 2020, with the T2 chip, need extra work that Duxova does not do.
 - As with any system: keep backups of your files.
 
 ## Report a problem
