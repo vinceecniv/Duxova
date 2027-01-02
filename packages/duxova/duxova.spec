@@ -245,6 +245,8 @@ install -Dm644 desktop/btrfs-assistant.desktop %{buildroot}%{_prefix}/local/shar
 install -Dm644 branding/logo/duxova-snapshots.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/duxova-snapshots.svg
 install -d $share/matugen/icons
 for icon in desktop/icons/*.svg desktop/skel/.local/share/icons/hicolor/scalable/apps/*.svg branding/logo/duxova-{logo,snapshots}.svg; do sed -f desktop/icon-colors.sed "$icon" > "$share/matugen/icons/${icon##*/}"; done
+# The logo has no background of its own, so it follows light and dark.
+sed -i 's/colors.primary.dark.hex/colors.primary.default.hex/' $share/matugen/icons/duxova-logo.svg
 sed -f desktop/icon-colors.sed plugins/dankSoftwareDepot/assets/icons/dux-software-depot-dark.svg > $share/matugen/icons/dux-software-depot.svg
 install -Dm644 desktop/org.duxova.policy %{buildroot}%{_datadir}/polkit-1/actions/org.duxova.policy
 install -Dm644 desktop/greeter-niri.kdl %{buildroot}%{_datadir}/greetd/niri_overrides.kdl
