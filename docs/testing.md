@@ -33,3 +33,5 @@ Test an answer file with encryption and without: the installer then waits for ot
 `tests/windows-disk.sh` makes a disk that looks like one with Windows; start with it as `--disk`, or as `--disk2` next to an empty one.
 
 A second screen (`SECOND=1`) is a second graphics card without 3D. Duxova arranges it, but Niri does not draw on it.
+
+The pictures of README.md, in `docs/pictures/`, are from an encrypted VM of 1920x1080 with an invented user: `SIZE=1920x1080 tests/answers.sh`, then `start --size 1920x1080`. `tests/film.py` films the start for `boot.webp`; `ffmpeg -c:v libwebp_anim` makes one file of it.

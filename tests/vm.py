@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Drive a QEMU VM for the boot and install tests. Runs in the builder container.
 
-vm.py start --name N [--iso F] [--usb F] [--disk F] [--disk2 F] [--mem MB] [--tpm]   start in the background
+vm.py start --name N [--iso F] [--usb F] [--disk F] [--disk2 F] [--mem MB] [--tpm] [--size 1920x1080]   start in the background
 vm.py shot  --name N FILE.png                          screenshot
 vm.py key   --name N KEY [KEY ...]                     press keys (ret, spc, meta_l-e, ...)
 vm.py type  --name N TEXT                              type text
@@ -34,17 +34,17 @@ def press(name, combo):
 
 
 p = argparse.ArgumentParser(); p.add_argument("action"); p.add_argument("--name", default="vm"); p.add_argument("--iso"); p.add_argument("--usb"); p.add_argument("--port", action="store_true", help="a USB port, for the action plug FILE"); p.add_argument("--disk"); p.add_argument("--disk2")
-p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--tpm", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("--second", action="store_true", help="a second screen"); p.add_argument("args", nargs="*"); a = p.parse_args()
+p.add_argument("--window", action="store_true"); p.add_argument("--no-gl", action="store_true"); p.add_argument("--tpm", action="store_true"); p.add_argument("--mem", default="4096"); p.add_argument("--second", action="store_true", help="a second screen"); p.add_argument("--size", default="1280x800"); p.add_argument("args", nargs="*"); a = p.parse_args()
 if a.action == "start":
-    vars_ = RUN / f"{a.name}.vars"
+    size = a.size.split("x"); vars_ = RUN / f"{a.name}.vars"
     # The 2 MB firmware leaves the TPM alone: all PCRs stay zero, and a key bound to them is bound to nothing.
     firmware, kind = (("_4M.secboot.qcow2", "qcow2") if a.tpm else (".fd", "raw"))
     if not vars_.exists(): shutil.copy(f"/usr/share/edk2/ovmf/OVMF_VARS{firmware}", vars_)
     cmd = ["qemu-system-x86_64", "-enable-kvm", "-machine", "q35", "-cpu", "host", "-smp", "4", "-m", a.mem,
            "-drive", f"if=pflash,format={kind},readonly=on,file=/usr/share/edk2/ovmf/OVMF_CODE{firmware}", "-drive", f"if=pflash,format={kind},file={vars_}",
-           *(["-device", "virtio-vga-gl,xres=1280,yres=800", "-display", "gtk,gl=on,show-menubar=off,window-close=on"] if a.window else
-             ["-device", "virtio-vga,xres=1280,yres=800", "-display", "none"] if a.no_gl or not Path("/dev/dri/renderD128").exists() else
-             ["-device", "virtio-vga-gl,xres=1280,yres=800", "-display", "egl-headless,rendernode=/dev/dri/renderD128"]), "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
+           *(["-device", f"virtio-vga-gl,xres={size[0]},yres={size[1]}", "-display", "gtk,gl=on,show-menubar=off,window-close=on"] if a.window else
+             ["-device", f"virtio-vga,xres={size[0]},yres={size[1]}", "-display", "none"] if a.no_gl or not Path("/dev/dri/renderD128").exists() else
+             ["-device", f"virtio-vga-gl,xres={size[0]},yres={size[1]}", "-display", "egl-headless,rendernode=/dev/dri/renderD128"]), "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
            "-netdev", "user,id=n", "-device", "virtio-net-pci,netdev=n", "-device", "virtio-rng-pci",
            "-serial", f"file:{RUN}/{a.name}.serial", "-qmp", f"unix:{RUN}/{a.name}.qmp,server,nowait",
            "-device", "virtio-serial-pci", "-chardev", f"socket,path={RUN}/{a.name}.ga,server=on,wait=off,id=ga", "-device", "virtserialport,chardev=ga,name=org.qemu.guest_agent.0"]
@@ -66,7 +66,7 @@ elif a.action == "shot":
     qmp(a.name, {"execute": "screendump", "arguments": {"filename": a.args[0], "format": "png"}})
 elif a.action == "key":
     for k in a.args: press(a.name, k)
-elif a.action in ("click", "move", "scroll"):  # x y (and the number of steps down) in pixels of a 1280x800 screen
+elif a.action in ("click", "move", "scroll"):  # x y (and the number of steps down) as if the screen is 1280x800
     x, y = (round(int(v) * 32767 / size) for v, size in zip(a.args, (1280, 800)))
     send = lambda *e: qmp(a.name, {"execute": "input-send-event", "arguments": {"events": list(e)}})
     send(*({"type": "abs", "data": {"axis": axis, "value": v}} for axis, v in (("x", x), ("y", y)))); time.sleep(.2)

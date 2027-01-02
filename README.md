@@ -3,11 +3,46 @@
   <img alt="Duxova" src="packages/duxova/branding/logo/duxova-wordmark-light.svg" height="72">
 </picture>
 
-A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-shell) on a clean Fedora 45 base. Regular packages and dnf, not atomic. x86_64 with UEFI only.
+**A complete desktop around [Dux Shell](https://github.com/duxlabs-dev/dux-shell), on a clean Fedora 45 base.** One style from the boot menu to the last window, and a way back when something goes wrong.
 
-**Duxova** = Dux + *nova*, Latin for "new". A new star built around Dux Shell.
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/start-dark.webp"><img alt="The desktop of Duxova with the Duxova window: handy keys, and pages for appearance, extras, snapshots, the disk and the system" src="docs/pictures/start-light.webp"></picture>
 
-> Status: development. No public release yet. Unofficial: not a Dux Labs or Fedora product. Made by one person with AI: see [What to expect](#what-to-expect) and [AI](#ai).
+> **Status: development.** No public release yet. Unofficial: not a Dux Labs or Fedora product. Made by one person with AI: see [What to expect](#what-to-expect) and [AI](#ai).
+
+**Duxova** = Dux + *nova*, Latin for "new". A new star built around Dux Shell. Regular packages and dnf, not atomic. For computers with a 64-bit Intel or AMD processor (x86_64) and UEFI.
+
+## One style from the first second
+
+<img alt="Starting Duxova: the logo with a turning shape, the passphrase of the disk is typed, and the start goes on" src="docs/pictures/boot.webp">
+
+The start has the style of the desktop, also where you unlock an encrypted disk. Prefer less typing? Use a short PIN code, or let the security chip of the computer unlock the disk.
+
+| | |
+|:-:|:-:|
+| <img alt="The login screen with a large clock" src="docs/pictures/login.webp"> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/launcher-dark.webp"><img alt="The launcher, which finds apps, files and settings" src="docs/pictures/launcher-light.webp"></picture> |
+| **The login screen** has your wallpaper and colours | **The launcher**: press `Super` and type. Apps, files, settings |
+
+## A way back
+
+Duxova keeps a snapshot of the system before dnf installs, updates or removes something. Go back from the Duxova window, or from the boot menu when the system no longer starts. Your own files are not part of it: they stay as they are.
+
+| | |
+|:-:|:-:|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/snapshots-dark.webp"><img alt="The page with snapshots, each with a button to restore it" src="docs/pictures/snapshots-light.webp"></picture> | <img alt="The boot menu in the style of Duxova, with a list of snapshots to start from" src="docs/pictures/boot-menu.webp"> |
+| **In the Duxova window**, one button for each moment | **In the boot menu**, when nothing else works |
+
+## Make it yours
+
+| | |
+|:-:|:-:|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/look-dark.webp"><img alt="The page Appearance, with ten wallpapers, a dark theme and night light" src="docs/pictures/look-light.webp"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/system-dark.webp"><img alt="The page System, with stable or git for each part, and a list of window managers" src="docs/pictures/system-light.webp"></picture> |
+| **Wallpaper, light or dark.** The colours of the apps follow | **Eight window managers**, and stable or git for each part |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/tiled-dark.webp"><img alt="A terminal and the file manager side by side in Niri" src="docs/pictures/tiled-light.webp"></picture>
+
+## Bring your computer along
+
+[Duxova Liftoff](https://github.com/duxova/liftoff) runs on the computer you have now and makes a USB drive that already knows your language, Wi-Fi, wallpaper, screens and printers. In development too.
 
 ## What is in it
 
@@ -20,7 +55,7 @@ A desktop distribution around [Dux Shell](https://github.com/duxlabs-dev/dux-she
 | Window managers | Niri (default), Hyprland, MangoWC, Sway, labwc, Scroll, Miracle WM, Umbriel |
 | Boot | GRUB and Plymouth in the Duxova style, with a Material 3 loading shape, Secure Boot through Fedora's signed chain |
 | Disk | btrfs subvolumes, separate `/boot`, optional LUKS2 with a graphical prompt |
-| Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB (the menu hides after a good start; hold Shift or press Esc). Own page in the Duxova window, which also opens Btrfs Assistant |
+| Snapshots | Snapper: around every dnf transaction and on a timeline. Bootable from GRUB (the menu hides after a good start; hold Shift or press Esc once). Own page in the Duxova window, which also opens Btrfs Assistant |
 | Defaults | RPM Fusion codecs and hardware decoding, Flathub, 10 parallel dnf downloads, zram, fstrim, fwupd, Bibata cursors |
 | Welcome window | Key bindings, wallpaper, light/dark, night light, layout, and one-click extras: NVIDIA, Pika Backup, Microsoft fonts, the passphrase, a PIN code or automatic unlocking of the disk, snapshots, gaming, Tailscale, Chinese/Japanese/Korean input |
 | Installer | Calamares in a live session with Dux Shell on labwc, which also starts without 3D. Takes [a whole disk](docs/design.md#one-system-per-disk); two systems on one disk are not supported |
