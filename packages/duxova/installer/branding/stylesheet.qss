@@ -15,9 +15,14 @@ QLineEdit, QComboBox, QSpinBox { background-color: #2B2930; border: 1px solid #4
 QLineEdit:hover, QComboBox:hover { border-color: #938F99; }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border: 2px solid #D0BCFF; padding: 10px 15px; }
 QLineEdit:disabled, QComboBox:disabled { color: #79747E; border-color: #36343B; }
+/* The list of disks: the others are deeper in the page. Long names make it wider by themselves. */
+ChoicePage > QComboBox { min-width: 320px; }
 QComboBox::drop-down { border: none; width: 40px; }
 QComboBox::down-arrow { image: url("/usr/share/calamares/branding/duxova/arrow.svg"); width: 20px; height: 20px; }
-QComboBox QAbstractItemView { background-color: #2B2930; border: none; border-radius: 12px; padding: 8px; }
+/* A plain list, not a menu: that one has bars to scroll with, and does not count the padding, so it cut off the last row. */
+QComboBox { combobox-popup: 0; }
+QComboBox QAbstractItemView { background-color: #2B2930; border: none; border-radius: 0; padding: 0; icon-size: 18px; selection-background-color: #4F378B; selection-color: #EADDFF; }
+QComboBox QAbstractItemView::item { min-height: 24px; padding: 8px 12px; border-radius: 0; }
 
 QListView, QTreeView, QTextEdit, QAbstractItemView { background-color: #211F26; border: none; border-radius: 16px; padding: 8px; outline: 0; }
 QListView::item { padding: 10px 12px; border-radius: 12px; }

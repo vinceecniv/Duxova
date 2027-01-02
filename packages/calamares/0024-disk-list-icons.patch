@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Duxova <duxova@localhost>
+Date: Sat, 2 Jan 2027 14:00:00 +0100
+Subject: [PATCH] The icons in the list of disks follow the size of the list
+
+A list always draws a pixmap in its own size, which was larger than the text.
+Qt also gives an icon the color of the selection, unless it has one for that.
+---
+--- a/src/modules/partition/core/DeviceModel.cpp
++++ b/src/modules/partition/core/DeviceModel.cpp
+@@ -94,10 +94,15 @@
+             }
+         }
+     case Qt::DecorationRole:
+-        return Calamares::defaultPixmap(
++    {
++        const QPixmap pixmap = Calamares::defaultPixmap(
+             Calamares::PartitionDisk,
+             Calamares::Original,
+             QSize( Calamares::defaultIconSize().width() * 2, Calamares::defaultIconSize().height() * 2 ) );
++        QIcon icon( pixmap );
++        icon.addPixmap( pixmap, QIcon::Selected );
++        return icon;
++    }
+     default:
+         return QVariant();
+     }
