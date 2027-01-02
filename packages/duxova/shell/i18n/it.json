@@ -184,8 +184,5 @@
  "code_wrong": "Questo codice non è di questa chiavetta. Ricontrollalo.",
  "certificate_title": "Congratulazioni, ce l’hai fatta!",
  "certificate_text": "Il tuo certificato di duxonauta è pronto. Si apre nel browser, con il tuo nome.",
- "certificate_button": "Vedi certificato",
- "tour_title": "Il tour non è ancora finito",
- "tour_text": "Ancora alcune cose utili da sapere.",
- "tour_button": "Continua"
+ "certificate_button": "Vedi certificato"
 }

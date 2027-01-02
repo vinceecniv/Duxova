@@ -222,3 +222,16 @@ window-rule {
     match app-id=r#"^dev\.duxlabs\.files\.chooser$"#
     open-floating true
 }
+
+// The window of Duxova itself is beside the others: what it opens, such as a browser, then gets a place next to it.
+window-rule {
+    match app-id=r#"^dev\.duxlabs\.shell$"# title="^Duxova$"
+    open-floating false
+    default-column-width { proportion 0.5; }
+}
+
+// Firefox asks for the whole screen the first time, and pushes everything else out of sight.
+window-rule {
+    match app-id=r#"^org\.mozilla\.firefox$"#
+    open-maximized-to-edges false
+}

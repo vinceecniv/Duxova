@@ -22,6 +22,8 @@ client.unfocused #49454F #141218 #CAC4D0 #49454F #49454F
 client.focused_inactive #49454F #141218 #CAC4D0 #49454F #49454F
 floating_modifier $mod normal
 for_window [app_id="^dev\.duxlabs\.shell$"] floating enable
+# The window of Duxova itself is beside the others: what it opens, such as a browser, then gets a place next to it.
+for_window [app_id="^dev\.duxlabs\.shell$" title="^Duxova$"] floating disable
 
 # Applications and shell
 bindsym $mod+Return exec $term

@@ -15,30 +15,24 @@ PluginComponent {
 
     function open(loader) {
         loader.active = true;
+        centering = loader === welcomeLoader && !loader.item.visible;
         loader.item.visible = true;
     }
 
-    // Who looked at the certificate in the first tour goes on behind its first page: with the button of the
-    // notification, or by opening the window.
-    property bool tourWaits: false
-    function resumeTour() {
-        tourWaits = false;
-        tourNotifier.running = false;
-        welcomeLoader.active = true;
-        welcomeLoader.item.guided = true;
-        welcomeLoader.item.go(1);
-        open(welcomeLoader);
-    }
-
-    Process {
-        id: tourNotifier
-        readonly property var words: Words.forLocale(Qt.locale().name)
-        command: ["notify-send", "-a", "Duxova", "-i", "duxova-logo", "-A", "go=" + words.tour_button, "--", words.tour_title, words.tour_text]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (text.trim() === "go" && root.tourWaits)
-                    root.resumeTour();
-            }
+    // Niri puts a new column at the left. Alone on its workspace ours belongs in the middle; a window that comes beside
+    // it gets the other half by itself.
+    property bool centering: false
+    Connections {
+        target: NiriService
+        enabled: root.centering
+        ignoreUnknownSignals: true
+        function onWindowsChanged() {
+            const ours = NiriService.windows.find(w => w.app_id === "dev.duxlabs.shell" && w.title === welcomeLoader.item?.title);
+            if (!ours)
+                return;
+            root.centering = false;
+            if (!ours.is_floating && !NiriService.windows.some(w => w.id !== ours.id && w.workspace_id === ours.workspace_id && !w.is_floating))
+                NiriService.send({"Action": {"CenterWindow": {"id": ours.id}}});
         }
     }
 
@@ -104,10 +98,7 @@ PluginComponent {
         target: "duxova"
 
         function welcome(): string {
-            if (root.tourWaits)
-                root.resumeTour();
-            else
-                root.open(welcomeLoader);
+            root.open(welcomeLoader);
             return "OK";
         }
 
@@ -239,10 +230,6 @@ PluginComponent {
     LazyLoader {
         id: welcomeLoader
         Welcome {
-            onPaused: {
-                root.tourWaits = true;
-                tourNotifier.running = true;
-            }
             onVisibleChanged: Qt.callLater(root.unload, welcomeLoader)
             onBusyChanged: Qt.callLater(root.unload, welcomeLoader)
         }

@@ -85,3 +85,6 @@ require("dms.binds-user")
 require("dms.windowrules")
 
 hl.window_rule({ match = { class = "^(dev\\.duxlabs\\.files\\.chooser)$" }, float = true })
+
+-- The window of Duxova itself is beside the others: what it opens, such as a browser, then gets a place next to it.
+hl.window_rule({ match = { class = "^(dev\\.duxlabs\\.shell)$", title = "^(Duxova)$" }, float = false })

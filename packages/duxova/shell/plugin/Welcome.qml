@@ -38,15 +38,6 @@ Page {
     property bool snapshotsOpened: false
     onStepChanged: snapshotsOpened = snapshotsOpened || step === snapshotsStep
 
-    // The browser opens behind this window, so it makes room. Main.qml brings the tour back.
-    signal paused
-    function openCertificate() {
-        Qt.openUrlExternally(info.certificate);
-        if (guided)
-            paused();
-        closed();
-    }
-
     title: words.window_name
     tabs: [
         {text: words.tab_start, icon: "waving_hand", accent: "purple", hint: words.hint_start},
@@ -157,7 +148,7 @@ Page {
             visible: root.guided && (root.info.certificate ?? "") !== ""
             width: parent.width
             words: root.words
-            onOpened: root.openCertificate()
+            onOpened: Qt.openUrlExternally(root.info.certificate)
         }
 
         SettingsCard {
@@ -761,7 +752,7 @@ Page {
                 DButton {
                     variant: "tonal"
                     text: root.words.certificate_button
-                    onClicked: root.openCertificate()
+                    onClicked: Qt.openUrlExternally(root.info.certificate)
                 }
             }
         }

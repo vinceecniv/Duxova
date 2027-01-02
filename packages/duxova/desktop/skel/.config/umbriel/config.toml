@@ -25,6 +25,12 @@ default_extent_fraction = 0.5
 match.app_id = '^dev\.duxlabs\.files\.chooser$'
 default_floating = true
 
+# The window of Duxova itself is beside the others: what it opens, such as a browser, then gets a place next to it.
+[[window_rule]]
+match.app_id = '^dev\.duxlabs\.shell$'
+match.title = '^Duxova$'
+default_floating = false
+
 [keybinds]
 # Applications and shell
 "Mod+Return" = { action = "spawn kitty", repeat = false }

@@ -184,8 +184,5 @@
  "code_wrong": "Koden passar inte till det här USB-minnet. Kontrollera den igen.",
  "certificate_title": "Grattis, du klarade det!",
  "certificate_text": "Ditt duxonautcertifikat är klart. Det öppnas i webbläsaren, med ditt namn på.",
- "certificate_button": "Visa certifikatet",
- "tour_title": "Rundturen är inte slut än",
- "tour_text": "Några saker till som är bra att veta.",
- "tour_button": "Fortsätt"
+ "certificate_button": "Visa certifikatet"
 }

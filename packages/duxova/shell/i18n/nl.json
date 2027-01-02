@@ -184,8 +184,5 @@
  "code_wrong": "Deze code past niet bij deze stick. Kijk hem nog eens na.",
  "certificate_title": "Gefeliciteerd, je bent geslaagd!",
  "certificate_text": "Je duxonautencertificaat ligt klaar. Het opent in je browser, met je naam erop.",
- "certificate_button": "Bekijk certificaat",
- "tour_title": "De rondleiding gaat nog verder",
- "tour_text": "Nog een paar dingen die handig zijn om te weten.",
- "tour_button": "Verder"
+ "certificate_button": "Bekijk certificaat"
 }

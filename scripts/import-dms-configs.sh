@@ -55,3 +55,30 @@ printf '# Files\nbind=SUPER,e,spawn,dfiles\n' >> "$skel/mango/dms/binds.conf"
 # File dialogs of Dux Files float, as its documentation recommends.
 printf '\nwindow-rule {\n    match app-id=r#"^dev\\.duxlabs\\.files\\.chooser$"#\n    open-floating true\n}\n' >> "$skel/niri/config.kdl"
 printf '\nhl.window_rule({ match = { class = "^(dev\\\\.duxlabs\\\\.files\\\\.chooser)$" }, float = true })\n' >> "$skel/hypr/hyprland.lua"
+
+# The window of Duxova itself is beside the others: what it opens, such as a browser, then gets a place next to it.
+cat >> "$skel/niri/config.kdl" <<'K'
+
+// The window of Duxova itself is beside the others: what it opens, such as a browser, then gets a place next to it.
+window-rule {
+    match app-id=r#"^dev\.duxlabs\.shell$"# title="^Duxova$"
+    open-floating false
+    default-column-width { proportion 0.5; }
+}
+
+// Firefox asks for the whole screen the first time, and pushes everything else out of sight.
+window-rule {
+    match app-id=r#"^org\.mozilla\.firefox$"#
+    open-maximized-to-edges false
+}
+K
+cat >> "$skel/hypr/hyprland.lua" <<'K'
+
+-- The window of Duxova itself is beside the others: what it opens, such as a browser, then gets a place next to it.
+hl.window_rule({ match = { class = "^(dev\\.duxlabs\\.shell)$", title = "^(Duxova)$" }, float = false })
+K
+cat >> "$skel/mango/config.conf" <<'K'
+
+# The window of Duxova itself is beside the others: what it opens, such as a browser, then gets a place next to it.
+window_rule=app_id:^dev\.duxlabs\.shell$,title:^Duxova$,is_floating:0
+K

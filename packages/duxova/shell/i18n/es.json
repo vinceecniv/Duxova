@@ -184,8 +184,5 @@
  "code_wrong": "Este código no es de esta memoria. Revísalo otra vez.",
  "certificate_title": "¡Enhorabuena, lo has conseguido!",
  "certificate_text": "Tu certificado de duxonauta está listo. Se abre en tu navegador, con tu nombre.",
- "certificate_button": "Ver certificado",
- "tour_title": "El recorrido aún no ha terminado",
- "tour_text": "Unas cuantas cosas más que conviene saber.",
- "tour_button": "Continuar"
+ "certificate_button": "Ver certificado"
 }

@@ -184,8 +184,5 @@
  "code_wrong": "このUSBメモリーのコードではありません。もう一度確認してください。",
  "certificate_title": "おめでとうございます、成功です！",
  "certificate_text": "Duxonaut認定証ができました。あなたの名前入りで、ブラウザーで開きます。",
- "certificate_button": "認定証を見る",
- "tour_title": "ツアーにはまだ続きがあります",
- "tour_text": "知っておくと便利なことがもう少しあります。",
- "tour_button": "続ける"
+ "certificate_button": "認定証を見る"
 }
