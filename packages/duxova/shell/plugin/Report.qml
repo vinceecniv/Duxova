@@ -22,7 +22,7 @@ SettingsRow {
     function share() {
         Quickshell.execDetached(["wl-copy", "--type", "text/plain;charset=utf-8", "--", report.text]);
         copied = true;
-        Qt.openUrlExternally("https://github.com/vinceecniv/Duxova/issues");
+        Qt.openUrlExternally("https://github.com/duxova/duxova/issues");
     }
 
     Runner {

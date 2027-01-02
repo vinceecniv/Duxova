@@ -8,7 +8,7 @@ Release:        %{?build_number}%{!?build_number:1}%{?dist}
 Summary:        Duxova, a desktop distribution around Dux Shell
 License:        MIT AND GPL-3.0-or-later
 Vendor:         Duxova
-URL:            https://github.com/vinceecniv/Duxova
+URL:            https://github.com/duxova/duxova
 Source0:        duxova.tar.gz
 Source1:        plugins.tar.gz
 BuildArch:      noarch

@@ -789,7 +789,7 @@ Page {
                 DButton {
                     variant: "tonal"
                     text: root.words.star_button
-                    onClicked: Qt.openUrlExternally("https://github.com/vinceecniv/Duxova")
+                    onClicked: Qt.openUrlExternally("https://github.com/duxova/duxova")
                 }
             }
         }
