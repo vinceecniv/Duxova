@@ -21,6 +21,18 @@ Page {
     preferredHeight: 340
     busy: opener.running
 
+    // As Liftoff shows it, also for who types small letters and no dashes. The cursor stays behind the same letter.
+    function tidy() {
+        const clean = text => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const letters = clean(field.text).slice(0, 12);
+        const tidied = letters.replace(/(.{4})(?=.)/g, "$1-");
+        if (tidied === field.text)
+            return;
+        const before = Math.min(clean(field.text.slice(0, field.cursorPosition)).length, letters.length);
+        field.text = tidied;
+        field.cursorPosition = before + Math.max(0, Math.ceil(before / 4) - 1);
+    }
+
     function submit() {
         if (!whole || busy)
             return;
@@ -66,7 +78,11 @@ Page {
                     hidePlaceholderOnFocus: false
                     font.family: Theme.monoFontFamily  // as Liftoff shows it: no two letters look alike
                     Accessible.name: root.words.code_title
-                    onTextChanged: root.problem = ""
+                    onTextChanged: {
+                        root.problem = "";
+                        if (!composing)
+                            root.tidy();
+                    }
                     onAccepted: root.submit()
                 }
 
